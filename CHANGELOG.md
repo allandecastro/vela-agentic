@@ -29,6 +29,8 @@ All notable changes to Vela Agentic are documented here. The format is based on
 - Evals: the actor dispatches the reviewer as a fresh general-purpose subagent acting as the worktree's agent, never
   the installed `vela:vela-reviewer` type; `check.py` checks every round of `review.md` has the reviewer's shape,
   which also catches a summary or an older copy of the agent (#143, #147).
+- Evals 2026-12-03: account-default-description passes on Claude Code and on Copilot CLI (24/24 checks each, the
+  new review checks included); on Copilot, `review.md` now holds the reviewer's own output.
 
 ## [0.8.1] - 2026-11-27
 
