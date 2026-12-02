@@ -16,6 +16,14 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ## [Unreleased]
 
+### Changed
+
+- The Build Report's review evidence is a structured **Code review** section instead of one line: the last round's
+  verdict in its heading, counts, every Critical/Required of every round copied as the reviewer wrote it with its
+  fix commit, the Canvas decisions the reviewer checked, and the Nits as non-blocking suggestions. The PR body is the
+  README alone (nothing pasted from `.vela-runs/`), so this section is the review the human reads. A new eval check
+  compares it with `.vela-runs/<slug>/review.md` (#170).
+
 ## [0.8.1] - 2026-11-27
 
 Verified against Vela CLI 0.34.0 and `Vela.Plugins` / `Vela.Testing` 0.45.0 (no change since 0.8.0). The skills'

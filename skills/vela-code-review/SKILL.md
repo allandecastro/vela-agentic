@@ -48,7 +48,10 @@ Announce: `Using vela-code-review to review the change`.
    is never dismissed by you: answer it with your evidence (rule text, output) in a scoped re-review round, or ask
    the human; only the reviewer or the human closes it. A finding on a rule's
    text in `docs/rules/` is not fixed in the build: it goes to the Gate as an open item for the human.
-6. Record the findings in the Build Report (`references/build-report-template.md`).
+6. Fill the Build Report's **Code review** section (`references/build-report-template.md`) from `review.md`: the
+   last round's verdict, every Critical/Required of every round **as written** with its fix commit, the Canvas
+   decisions the reviewer checked, the Nits as suggestions. Copied, never summarised: the PR body is the README
+   alone, so this section is the review the human reads.
 
 ## Spec check (deterministic, before dispatching the reviewer)
 
@@ -86,6 +89,7 @@ registry) is recorded as **not checked**, never as a pass.
 ## Red flags
 
 - Reaching the apply gate with no findings list in the Build Report.
+- A Code review section that summarises the findings, or lacks the Canvas decisions checked.
 - A reviewer prompt with a placeholder instead of the material.
 - Self-review where a subagent could have been dispatched, or not labelled as such.
 - A self-review that finds nothing on a diff touching registration or images (look harder).
@@ -93,5 +97,5 @@ registry) is recorded as **not checked**, never as a pass.
 
 ## Verification
 
-- A findings list (most severe first) with a **PASS/BLOCK** verdict, no unresolved Critical/Required,
-  recorded in the Build Report.
+- The Build Report's Code review section: the **PASS/BLOCK** verdict of the last round, every Critical/Required
+  with its fix commit (none open for PASS), the Canvas decisions checked, the suggestions.

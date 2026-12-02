@@ -71,6 +71,7 @@ def main():
         text = "\n".join(open(f, encoding="utf-8", errors="replace").read() for f in outs)
         check(f"{rule['glob']} no longer has /{rule['pattern']}/ ({rule['why']})", outs and not re.search(rule["pattern"], text, re.I),
               ", ".join(os.path.relpath(f, work) for f in outs))
+    review_section(work, canvas)
     if exp.get("no_build"):
         return finish(scenario, work)
 
@@ -233,6 +234,36 @@ def main():
             else:
                 check("plan creates only authored steps", creates and all(o["type"] in authored for o in creates), ops)
     return finish(scenario, work)
+
+
+FINDING = re.compile(r"^\s*(?:[-*]|\d+\.)?\s*\**(Critical|Required|Nit)\**\s*[-:]", re.M)
+
+
+def review_section(work, canvas):
+    """The README's Code review section copies the reviewer's output (.vela-runs/<slug>/review.md): the last round's
+    verdict, every Critical/Required of every round, the Canvas decisions checked. Only when the run reviewed."""
+    reviews = [f for f in glob.glob(os.path.join(work, "**", ".vela-runs", "*", "review.md"), recursive=True)]
+    if not reviews or not canvas:
+        return
+    text = open(reviews[0], encoding="utf-8", errors="replace").read()
+    # Rounds: the reviewer's output appended once per round, each under a heading naming its round or review.
+    rounds = [r for r in re.split(r"^#{1,3} .*(?:round|review).*$", text, flags=re.M | re.I) if r.strip()] or [text]
+    verdicts = re.findall(r"\b(PASS|BLOCK)\b", rounds[-1])
+    # A finding repeated in a later round (re-review) counts once.
+    blocking = {m.group(0).strip() + text[m.end():].split("\n", 1)[0].strip() for m in FINDING.finditer(text) if m.group(1) != "Nit"}
+    sec = re.search(r"^#{2,3} Code review - (PASS|BLOCK)\b(.*?)(?=^#{1,2} |\Z)", canvas, re.M | re.S)
+    if not check("README has a Code review section (### Code review - PASS|BLOCK)", sec, os.path.relpath(reviews[0], work)):
+        return
+    check("Code review verdict = the last review round's", verdicts and sec.group(1) == verdicts[0],
+          f"README {sec.group(1)}, review.md last round {verdicts[0] if verdicts else 'no verdict'}")
+    body = sec.group(2)
+    table = re.search(r"\*\*Blocking findings\*\*(.*?)(?=\*\*Canvas decisions checked\*\*|\Z)", body, re.S)
+    rows = [l for l in (table.group(1) if table else "").splitlines() if re.match(r"\s*\|\s*\d+\s*\|", l)]
+    check("every Critical/Required of review.md is in the Blocking findings table", table and len(rows) == len(blocking),
+          f"{len(rows)} row(s), review.md {len(blocking)} Critical/Required")
+    # Line by line, not one regex (CodeQL py/redos): a bullet before the next bold heading.
+    after = body.split("**Canvas decisions checked**", 1)[1].split("\n**", 1)[0] if "**Canvas decisions checked**" in body else ""
+    check("Code review lists the Canvas decisions checked", any(l.lstrip().startswith("- ") for l in after.splitlines()), "")
 
 
 def finish(scenario, work):
