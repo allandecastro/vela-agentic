@@ -38,7 +38,8 @@ Two independent axes, run separately so neither masks the other:
 Severity **Critical / Required / Nit** - an item `review-checklist.md` labels Critical or Required keeps that
 label: never report it lower (if you think it does not apply here, say why in the finding and let the human decide).
 **PASS** = no Critical/Required; **BLOCK** = at least one. Cite only what your material holds: a test name, a trace
-row or a line you quote must appear in it.
+row or a line you quote must appear in it. Keep each decision checked to one line: what holds, not how you checked it
+(a doubt is a finding, not a long decision line).
 
 ## What you return
 
@@ -50,7 +51,7 @@ Checklist: references/review-checklist.md read
 Findings:
 - <Critical|Required|Nit> - <file:line> - <what> - <why> - <suggested fix>   (most severe first; "- None." when none)
 Canvas decisions checked:
-- <decision>: <what you confirmed>   (Sync/Async + stage, reuse-vs-new, service-or-helper, filter; those a scoped round touched)
+- <decision>: <what you confirmed, one line>   (Sync/Async + stage, reuse-vs-new, service-or-helper, filter; those a scoped round touched)
 End of vela-reviewer output.
 ```
 
