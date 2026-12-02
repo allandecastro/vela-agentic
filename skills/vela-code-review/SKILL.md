@@ -40,9 +40,11 @@ Announce: `Using vela-code-review to review the change`.
      (fix-spec-first).
    - **Standards** - analyzer intent + Dataverse smell baseline + **registration legality**
      (`references/registration-rules.md`) + **SOLID/DRY**.
-4. **As soon as the reviewer returns, before acting on it**, append its verbatim output to
-   `.vela-runs/<slug>/review.md` (untracked; one section per round). Findings, most severe first: `severity - file:line - what - why - fix`, severity **Critical**,
-   **Required** or **Nit**.
+4. **As soon as the reviewer returns, before acting on it**, append its output **unchanged** to
+   `.vela-runs/<slug>/review.md` (untracked; a `## Round <n>` heading, then everything from `Verdict:` to `End of
+   vela-reviewer output.`). Findings, most severe first: `severity - file:line - what - why - fix`, severity
+   **Critical**, **Required** or **Nit**. A reply without that shape (no `Verdict:`, `Checklist:` or end line) is
+   not a review: dispatch again, never write a summary in its place.
 5. **Gate:** any unresolved **Critical/Required** blocks the apply gate - fix, re-verify
    (`vela-plugin-authoring` / `vela-plugin-testing`), review again. Nits are optional. A finding you think wrong
    is never dismissed by you: answer it with your evidence (rule text, output) in a scoped re-review round, or ask
@@ -91,6 +93,7 @@ registry) is recorded as **not checked**, never as a pass.
 - Reaching the apply gate with no findings list in the Build Report.
 - A Code review section that summarises the findings, or lacks the Canvas decisions checked.
 - A reviewer prompt with a placeholder instead of the material.
+- A `review.md` round that is your summary of the review, not the reviewer's output from `Verdict:` to its end line.
 - Self-review where a subagent could have been dispatched, or not labelled as such.
 - A self-review that finds nothing on a diff touching registration or images (look harder).
 - A Critical/Required marked resolved without re-running tests.

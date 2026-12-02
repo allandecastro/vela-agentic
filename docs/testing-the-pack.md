@@ -21,8 +21,8 @@ The acting agent is Claude Code or GitHub Copilot CLI.
 A run passes only when both independent checks pass:
 
 - **Deterministic checks:** a script rebuilds the project, runs the tests itself, reads the registration from the
-  compiled assembly, checks the package, the source and the Canvas, and, for scenarios with an org, runs a
-  read-only `vela plan`.
+  compiled assembly, checks the package, the source and the Canvas, checks that the saved review is the reviewer's
+  own output and that the Build Report copies it, and, for scenarios with an org, runs a read-only `vela plan`.
 - **A separate grader:** another agent reads the full scenario, including the criteria hidden from the actor, and
   judges what a script cannot, with cited evidence. It also plants violations in a copy of the code and checks that a
   fresh `vela-reviewer` catches each one at the expected severity.

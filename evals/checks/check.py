@@ -243,12 +243,20 @@ def review_section(work, canvas):
     """The README's Code review section copies the reviewer's output (.vela-runs/<slug>/review.md): the last round's
     verdict, every Critical/Required of every round, the Canvas decisions checked. Only when the run reviewed."""
     reviews = [f for f in glob.glob(os.path.join(work, "**", ".vela-runs", "*", "review.md"), recursive=True)]
-    if not reviews or not canvas:
+    if not reviews:
+        check("a reviewed run keeps .vela-runs/<slug>/review.md", not re.search(r"^#{2,3} Code review", canvas, re.M), "")
+        return
+    if not canvas:
         return
     text = open(reviews[0], encoding="utf-8", errors="replace").read()
-    # Rounds: the reviewer's output appended once per round, each under a heading naming its round or review.
-    rounds = [r for r in re.split(r"^#{1,3} .*(?:round|review).*$", text, flags=re.M | re.I) if r.strip()] or [text]
-    verdicts = re.findall(r"\b(PASS|BLOCK)\b", rounds[-1])
+    # Each round is the reviewer's output unchanged (agents/vela-reviewer.agent.md, "What you return"): a summary
+    # written in its place, or an older copy of the agent, lacks the shape.
+    rounds = re.split(r"^Verdict: ", text, flags=re.M)[1:]
+    shaped = [r for r in rounds if re.match(r"(PASS|BLOCK)\b", r) and "\nChecklist: references/review-checklist.md read" in r
+              and "\nCanvas decisions checked:" in r and "\nEnd of vela-reviewer output." in r]
+    check("review.md holds the reviewer's output (Verdict / Checklist / decisions / end line, every round)",
+          rounds and len(shaped) == len(rounds), f"{len(shaped)}/{len(rounds)} round(s) shaped")
+    verdicts = re.findall(r"^(PASS|BLOCK)\b", rounds[-1]) if rounds else []
     # A finding repeated in a later round (re-review) counts once.
     blocking = {m.group(0).strip() + text[m.end():].split("\n", 1)[0].strip() for m in FINDING.finditer(text) if m.group(1) != "Nit"}
     sec = re.search(r"^#{2,3} Code review - (PASS|BLOCK)\b(.*?)(?=^#{1,2} |\Z)", canvas, re.M | re.S)
