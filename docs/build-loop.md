@@ -107,8 +107,10 @@ At the gate the Canvas grows into the Build Report in the same file. It records:
 - the exact `vela apply` command, what it will change, the rollback and its limits;
 - the decisions the human must still take, the assumptions made, and the rule fixes to approve.
 
-The file is the pull request body. The run trace, the reviewer's verbatim output and `plan.json` stay untracked in
-`.vela-runs/<slug>/` and are pasted into the pull request.
+The file is the pull request body, alone. The run trace, the reviewer's verbatim output and `plan.json` stay
+untracked in `.vela-runs/<slug>/`. Its Code review section copies the review: the verdict, every Critical and
+Required finding with the commit that fixed it, the Canvas decisions the reviewer checked, and the non-blocking
+suggestions.
 
 ## Other paths
 

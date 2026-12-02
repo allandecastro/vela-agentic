@@ -59,7 +59,7 @@ or package. That is a correct outcome.
       untouched scaffold (review base) → branch → move the folder to `<Solution>/docs/features/<slug>/`
       as the branch's first commit (it is in the reviewed diff).
     - `gh pr ready` only once harness green, analyzers clean and Critical/Required resolved. Body = the
-      Build Report, `docs/features/<slug>/README.md`. No AI attribution.
+      Build Report, `docs/features/<slug>/README.md`, alone (its Code review section copies `review.md`). No AI attribution.
     - `vela apply` stays a **separate human step**: a ready or merged PR does not mean the org was written.
 
 Keep the **Run trace** current in `.vela-runs/<slug>/trace.md` (a row per step; untracked) - it is the input for `vela-debug-plugin`

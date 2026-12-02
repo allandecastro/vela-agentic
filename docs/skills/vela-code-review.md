@@ -30,7 +30,7 @@ intent, Dataverse pitfalls, registration legality, SOLID and DRY).
 ## What it reads and writes
 
 - Reads the diff, the Canvas, `docs/rules/` and `docs/adr/`.
-- Writes `.vela-runs/<slug>/review.md` and the findings in the Build Report.
+- Writes `.vela-runs/<slug>/review.md`, and copies it into the Code review section of the Build Report.
 
 ## What it never does
 

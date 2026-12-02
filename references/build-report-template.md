@@ -9,8 +9,9 @@ for a simple story.
 **One folder per story:** `docs/features/<slug>/README.md` is the Canvas that becomes the Build Report (`kind:
 canvas` → `kind: feature`) - a short, durable record: decisions, cases, evidence lines, gate. The run's working
 material stays **untracked** in `.vela-runs/<slug>/` (add `/.vela-runs/` to `.gitignore`): `trace.md` (the Run
-trace), `review.md` (the reviewer's output, verbatim) and `plan.json` (`vela plan --out`); the PR body carries
-the README plus the review and trace. Before a project exists, write the README at that path under the working directory;
+trace), `review.md` (the reviewer's output, verbatim) and `plan.json` (`vela plan --out`); the PR body is
+the README alone - nothing from `.vela-runs/` is pasted (with a cloud agent it does not outlive the run), so the
+README's **Code review** section is the review the human reads. Before a project exists, write the README at that path under the working directory;
 after `vela init`, at the same relative path inside the project. Never another path or name. A
 new story on an existing plugin gets its **own** slug and file, referencing the plugin.
 
@@ -140,12 +141,30 @@ apply: pending
 - `dotnet build`: <0 errors, 0 VELA00x in authored code>
 - Acceptance cases (RED→green): [x] empty→defaulted  [x] whitespace→defaulted  [x] non-empty→untouched
 - Harness: <runner summary + runner name>; RED run: <summary> + the failing test names, each with its case id
-- Code review: <PASS / BLOCK; findings most-severe first; the Canvas decisions the reviewer checked (Sync/Async,
-  reuse-vs-new, service, ...)> - its output saved verbatim, never paraphrased
 - Solution: `vela solution show <uniquename> --json` → `{"solution": ..., "publisherPrefix": ...}` (exit 0)
 - Package: <path> · sha256 <hash> · signed <yes/no/n/a/unknown>
 - `vela plan --solution <uniquename>` (on that package, after review): <the `operations` apply WOULD run,
   every `diagnostics` line, the exit code; or "unavailable" with the exact command and exit code>
+
+### Code review - <PASS | BLOCK>
+
+<isolated `vela-reviewer` | self-review: no subagent available>, <n> round(s) · <n> Critical · <n> Required · <n> suggestions
+
+**Blocking findings** (every Critical/Required of every round, copied as the reviewer wrote them; "None." when none)
+
+| Round | Severity | Finding | Fixed in |
+| --- | --- | --- | --- |
+| 1 | Required | <file:line - what - why - fix> | <fix commit> (RED <commit>) · or `open` (then BLOCK) |
+
+**Canvas decisions checked** (copied from the reviewer's last full round)
+
+- <Sync/Async + stage, reuse vs new, service, filter, ...>: <what the reviewer confirmed>
+
+**Suggestions (non-blocking)** (the Nits: <n>, applied / not applied)
+
+1. <file:line - what - fix>
+
+Copied from `.vela-runs/<slug>/review.md`, never summarised: the verdict is the last round's.
 
 ## Sync log
 <Canvas changes made during the build (requirement change → Canvas first; refactor → synced back)>
