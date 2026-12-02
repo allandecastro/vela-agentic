@@ -23,6 +23,12 @@ All notable changes to Vela Agentic are documented here. The format is based on
   fix commit, the Canvas decisions the reviewer checked, and the Nits as non-blocking suggestions. The PR body is the
   README alone (nothing pasted from `.vela-runs/`), so this section is the review the human reads. A new eval check
   compares it with `.vela-runs/<slug>/review.md` (#170).
+- `vela-reviewer` reads `references/review-checklist.md` first, cites only what its material holds, and returns a
+  fixed shape (`Verdict:`, `Checklist:`, `Findings:`, `Canvas decisions checked:`, an end line), saved unchanged in
+  `review.md`; a reply without it is dispatched again, never summarised (#143, #144).
+- Evals: the actor dispatches the reviewer as a fresh general-purpose subagent acting as the worktree's agent, never
+  the installed `vela:vela-reviewer` type; `check.py` checks every round of `review.md` has the reviewer's shape,
+  which also catches a summary or an older copy of the agent (#143, #147).
 
 ## [0.8.1] - 2026-11-27
 

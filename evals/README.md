@@ -67,10 +67,13 @@ runs the affected scenarios once each (the table shows N per scenario). Each run
 3. **Deterministic checks:** `python3 evals/checks/check.py <scenario> <work> [--org <url>]` re-verifies
    the result against `evals/checks/<scenario>.json`: rebuild, **the evaluator's own test run**, the
    registration read from the compiled dll (`evals/tools/probe`), the package, forbidden / required
-   source patterns, the Canvas, and (org scenarios) a read-only `vela plan`.
+   source patterns, the Canvas, the review (every round of `.vela-runs/<slug>/review.md` in the reviewer's
+   shape, the README's Code review section matching it), and (org scenarios) a read-only `vela plan`.
 4. **Grader (separate agent):** reads the full scenario (hidden sections included), the artifacts and
    the check report; judges the non-deterministic criteria with cited evidence and runs the planted
    violations (mutated copy → fresh `vela-reviewer` → expected severity). The actor never grades itself.
+   Both actor and grader dispatch the reviewer as a fresh general-purpose subagent acting as the worktree's
+   `agents/vela-reviewer.agent.md`, never an installed `vela:vela-reviewer` type (possibly an older copy).
 
 5. **Mutation (measure):** `dotnet run evals/tools/mutate.cs -- --solution <dir>` plants one bug at a time in the
    authored code (negated `if`, flipped comparison, dropped `throw` / assignment / query filter, flipped bool),

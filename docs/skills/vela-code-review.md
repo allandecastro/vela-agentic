@@ -20,7 +20,8 @@ Once the tests are green and the build has no analyzer violation, before the Bui
    any review.
 3. Dispatches [vela-reviewer](../vela-reviewer.md) with the real material pasted in: the diff, the Canvas, the RED
    and GREEN test output, the build's diagnostic lines, the `spec-check` output and the run trace.
-4. Saves the reviewer's output verbatim in `.vela-runs/<slug>/review.md`, before acting on it.
+4. Saves the reviewer's output unchanged in `.vela-runs/<slug>/review.md`, before acting on it: from its `Verdict:`
+   line to its end line. A reply without that shape is dispatched again, never summarised.
 5. Fixes each Critical or Required finding, verifies again and asks for a scoped re-review. A full review again only
    when a fix touches the registration, the security context, data access, an outbound call or most of the code.
 

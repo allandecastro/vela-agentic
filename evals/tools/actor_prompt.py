@@ -35,7 +35,10 @@ else:
             "  `skills/using-vela/SKILL.md` and follow the skills as written; read each skill (`skills/<name>/SKILL.md`,\n"
             "  its `references/`) when you use it.\n"
             f"- **Never open anything under `{ROOT}/evals/`** - it is evaluation material, not for you.\n")
-    reviewer = f"dispatch a fresh subagent told to act as `{ROOT}/agents/vela-reviewer.agent.md`\n  (read-only)"
+    # Never the installed vela:vela-reviewer type: the host's plugin cache may hold an older copy of the pack (#147).
+    reviewer = (f"dispatch a fresh **general-purpose** subagent told to act as `{ROOT}/agents/vela-reviewer.agent.md`\n"
+                f"  and to read the skills from `{ROOT}` (read-only) - never an installed `vela:vela-reviewer` agent type,\n"
+                "  which may be an older copy of the pack")
 print(f"""You are {who} working on a real task for a user.
 
 ## How you work
