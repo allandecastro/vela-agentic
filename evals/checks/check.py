@@ -261,8 +261,9 @@ def review_section(work, canvas):
     rows = [l for l in (table.group(1) if table else "").splitlines() if re.match(r"\s*\|\s*\d+\s*\|", l)]
     check("every Critical/Required of review.md is in the Blocking findings table", table and len(rows) == len(blocking),
           f"{len(rows)} row(s), review.md {len(blocking)} Critical/Required")
-    decisions = re.search(r"\*\*Canvas decisions checked\*\*.*?\n((?:\s*\n)*(?:\s*- .+\n?)+)", body, re.S)
-    check("Code review lists the Canvas decisions checked", decisions, "")
+    # Line by line, not one regex (CodeQL py/redos): a bullet before the next bold heading.
+    after = body.split("**Canvas decisions checked**", 1)[1].split("\n**", 1)[0] if "**Canvas decisions checked**" in body else ""
+    check("Code review lists the Canvas decisions checked", any(l.lstrip().startswith("- ") for l in after.splitlines()), "")
 
 
 def finish(scenario, work):
