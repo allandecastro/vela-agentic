@@ -16,6 +16,11 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-03
+
+Verified against Vela CLI 0.34.0 and `Vela.Plugins` / `Vela.Testing` 0.45.0. A minor: the build loop's gate changes
+(the Build Report's layout and Code review section, the reviewer's output shape).
+
 ### Changed
 
 - The Build Report's review evidence is a structured **Code review** section instead of one line: the last round's
