@@ -33,6 +33,9 @@ All notable changes to Vela Agentic are documented here. The format is based on
   was built and the evidence, and ends with the Sync log and the Canvas; the Canvas's REASONS sections sit under
   `## Canvas` as `###`. The reviewer keeps each Canvas decision checked to one line. The run trace example gains
   its `vela add` row.
+- `vela-builder` copies each review round into `review.md` whole, never abridged, and writes the Build Report in the
+  template's order; a re-review round has a `Closed:` block and keeps `Canvas decisions checked:` ("None in this
+  round's scope" when it touched none).
 - Evals 2026-12-03: account-default-description passes on Claude Code and on Copilot CLI (24/24 checks each, the
   new review checks included); on Copilot, `review.md` now holds the reviewer's own output.
 

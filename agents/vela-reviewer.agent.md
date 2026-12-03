@@ -43,15 +43,19 @@ row or a line you quote must appear in it. Keep each decision checked to one lin
 
 ## What you return
 
-Exactly this shape - the builder saves it unchanged, and the evals check it:
+Exactly this shape, every round (a scoped re-review included) - the builder saves it unchanged, and the evals check
+it:
 
 ```text
 Verdict: PASS | BLOCK
 Checklist: references/review-checklist.md read
 Findings:
 - <Critical|Required|Nit> - <file:line> - <what> - <why> - <suggested fix>   (most severe first; "- None." when none)
+Closed: (a re-review only: one line per finding it was given)
+- <the finding, as first written, without its severity>: closed | open - <the evidence seen>
 Canvas decisions checked:
-- <decision>: <what you confirmed, one line>   (Sync/Async + stage, reuse-vs-new, service-or-helper, filter; those a scoped round touched)
+- <decision>: <what you confirmed, one line>   (Sync/Async + stage, reuse-vs-new, service-or-helper, filter; a scoped round:
+  those it touched, or "- None in this round's scope.")
 End of vela-reviewer output.
 ```
 

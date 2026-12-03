@@ -34,12 +34,14 @@ Verdict: PASS | BLOCK
 Checklist: references/review-checklist.md read
 Findings:
 - <Critical|Required|Nit> - <file:line> - <what> - <why> - <suggested fix>
+Closed:
+- <a finding it was asked to close>: closed | open - <the evidence seen>
 Canvas decisions checked:
 - <decision>: <what it confirmed>
 End of vela-reviewer output.
 ```
 
-Findings come most severe first; **PASS** means no Critical or Required finding. It cites only what its material
+`Closed:` appears only in a re-review round. Findings come most severe first; **PASS** means no Critical or Required finding. It cites only what its material
 holds. The builder saves each round unchanged in `.vela-runs/<slug>/review.md`, and copies it into the Code review
 section of the Build Report. A reply without this shape is not a review: the builder dispatches it again. The
 evals check the shape, which also catches a summary written in place of the reviewer's output, or an older copy

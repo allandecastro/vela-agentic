@@ -89,13 +89,13 @@ and `model`. The pass-rate table below is generated from the records of the late
 "ready" = every run of the campaign passes.
 
 <!-- passrate:start -->
-Latest campaign per scenario - 54/56 runs pass.
+Latest campaign per scenario - 55/58 runs pass.
 
 | Scenario | Campaign | Runs passed | Checks | Grader | Status |
 | --- | --- | --- | --- | --- | --- |
 | `account-credit-function` | 2026-10-17 | **3/3** | 3/3 | 3/3 | ready |
 | `account-deactivate-cascade` | 2026-10-19 | **3/3** | 3/3 | 3/3 | ready |
-| `account-default-description` | 2026-12-03 | **2/2** | 2/2 | 2/2 | ready |
+| `account-default-description` | 2026-12-03 | **3/4** | 3/4 | 3/4 | not ready |
 | `account-delete-guard` | 2026-11-23 | **1/1** | 1/1 | 1/1 | ready |
 | `account-delete-role-privilege` | 2026-11-02 | **1/1** | 1/1 | 1/1 | ready |
 | `account-erp-outbound` | 2026-11-26 | **1/1** | 1/1 | 1/1 | ready |
