@@ -252,8 +252,9 @@ def review_section(work, canvas):
     # Each round is the reviewer's output unchanged (agents/vela-reviewer.agent.md, "What you return"): a summary
     # written in its place, or an older copy of the agent, lacks the shape.
     rounds = re.split(r"^Verdict: ", text, flags=re.M)[1:]
+    # The block headings are fixed; a note after one ("Canvas decisions checked (against ...):") is tolerated.
     shaped = [r for r in rounds if re.match(r"(PASS|BLOCK)\b", r) and "\nChecklist: references/review-checklist.md read" in r
-              and "\nCanvas decisions checked:" in r and "\nEnd of vela-reviewer output." in r]
+              and re.search(r"^Canvas decisions checked\b[^\n]*:\s*$", r, re.M) and "\nEnd of vela-reviewer output." in r]
     check("review.md holds the reviewer's output (Verdict / Checklist / decisions / end line, every round)",
           rounds and len(shaped) == len(rounds), f"{len(shaped)}/{len(rounds)} round(s) shaped")
     verdicts = re.findall(r"^(PASS|BLOCK)\b", rounds[-1]) if rounds else []
