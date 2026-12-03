@@ -36,8 +36,11 @@ All notable changes to Vela Agentic are documented here. The format is based on
 - `vela-builder` copies each review round into `review.md` whole, never abridged, and writes the Build Report in the
   template's order; a re-review round has a `Closed:` block and keeps `Canvas decisions checked:` ("None in this
   round's scope" when it touched none).
-- Evals 2026-12-03: account-default-description passes on Claude Code and on Copilot CLI (24/24 checks each, the
-  new review checks included); on Copilot, `review.md` now holds the reviewer's own output.
+- Evals 2026-12-03, account-default-description: Claude Code r1-r2 pass (24/24). Copilot CLI r1 and r4 pass; r2 and
+  r3 fail on the new review checks (an abridged `review.md`, a Build Report outside the template, a re-review round
+  without its decisions block), which the builder and reviewer fixes above address; r4, after them, passes with
+  two Required findings raised and closed across rounds.
+- Evals: `check.py` tolerates a note after the `Canvas decisions checked` heading.
 
 ## [0.8.1] - 2026-11-27
 
