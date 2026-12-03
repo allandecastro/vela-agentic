@@ -93,7 +93,7 @@ registry) is recorded as **not checked**, never as a pass.
 - Reaching the apply gate with no findings list in the Build Report.
 - A Code review section that summarises the findings, or lacks the Canvas decisions checked.
 - A reviewer prompt with a placeholder instead of the material.
-- A `review.md` round that is your summary of the review, not the reviewer's output from `Verdict:` to its end line.
+- A `review.md` round that is your summary of the review, or abridged, not the reviewer's output whole from `Verdict:` to its end line.
 - Self-review where a subagent could have been dispatched, or not labelled as such.
 - A self-review that finds nothing on a diff touching registration or images (look harder).
 - A Critical/Required marked resolved without re-running tests.

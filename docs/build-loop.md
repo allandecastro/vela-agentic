@@ -99,13 +99,16 @@ or ADR number already used on the base branch. See [Project files](project-files
 
 ## The Build Report
 
-At the gate the Canvas grows into the Build Report in the same file. It records:
+At the gate the Canvas grows into the Build Report in the same file. It opens with what the human decides, then
+gives the evidence, and ends with the Canvas:
 
-- the versions used, the package path, its SHA-256 and its signing state;
-- the evidence: build, RED and GREEN test runs, review verdict and findings, `vela solution show`, `vela plan`
-  output and exit code;
-- the exact `vela apply` command, what it will change, the rollback and its limits;
-- the decisions the human must still take, the assumptions made, and the rule fixes to approve.
+1. the exact `vela apply` command, what it will change, the rollback and its limits;
+2. the decisions the human must still take, the rule fixes to approve, and the assumptions made;
+3. what was built, and the evidence: build, RED and GREEN test runs, `vela solution show`, the package (path,
+   SHA-256, signing state), `vela plan` output and exit code, and the Code review section;
+4. the Sync log, then the Canvas carried forward.
+
+The versions used are in its front matter.
 
 The file is the pull request body, alone. The run trace, the reviewer's verbatim output and `plan.json` stay
 untracked in `.vela-runs/<slug>/`. Its Code review section copies the review: the verdict, every Critical and

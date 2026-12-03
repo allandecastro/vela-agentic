@@ -41,13 +41,17 @@ or package. That is a correct outcome.
    (the step's user) to write - `ctx.SystemService` / `ctx.AsUser(id)` only when the Canvas says so;
    code to **green**.
 8. **Verify** - full suite green (OS-correct runner) **and** no analyzer (VELA00x) violations.
-9. **Review** - commit, then `vela-code-review` (dispatches `vela-reviewer`); save its verbatim output to
-   `.vela-runs/<slug>/review.md` (each round appended). Unresolved Critical/Required block: fix, re-verify,
-   re-review as `vela-code-review` says.
+9. **Review** - commit, then `vela-code-review` (dispatches `vela-reviewer`); append each round to
+   `.vela-runs/<slug>/review.md` **whole**, every line from `Verdict:` to `End of vela-reviewer output.` - never
+   abridged, shortened or "(full text in the session)": the session does not survive, this file and the Build
+   Report do. Unresolved Critical/Required block: fix, re-verify, re-review as `vela-code-review` says.
 10. **Package & preview** - `vela-apply`: `dotnet build -c Release` (package in `artifacts/`), `vela sign`
     if required, `vela plan --solution <uniquename>` on **that exact package** (never writes). Last, on
     the final code: any later change means re-test, re-review (scoped to that change), rebuild, re-plan.
-11. **Apply gate** - emit the **Build Report** (harness pass, analyzers clean, review PASS, cases
+11. **Apply gate** - re-read the **Build Report** half of `references/build-report-template.md` and fill it: its
+    front-matter keys, its sections in its order (Gate first, the Canvas last), and its **Code review** section in its
+    shape - verdict heading, Blocking findings table, decisions checked, suggestions - with the findings' text taken
+    from `review.md` (never `review.md` pasted in place of the section) (harness pass, analyzers clean, review PASS, cases
     checklist, the `vela plan` preview; the **Run trace** - one row per step: command, exit code, gate
     verdict - goes to `.vela-runs/<slug>/trace.md`), stop, hand off to a human.
 12. **Report** - a PR, **draft first**:

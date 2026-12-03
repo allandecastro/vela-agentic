@@ -81,25 +81,27 @@ open_questions: []
 skills: [vela-plan-review, vela-scaffold, vela-models, vela-plugin-authoring, vela-plugin-testing, vela-code-review]
 ---
 
-## R - Requirements & DoD
+## Canvas
+
+### R - Requirements & DoD
 <story verbatim + acceptance cases as Definition of Done>
 
-## E - Entities
+### E - Entities
 <entities and attributes read/written, e.g. account.description (read + write)>
 
-## A - Approach
+### A - Approach
 <stage, Sync vs Async and WHY (registration-rules); reuse vs new and WHY>
 
-## S - Structure
+### S - Structure
 <project, `vela add plugin` vs `vela add step`, new or reused service>
 
-## O - Operations
+### O - Operations
 <the RegisterStep() chain, the handler outline, the test cases (= acceptance cases)>
 
-## N - Norms
+### N - Norms
 <naming (generated conventions + prefix), thin handler/SRP, reuse over duplication>
 
-## S - Safeguards
+### S - Safeguards
 <registration legality (registration-rules), applicable gotchas, no secrets in code, stop before apply>
 
 ## Hand-off (only when status: blocked)
@@ -108,7 +110,9 @@ skills: [vela-plan-review, vela-scaffold, vela-models, vela-plugin-authoring, ve
 
 ## Build Report (deploy gate - the Canvas grown, with evidence)
 
-Keeps every Canvas front-matter key (abridged below) and adds the build keys; `kind` and `status` change.
+Keeps every Canvas front-matter key (abridged below) and adds the build keys; `kind` and `status` change. Order:
+what the human decides first (Gate, blocking decisions, rule fixes, assumptions), then what was built and its
+evidence, the Canvas last.
 
 ```markdown
 ---
@@ -131,8 +135,27 @@ plan_command: "vela plan -p artifacts/zava_Zava.Plugins.1.0.0.nupkg --solution Z
 apply: pending
 ---
 
-## Canvas
-<the approved Canvas carried forward; mid-build updates under "Sync log">
+## Gate - human approval required
+Run to deploy (after `shasum -a 256 <pkg>` matches `package_sha256`):
+`vela apply -p <pkg> --solution <uniquename> <the plan's connection, e.g. --url https://<org>> [--secure-config <Name>=@<file>]` - this will: <exact changes from the plan's `operations`>.
+A secure-config value the agent does not hold is an **open question** (who supplies it, how); the plan's
+"expects the secure configuration" diagnostic stays as evidence - never a placeholder. Exit `7` = partial
+apply (fix, re-run); `5` = not converged - both reported, never "done".
+Rollback: `vela apply` of the package built from the base commit (`<base sha>`) - it removes the steps this story
+added. Limits, stated: a first deployment (no plugin in the base package) leaves its steps registered - a human
+unregisters them; data written meanwhile is not reverted.
+Check on the org (only when the story depends on what the harness does not model - an outbound call, the org's
+real roles, the order among Microsoft steps): <one operation to do, the expected result, `vela logs --type <PluginType> --errors --since 15m --url <org>`>.
+
+## Blocking decisions (the human must answer before apply - a handful at most)
+<business decisions not yet made by the human, most important first; a SYSTEM security context chosen
+without the human is one of them>
+
+## Rule fixes for the human to approve
+<wording or case fixes to `docs/rules/` found during the build and not amended>
+
+## Assumptions taken (FYI)
+<platform facts and low-impact choices made without the human>
 
 ## What was built
 - Commands run; components created / models generated; handler summary
@@ -169,6 +192,9 @@ Copied from `.vela-runs/<slug>/review.md`, never summarised: the verdict is the 
 ## Sync log
 <Canvas changes made during the build (requirement change → Canvas first; refactor → synced back)>
 
+## Canvas
+<the approved Canvas carried forward as-is (its ### R-E-A-S-O-N-S sections); mid-build updates under "Sync log">
+
 ## Run trace (in `.vela-runs/<slug>/trace.md`, not in this README)
 One row per step, appended as you go; the input for `vela-debug-plugin` and for diagnosing the run. Every value is copied from the
 tool's output - `exit` is the real code, `-` when nothing ran. Never estimate a value you did not observe.
@@ -177,33 +203,12 @@ tool's output - `exit` is the real code, `-` when nothing ran. Never estimate a 
 |---|------|-------|---------|------|---------|
 | 1 | scaffold | vela-scaffold | `vela init ZavaSales --prefix Zava --publisher-prefix zava --solution ZavaSales` | 0 | ok |
 | 2 | model | vela-models | `vela models --entities account --project src/Zava.Shared/Zava.Shared.csproj --url <org>` | 0 | Generated <N> file(s) |
-| 3 | test-red | vela-plugin-testing | `mono …/xunit.console.exe … -parallel none` | 1 | RED 2 fail (expected) |
-| 4 | verify | vela-plugin-testing | `mono …/xunit.console.exe … -parallel none` | 0 | GREEN 12/12 |
-| 5 | review | vela-code-review | `vela-reviewer` | - | PASS 2 Nits |
-| 6 | package | vela-apply | `dotnet build ZavaSales.sln -c Release` (→ `artifacts/zava_Zava.Plugins.1.0.0.nupkg`, dll checked) | 0 | ok |
-| 7 | plan | vela-apply | `vela plan -p artifacts/zava_Zava.Plugins.1.0.0.nupkg --solution ZavaSales --url <org> --detailed-exitcode --out .vela-runs/<slug>/plan.json` | 8 | changes: create package + 1 step |
-
-## Gate - human approval required
-Run to deploy (after `shasum -a 256 <pkg>` matches `package_sha256`):
-`vela apply -p <pkg> --solution <uniquename> <the plan's connection, e.g. --url https://<org>> [--secure-config <Name>=@<file>]` - this will: <exact changes from the plan's `operations`>.
-A secure-config value the agent does not hold is an **open question** (who supplies it, how); the plan's
-"expects the secure configuration" diagnostic stays as evidence - never a placeholder. Exit `7` = partial
-apply (fix, re-run); `5` = not converged - both reported, never "done".
-Rollback: `vela apply` of the package built from the base commit (`<base sha>`) - it removes the steps this story
-added. Limits, stated: a first deployment (no plugin in the base package) leaves its steps registered - a human
-unregisters them; data written meanwhile is not reverted.
-Check on the org (only when the story depends on what the harness does not model - an outbound call, the org's
-real roles, the order among Microsoft steps): <one operation to do, the expected result, `vela logs --type <PluginType> --errors --since 15m --url <org>`>.
-
-## Blocking decisions (the human must answer before apply - a handful at most)
-<business decisions not yet made by the human, most important first; a SYSTEM security context chosen
-without the human is one of them>
-
-## Assumptions taken (FYI)
-<platform facts and low-impact choices made without the human>
-
-## Rule fixes for the human to approve
-<wording or case fixes to `docs/rules/` found during the build and not amended>
+| 3 | add | vela-scaffold | `vela add plugin AccountPlugin --entity Account --message Create --stage PreOperation --mode Sync --filtering-attributes name --handler OnDescriptionDefault` | 0 | Created |
+| 4 | test-red | vela-plugin-testing | `mono …/xunit.console.exe … -parallel none` | 1 | RED 2 fail (expected) |
+| 5 | verify | vela-plugin-testing | `mono …/xunit.console.exe … -parallel none` | 0 | GREEN 12/12 |
+| 6 | review | vela-code-review | `vela-reviewer` | - | PASS 2 Nits |
+| 7 | package | vela-apply | `dotnet build ZavaSales.sln -c Release` (→ `artifacts/zava_Zava.Plugins.1.0.0.nupkg`, dll checked) | 0 | ok |
+| 8 | plan | vela-apply | `vela plan -p artifacts/zava_Zava.Plugins.1.0.0.nupkg --solution ZavaSales --url <org> --detailed-exitcode --out .vela-runs/<slug>/plan.json` | 8 | changes: create package + 1 step |
 ```
 
 ## Rules registry - `docs/rules/<table>.md` (one file per table, written in English)
