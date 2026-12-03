@@ -16,6 +16,11 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-03
+
+Verified against Vela CLI 0.34.0 and `Vela.Plugins` / `Vela.Testing` 0.45.0. A minor: the build loop's gate changes
+(the Build Report's layout and Code review section, the reviewer's output shape).
+
 ### Changed
 
 - The Build Report's review evidence is a structured **Code review** section instead of one line: the last round's
@@ -39,7 +44,7 @@ All notable changes to Vela Agentic are documented here. The format is based on
 - Evals 2026-12-03, account-default-description: Claude Code r1-r2 pass (24/24). Copilot CLI r1 and r4 pass; r2 and
   r3 fail on the new review checks (an abridged `review.md`, a Build Report outside the template, a re-review round
   without its decisions block), which the builder and reviewer fixes above address; r4, after them, passes with
-  two Required findings raised and closed across rounds.
+  two Required findings raised and closed across rounds; r5 and r6, on the merged pack, pass (24/24).
 - Evals: `check.py` tolerates a note after the `Canvas decisions checked` heading.
 
 ## [0.8.1] - 2026-11-27
