@@ -60,8 +60,10 @@ No skill is preloaded here. Load `using-vela` first with your **`skill` tool**, 
 10. **Package & preview** - `vela-apply`: `dotnet build -c Release` (package in `artifacts/`), `vela sign`
     if required, `vela plan --solution <uniquename>` on **that exact package** (never writes). Last, on
     the final code: any later change means re-test, re-review (scoped to that change), rebuild, re-plan.
-11. **Apply gate** - emit the **Build Report** in the template's sections and order (`references/build-report-template.md`:
-    Gate first, the Code review section copied from `review.md`, the Canvas last) (harness pass, analyzers clean, review PASS, cases
+11. **Apply gate** - re-read the **Build Report** half of `references/build-report-template.md` and fill it: its
+    front-matter keys, its sections in its order (Gate first, the Canvas last), and its **Code review** section in its
+    shape - verdict heading, Blocking findings table, decisions checked, suggestions - with the findings' text taken
+    from `review.md` (never `review.md` pasted in place of the section) (harness pass, analyzers clean, review PASS, cases
     checklist, the `vela plan` preview; the **Run trace** - one row per step: command, exit code, gate
     verdict - goes to `.vela-runs/<slug>/trace.md`), stop, hand off to a human.
 12. **Report** - a PR, **draft first**:
