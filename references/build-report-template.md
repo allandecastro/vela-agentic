@@ -32,7 +32,9 @@ sees), where data migration lives, a caching strategy, plugin vs Custom API vs f
 in the commit of the story that raises it (or by the dispatcher before parallel builds), read before planning,
 cited by the Canvas (`{by: adr, what: "0001 - ..."}`), never re-asked. **Not an ADR:** a business rule
 (`docs/rules/`, even when several rules share it), a choice local to the story (Canvas `decisions:`), a pack
-convention (naming, documentation), a machine value (publisher prefix, solution - Vela's).
+convention (naming, documentation), a machine value (publisher prefix, solution - Vela's). An ADR is written at
+the decision's own level: its title and Context name the policy ("SYSTEM only reads security metadata"), not the
+story; the story's specifics (the table, the role) stay in the Canvas, which cites the ADR.
 
 **Lifecycle = git.** Rules and ADRs carry no `proposed` / `active` / `accepted` status: on a branch or in a PR
 they are proposed, merged on the base branch they are in force (the human merges - that is the approval).
@@ -84,7 +86,7 @@ skills: [vela-plan-review, vela-scaffold, vela-models, vela-plugin-authoring, ve
 ## Canvas
 
 ### R - Requirements & DoD
-<story verbatim + acceptance cases as Definition of Done>
+<story verbatim; DoD = the acceptance cases in the front matter, never restated or counted>
 
 ### E - Entities
 <entities and attributes read/written, e.g. account.description (read + write)>

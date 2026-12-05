@@ -27,7 +27,9 @@ It interrogates the plan until every branch is resolved, recorded as an assumpti
 - **The acceptance cases:** written as Given / When / Then, including each edge and each pitfall that applies.
 
 It then fills the [Vela Canvas](../build-loop.md), writes the story's rules in `docs/rules/` and commits both before
-any code. The plan gate is advisory: the agent flags its assumptions and continues.
+any code. Before that commit it checks the Canvas: every case that encodes a business choice comes from the story or
+a human decision, a story that depends on a role says why the roles' privileges cannot express it, and a rule that
+refuses a value on Update says whether a value re-sent unchanged or lowered is refused too. The plan gate is advisory: the agent flags its assumptions and continues.
 
 ## What it reads and writes
 

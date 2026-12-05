@@ -38,7 +38,8 @@ Announce: `Using vela-grill to resolve the story`.
      same outcome - in scope?
    - Timing: Sync (blocks the user, rolls back together - even at PostOperation) or Async (never blocks,
      fails on its own)? State each consequence in the question.
-   - Data: exact values read and written; defaults and edge cases.
+   - Data: exact values read and written; defaults and edge cases. A rule that refuses a value on Update: does it
+     also refuse that value re-sent unchanged, or lowered while still over the limit (answered with a pre-image)?
    - Event or invariant: a reaction to one event, or a rule that must always hold (then which other changes -
      another lookup, a re-parent - must also enforce it)?
    - Security context: calling user (default) or elevated? If the human defers to the defaults while you recommended otherwise, apply the
@@ -46,6 +47,8 @@ Announce: `Using vela-grill to resolve the story`.
    - Roles, when the behaviour depends on the user's rights (read as the user included): which security roles
      do those users hold - exact names (the tests use the generated `Roles`, `vela models --roles`). Never
      assumed; no default covers it, and a "defaults for the rest" answer does not answer a question not yet asked.
+     And who writes these rows with no person behind it (integrations, imports, application users, flows): same
+     rule, or exempt?
    - A message the user sees: which languages, and where the texts live (project convention) - never
      assumed; no default covers it.
    - Target solution unique name, if `PROJECT.md` does not give it (never invented). Not the publisher prefix:

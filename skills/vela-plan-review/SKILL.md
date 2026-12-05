@@ -107,7 +107,11 @@ Announce: `Using vela-plan-review to grill the plan`.
    section for a simple story; a **small story** (`using-vela`) may keep front matter + cases only. **Write the
    rules into the registry now** - this is
    the design phase, the only one where `docs/rules/` may change (with the human; a
-   retired rule is deleted with its tests - git keeps the history; no status - merging puts it in force). Commit the Canvas + registry
+   retired rule is deleted with its tests - git keeps the history; no status - merging puts it in force). Before
+   committing, check the Canvas: every case that encodes a business choice traces to the story or a `decisions:`
+   entry (only platform facts may rest on an assumption - the rest is a question); a story that depends on a role
+   says in `decisions:` why privileges cannot express it; a rule that refuses a value on Update records the
+   unchanged / lowered decision. Commit the Canvas + registry
    before any code or test commit (a fix to a regression found at the start included): that commit is the frozen
    spec the build is checked against.
 4. Flag the assumptions in one line and **continue** to `vela-scaffold` - unless a branch is a **business
