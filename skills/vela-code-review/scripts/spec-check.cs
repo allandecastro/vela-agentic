@@ -7,7 +7,9 @@
 //   1. a rule section in docs/rules/*.md changed or was added but its id is not declared in the Canvas `rules:`;
 //   2. a rule section was deleted while the Canvas does not declare it `retire`;
 //   3. docs/rules/ changed in a commit made after the build started (a commit touching src/ or tests/), unless the
-//      rule is listed in the Canvas `amendments:` (a review-driven amendment recorded in the Sync log);
+//      Canvas `amendments:` lists it as `{id: <RULE>/<case> | <RULE>, review: <round>}` (a review-driven amendment):
+//      a case id covers that case, a rule id the rule's own text (not its cases); every entry names its review
+//      round, which `.vela-runs/<slug>/review.md` must hold when that file exists;
 //   4. an existing test (a method carrying [Trait("Case", "<RULE>/<case>")] at the fork point) was modified or deleted
 //      while <RULE> is not `change` / `retire` in the Canvas;
 //   5. a test cites a case the registry does not contain, or a new test cites none (every test proves a case);
@@ -85,7 +87,29 @@ string canvas = File.ReadAllText(Path.Combine(repo, canvasPath));
 var declared = Regex.Matches(canvas, @"\{\s*id:\s*([A-Z]+-\d+)\s*,\s*change:\s*(add|change|retire|tests)\s*\}")
     .ToDictionary(m => m.Groups[1].Value, m => m.Groups[2].Value);
 var am = Regex.Match(canvas, @"^amendments:[ \t]*(\[[^\]]*\]|(\r?\n[ \t]*-.*)+)", RegexOptions.Multiline);   // inline or block list
-var amended = am.Success ? Regex.Matches(am.Groups[1].Value, @"[A-Z]+-\d+").Select(m => m.Value).ToHashSet() : [];
+// Each amendment: {id: ACC-001/C3 | ACC-001, review: <round>}. Anything else in the list is refused.
+var amendUnits = new HashSet<string>();
+if (am.Success)
+{
+    string body = am.Groups[1].Value.Trim();
+    if (body.StartsWith('[')) body = body[1..^1];
+    var entries = Regex.Matches(body, @"\{[^}]*\}").Select(m => m.Value).ToList();
+    string rest = Regex.Replace(Regex.Replace(body, @"\{[^}]*\}", ""), @"#.*", "");
+    if (Regex.IsMatch(rest, @"[A-Za-z0-9]"))
+        fails.Add($"{canvasPath}: an `amendments:` entry is not {{id: <RULE>/<case> | <RULE>, review: <round>}} - an amendment " +
+                  "is review-driven: name the case or rule it changes and the review round that asked for it");
+    string runReview = Path.Combine(repo, ".vela-runs", Path.GetFileName(Path.GetDirectoryName(canvasPath) ?? ""), "review.md");
+    string? review = File.Exists(runReview) ? File.ReadAllText(runReview) : null;
+    foreach (var e in entries)
+    {
+        var m = Regex.Match(e, @"^\{\s*id:\s*([A-Z]+-\d+(?:/C\d+)?)\s*,\s*review:\s*(\d+)\s*\}$");
+        if (!m.Success) { fails.Add($"{canvasPath}: amendment {e} is not {{id: <RULE>/<case> | <RULE>, review: <round>}}"); continue; }
+        amendUnits.Add(m.Groups[1].Value);
+        if (review != null && !Regex.IsMatch(review, $@"^##\s+Round\s+{m.Groups[2].Value}\b", RegexOptions.Multiline))
+            fails.Add($"{canvasPath}: amendment {m.Groups[1].Value} cites review round {m.Groups[2].Value}, which {runReview} does not hold");
+    }
+}
+var amended = amendUnits.Select(u => u.Split('/')[0]).ToHashSet();
 
 // --- Registry ---------------------------------------------------------------------------------------------------
 var trace = new Regex(@"^\s*(Implementation|Tests):.*$", RegexOptions.Multiline);
@@ -102,6 +126,29 @@ Dictionary<string, string> Sections(string text)
     }
     Flush();
     return o;
+}
+// A rule's units: each case line (ACC-001/C2) and the rule's own text (ACC-001), trace lines aside.
+Dictionary<string, string> Units(string text)
+{
+    var o = new Dictionary<string, string>();
+    foreach (var (rid, _) in Sections(text)) o[rid] = "";
+    string? cur = null;
+    foreach (var raw in text.Split('\n'))
+    {
+        var h = Regex.Match(raw, @"^###\s+([A-Z]+-\d+)\b");
+        if (h.Success) { cur = h.Groups[1].Value; o[cur] = raw.Trim(); continue; }
+        if (raw.StartsWith("# ")) { cur = null; continue; }
+        if (cur == null || trace.IsMatch(raw)) continue;
+        var c = Regex.Match(raw, @"^\s*-\s*([A-Z]+-\d+/C\d+)\b");
+        if (c.Success) o[c.Groups[1].Value] = Regex.Replace(raw, @"\s+", " ").Trim();
+        else o[cur] = o[cur] + " " + Regex.Replace(raw, @"\s+", " ").Trim();
+    }
+    return o;
+}
+HashSet<string> ChangedUnits(string before, string after)
+{
+    var b = Units(before); var a = Units(after);
+    return b.Keys.Union(a.Keys).Where(k => b.GetValueOrDefault(k)?.Trim() != a.GetValueOrDefault(k)?.Trim()).ToHashSet();
 }
 HashSet<string> ChangedIds(string before, string after)
 {
@@ -132,8 +179,8 @@ bool started = false;
 foreach (var c in Lines(Git("rev-list", "--reverse", $"{baseRef}..HEAD")))
 {
     var files = Lines(Git("show", "--name-only", "--format=", c));
-    var ids = files.Where(IsRules).SelectMany(x => ChangedIds(Show(c + "^", x), Show(c, x))).ToHashSet();
-    ids.ExceptWith(amended);
+    var ids = files.Where(IsRules).SelectMany(x => ChangedUnits(Show(c + "^", x), Show(c, x))).ToHashSet();
+    ids.ExceptWith(amendUnits);
     if (started && ids.Count > 0)
         fails.Add($"commit {c[..8]} edits rule(s) {string.Join(", ", ids.Order())} after the build started without an " +
                   "`amendments:` entry in the Canvas (spec is read-only in the build)");

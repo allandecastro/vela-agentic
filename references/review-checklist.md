@@ -32,7 +32,8 @@ When a finding is both drift and "misbehaves on a live org", the higher wins: **
 - **Tests vs functional cases:** an existing (regression) test modified or deleted while its rule is not
   `change`/`retire` in the Canvas - **Critical**; a modified test that no longer matches its case's
   Given/When/Then (data, action, assertion) - **Required**; a test without a `Case` id - **Required**;
-  `docs/rules/` edited after the frozen-spec commit and not listed in the Canvas `amendments:` (trace lines aside) - **Critical** (`spec-check` reports these).
+  `docs/rules/` edited after the frozen-spec commit and not listed in the Canvas `amendments:` (trace lines aside), or
+  an amendment that cites no review round - **Critical** (`spec-check` reports these).
 - **Unconfirmed solution / publisher prefix** (`PROJECT.md` against `vela solution show`): with a human
   reachable, never asked (a `tbd` or a guessed name) - **Required**; with none reachable, it must be an open question
   blocking the apply gate - **Required** if not listed.
@@ -138,6 +139,7 @@ if the pasted build output is clean they hold - don't re-litigate; a suppressed 
 
 ## Output
 
-Findings most severe first: `severity - file:line - what - why - suggested fix`. Verdict **PASS** (no
+Findings most severe first: `severity - file:line - what - why - suggested fix`, the file relative to the repository
+root (the review lands in the pull request body: never an absolute path of the machine). Verdict **PASS** (no
 Critical/Required) or **BLOCK** (list blockers). On PASS also list the Canvas decisions checked, one line
 each (Sync/Async + stage, reuse-vs-new, service-or-helper, filter). Record the list in the Build Report.

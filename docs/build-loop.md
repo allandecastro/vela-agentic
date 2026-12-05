@@ -90,7 +90,8 @@ is the functional spec of the tests.
 - Rules change only in the design phase, with the human. The Canvas lists the rules the story adds, changes or
   retires.
 - During the build the registry is read-only, except each rule's trace lines and a change a review finding
-  requires, which the Canvas records under `amendments:`.
+  requires, which the Canvas records under `amendments:` with the case it changes and the review round
+  that asked for it. A change the agent finds useful without a review finding goes to the human instead.
 - A failing regression test means the code is wrong, not the test.
 
 The `spec-check` script of [vela-code-review](skills/vela-code-review.md) enforces this before the review: no

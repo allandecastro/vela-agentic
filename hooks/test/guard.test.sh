@@ -146,6 +146,13 @@ write 0 src/P/AccountPlugin.cs 'class AccountPlugin {}'
 write 2 appsettings.json "{ \"ClientSecret\": \"$az\" }"
 write 2 conn.txt "AuthType=ClientSecret;ClientId=x;ClientSecret=$tok"
 write 0 README.md 'Pass --client-secret from an environment variable.'
+# reading a generated file is allowed, on every host's read tool
+check cc 0 "{\"tool_name\":\"Read\",\"tool_input\":{\"file_path\":\"src/P/Models/Generated/Account.cs\"},\"cwd\":\"$TMPD\"}" "read generated (cc)"
+check cc 0 "{\"tool_name\":\"Read\",\"tool_input\":{\"file_path\":\"Roles.cs\",\"offset\":1,\"limit\":40},\"cwd\":\"$TMPD\"}" "read Roles.cs (cc)"
+check cp 0 "{\"toolName\":\"view\",\"toolArgs\":{\"path\":\"src/P/Models/Generated/Account.cs\",\"view_range\":[1,40]},\"cwd\":\"$TMPD\"}" "view generated (cp)"
+check cp 0 "{\"tool_name\":\"read_file\",\"tool_input\":{\"filePath\":\"$TMPD/Roles.cs\",\"startLine\":1,\"endLine\":45},\"cwd\":\"$TMPD\"}" "read_file Roles.cs (VS Code)"
+check cp 2 "{\"tool_name\":\"replace_string_in_file\",\"tool_input\":{\"filePath\":\"$TMPD/Roles.cs\",\"oldString\":\"a\",\"newString\":\"b\"},\"cwd\":\"$TMPD\"}" "replace in Roles.cs (VS Code)"
+check cp 2 "{\"toolName\":\"str_replace_editor\",\"toolArgs\":{\"command\":\"\",\"path\":\"src/P/Models/Generated/A.cs\",\"new_str\":\"x\"},\"cwd\":\"$TMPD\"}" "unknown tool with new content"
 check cc 2 "{\"tool_name\":\"Edit\",\"tool_input\":{\"file_path\":\"Roles.cs\",\"old_string\":\"a\",\"new_string\":\"b\"},\"cwd\":\"$TMPD\"}" "edit Roles.cs"
 
 # --- approval opens the apply gate only

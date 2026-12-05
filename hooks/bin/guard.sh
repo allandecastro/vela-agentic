@@ -80,8 +80,14 @@ secret_shapes() {  # $1 text, $2 where
 }
 
 # --- file writes ------------------------------------------------------------------------------------------------
+# The hook runs on every tool (no matcher): a read (Read, view, read_file...) of a generated file is allowed. A write
+# is a tool named for one (edit, write, create, replace, insert, patch...) or one whose arguments carry new content.
 if [ -z "$cmd" ]; then
   [ -n "$path" ] || exit 0
+  tool="$(jget tool_name "$input")"; [ -n "$tool" ] || tool="$(jget toolName "$input")"
+  printf '%s' "$tool" | grep -qiE 'edit|write|create|replace|insert|patch|delete|rename|move|update' \
+    || printf '%s' "$json" | grep -qE '"(content|new_string|newString|file_text|new_str|edits|newContent|code)"[[:space:]]*:' \
+    || exit 0
   gen=0
   case "$path" in */Models/Generated/*|Models/Generated/*|*.g.cs|*.generated.cs) gen=1 ;; esac
   f="$path"; case "$f" in /*|[A-Za-z]:*) ;; *) [ -n "$cwd" ] && f="$cwd/$f" ;; esac

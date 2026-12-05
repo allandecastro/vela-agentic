@@ -26,7 +26,9 @@ business rules on a table (template at the end). The Canvas names the rules the 
 and each test carries it (`[Trait("Case", "ACC-002/C1")]`). It is written in the **design** phase and is
 **read-only during the build** (`spec-check`, a script of `vela-code-review`, checks it at review) - except a rule's trace lines
 (`Implementation:` / `Tests:`), synced to the code like the Canvas, and a **review-driven amendment** (a new case
-id, a corrected sentence) listed in the Canvas `amendments:` and recorded in the Sync log with its finding.
+id, a corrected sentence) listed in the Canvas `amendments:` as `{id: <RULE>/<case> | <RULE>, review: <round>}` and
+recorded in the Sync log with its finding. A change the builder finds useful without a finding (a new edge, a bulk
+path) is not an amendment: it is a question for the human, or a follow-up story.
 **Architecture decisions** are **ADRs**, one file each in `docs/adr/NNNN-<title>.md` (template at the end): a
 choice that outlives the story, shapes structure, security, integration or data, and is costly to reverse -
 the execution security context, an external provider and its failure policy (timeout, retry, what the user
@@ -72,7 +74,7 @@ namespace_prefix: Zava    # scaffold --prefix (PascalCase namespace, not the pub
 rules:                    # rules this story adds / changes / retires in docs/rules/<table>.md
   - {id: ACC-001, change: add}            # add | change | retire | tests (its tests rewired, text unchanged)
 supersedes: []            # slugs of earlier stories this one replaces, if any
-amendments: []            # rules amended in the build after a review finding (each in the Sync log)
+amendments: []            # review-driven only: [{id: ACC-001/C3, review: 1}] - a case id, or the rule id for its text
 acceptance_cases:         # the rule's cases, by id - each becomes a test carrying [Trait("Case", "<id>")]
   - "ACC-001/C1 Given an account with no Description, When it is created, Then Description = 'Created via Vela plugin'"
   - "ACC-001/C2 Given a whitespace-only Description, When it is created, Then it is defaulted"

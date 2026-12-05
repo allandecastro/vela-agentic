@@ -84,7 +84,7 @@ Announce: `Using vela-plugin-testing to <purpose>`.
   of the story). Modify or delete an existing test only when its rule is listed in the Canvas `rules:`
   as `change` or `retire`, and keep it faithful to the case's Given/When/Then. If you believe the spec itself is
   wrong, stop and go back to design (ask the human); never edit `docs/rules/` during the build (its
-  `Implementation:` / `Tests:` trace lines aside, and a review-driven amendment listed in the Canvas `amendments:`).
+  `Implementation:` / `Tests:` trace lines aside, and a review-driven amendment listed in the Canvas `amendments:` with its review round).
 - **CS0118** (a `...Tests.<Table>` namespace hides the model type): keep the usings inside the namespace, as the
   scaffold's `.editorconfig` asks.
 - **Never encode a harness divergence** in a test (e.g. computed columns such as `fullname` are not computed) -
