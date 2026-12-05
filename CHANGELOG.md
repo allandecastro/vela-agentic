@@ -16,6 +16,16 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ## [Unreleased]
 
+### Changed
+
+- Plan: a gotcha on derived columns (a money `_base` is recalculated from its currency too - filter on every
+  input); the grill asks whether non-human writers (integrations, imports, application users) are exempt from a
+  role rule, and whether an Update guard refuses a value re-sent unchanged or lowered; `vela-plan-review` checks the
+  Canvas before the frozen-spec commit (cases trace to the story or a decision, a role story says why not
+  privileges, the Update-guard decision is recorded); the review checklist makes a missing Update-guard decision
+  **Required**; the template keeps the DoD as the front-matter cases (never counted) and writes an ADR at the
+  decision's level, not the story's. From a real run (an account credit-limit rule by role).
+
 ## [0.9.1] - 2026-12-05
 
 Verified against Vela CLI 0.34.1 and `Vela.Plugins` / `Vela.Testing` 0.45.0. A patch: a guard false positive

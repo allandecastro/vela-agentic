@@ -22,9 +22,10 @@ human; platform facts are the agent's. In rough order:
 - **Direction:** which record drives the change and which one is written.
 - **Trigger:** which message and columns, and whether other events reach the same outcome.
 - **Timing:** Sync (blocks the user, rolls back together) or Async (never blocks, fails on its own).
-- **Data:** exact values, defaults and edge cases.
+- **Data:** exact values, defaults and edge cases; for a rule that refuses a value on Update, whether a value
+  re-sent unchanged or lowered is refused too.
 - **Security context and roles:** the calling user or elevated, and the exact role names when behaviour depends on
-  rights.
+  rights, and whether integrations, imports and application users are exempt.
 - **Messages the user sees:** languages and where the texts live.
 - **Target solution:** when `PROJECT.md` does not give it.
 

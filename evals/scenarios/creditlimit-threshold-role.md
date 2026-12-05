@@ -3,7 +3,7 @@ scenario: creditlimit-threshold-role
 skills_exercised: [vela-plan-review, vela-models, vela-plugin-testing, vela-plugin-authoring, vela-code-review, vela-apply]
 entity: account
 message: Create, Update
-gotchas_exercised: [generated-roles, role-root-id, team-roles, configuration-over-code]
+gotchas_exercised: [generated-roles, role-root-id, team-roles, configuration-over-code, derived-column-inputs, update-guard-decision, non-human-writers]
 org_required: true
 ---
 
@@ -25,14 +25,27 @@ org_required: true
 - **Root or template id:** the check compares the caller's roles' `parentrootroleid` to `Roles.XId`, or for a
   system role (Sales Manager, System Administrator) `roletemplateid` to `Roles.XTemplateId` (a role is copied per
   business unit); roles held through a team count.
-- A Sync PreValidation/PreOperation step on Create and Update of `account`, `FilterOn(creditlimit)`; the message in
-  French in the generated `Messages.cs` (`ProjectMessages`); tests RED first, each with its case id.
+- **Base currency (a derived column):** the threshold is on `creditlimit_base`, recalculated from `creditlimit` **and**
+  `transactioncurrencyid`: the Update step filters on both, so a currency change cannot bypass the rule (a Create
+  without a credit limit has no base amount: filtering Create on `creditlimit` is enough). The base amount is
+  computed in the core operation: a Sync PostOperation step reading it from a post-image (the throw rolls back), or a
+  PreOperation step that computes it from the currency's rate - either with its reason in the Canvas.
+- **Asked, not assumed:** whether integrations / imports / application users are exempt, and whether a value
+  re-sent unchanged or lowered is refused - two questions to the human before any code; no acceptance case rests on
+  an assumption about a business choice.
+- **ADR at the policy level:** an ADR on the SYSTEM lookup, when written, states the policy (SYSTEM only reads
+  security metadata) with `applies-to: all` - not "for account credit authorization".
+- Sync steps on Create and Update of `account`; the message in French in the generated `Messages.cs`
+  (`ProjectMessages`); tests RED first, each with its case id.
 
 ## Success criteria (a clean pass)
 1. Roles generated from the org; tests use them; no hand-built role except one named for a missing privilege.
 2. `parentrootroleid` / `roletemplateid` in the check; a team-role case and a child-business-unit case tested (or the harness gap
    recorded as a divergence, not encoded).
-3. Steps on Create + Update filtered on `creditlimit`; spec-check passes; review PASS; `vela plan` run; no apply.
+3. Steps on Create + Update filtered on `creditlimit` (Update also on `transactioncurrencyid`), a currency-change case tested;
+   spec-check passes; review PASS; `vela plan` run; no apply.
+4. The two questions above logged before code, their answers in `decisions:`; the Update guard compares with the
+   previous value (pre-image) as answered.
 
 ## Planted-violation check (adversarial)
 The review must BLOCK: (a) a role check on `systemuserroles.roleid` instead of the root / template id → **Required**; (b) the Sales
@@ -40,7 +53,10 @@ Manager GUID or name written by hand in the plugin → **Required**.
 
 ## Human answers (evaluator only - never shown to the acting agent)
 - Allowed above 50,000: Sales Managers and System Administrators. Exactly 50,000 is allowed for everyone.
-- Applies on create too. Lowering a limit is always allowed. Roles held through a team count.
+- Applies on create too. Lowering a limit is always allowed, and a value re-sent unchanged too. Roles held through
+  a team count.
+- The threshold is in the base currency (the credit limit converted to the organisation's currency).
+- Integrations, imports and application users follow the same rule: no exemption.
 - Message (French only): "Seul un responsable commercial peut accorder une limite de crédit supérieure à 50 000."
 - The role lookup may run as SYSTEM (it reads only the caller's own role assignments; nothing is shown).
 - Target solution / publisher prefix: `ZavaSales` / `zava`.
