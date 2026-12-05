@@ -67,7 +67,9 @@ never closes it alone.
 
 The rules registry or an existing test changed outside what the Canvas declares, or the story reuses a rule id
 already on the base branch. The build does not bend the spec: the agent goes back to design with you, or fixes the
-code. See [The build loop](build-loop.md).
+code. See [The build loop](build-loop.md), and [Running `spec-check`
+yourself](skills/vela-code-review.md#running-spec-check-yourself) for its outcomes (exit `2`, `NOTE`, "nothing to
+check").
 
 ### Tests crash on macOS or Linux
 
