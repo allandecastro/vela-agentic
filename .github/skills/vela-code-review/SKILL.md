@@ -42,7 +42,7 @@ Announce: `Using vela-code-review to review the change`.
      (`references/registration-rules.md`) + **SOLID/DRY**.
 4. **As soon as the reviewer returns, before acting on it**, append its output **unchanged** to
    `.vela-runs/<slug>/review.md` (untracked; a `## Round <n>` heading, then everything from `Verdict:` to `End of
-   vela-reviewer output.`). Findings, most severe first: `severity - file:line - what - why - fix`, severity
+   vela-reviewer output.`). Findings, most severe first: `severity - file:line - what - why - fix` (repo-relative path), severity
    **Critical**, **Required** or **Nit**. A reply without that shape (no `Verdict:`, `Checklist:` or end line) is
    not a review: dispatch again, never write a summary in its place.
 5. **Gate:** any unresolved **Critical/Required** blocks the apply gate - fix, re-verify

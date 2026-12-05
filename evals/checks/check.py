@@ -273,6 +273,9 @@ def review_section(work, canvas):
     # Line by line, not one regex (CodeQL py/redos): a bullet before the next bold heading.
     after = body.split("**Canvas decisions checked**", 1)[1].split("\n**", 1)[0] if "**Canvas decisions checked**" in body else ""
     check("Code review lists the Canvas decisions checked", any(l.lstrip().startswith("- ") for l in after.splitlines()), "")
+    absolute = [p for p in re.findall(r"(?:^|[\s`(])(/(?:Users|home|private|tmp|var)/\S+|[A-Za-z]:\\\S+)", canvas + "\n" + text)]
+    check("no absolute machine path in review.md or the README (they land in the pull request)", not absolute,
+          absolute[0] if absolute else "")
 
 
 def finish(scenario, work):

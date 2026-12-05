@@ -16,6 +16,22 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ## [Unreleased]
 
+### Changed
+
+- `spec-check`: an amendment is `{id: <RULE>/<case> | <RULE>, review: <round>}`. A case id covers that case only, a
+  rule id the rule's own text (not a new case); an entry without its review round fails, and so does a round that
+  `.vela-runs/<slug>/review.md` does not hold. Before, any amendment of a rule covered every later edit of it: a real
+  run added a case and widened two others during the build with one free-text line. **Existing Canvases** with
+  bare-id amendments must be rewritten in this form.
+- The reviewer cites files relative to the repository root (its output lands in the pull request body); the evals
+  check that no absolute path reaches `review.md` or the README.
+
+### Fixed
+
+- Guard: reading a generated file (Read, `view`, VS Code `read_file`) is no longer denied - the hook runs on every
+  tool, and treated any tool with a path as a write. Only a tool named for a write, or one carrying new content, is
+  checked. Reported from a VS Code Copilot run that could not read `Roles.cs`.
+
 ## [0.9.1] - 2026-12-05
 
 Verified against Vela CLI 0.34.1 and `Vela.Plugins` / `Vela.Testing` 0.45.0. A patch: a guard false positive

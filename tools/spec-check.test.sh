@@ -82,15 +82,28 @@ new_repo; canvas "{id: ACC-002, change: add}"; printf '\n### ACC-002 - New\nCase
 echo "class Q {}" > src/P/Q.cs; commit code
 sed -i.b 's/ACC-002\/C1 x/ACC-002\/C1 y/' docs/rules/account.md; rm docs/rules/account.md.b; commit late
 expect 1 "3 spec edited after code" "after the build started"
-new_repo; canvas "{id: ACC-002, change: add}" "ACC-002"; printf '\n### ACC-002 - New\nCases:\n  - ACC-002/C1 x\n' >> docs/rules/account.md; commit spec
+new_repo; canvas "{id: ACC-002, change: add}" "{id: ACC-002/C1, review: 1}"; printf '\n### ACC-002 - New\nCases:\n  - ACC-002/C1 x\n' >> docs/rules/account.md; commit spec
 echo "class Q {}" > src/P/Q.cs; commit code
 sed -i.b 's/ACC-002\/C1 x/ACC-002\/C1 y/' docs/rules/account.md; rm docs/rules/account.md.b; commit late
 expect 0 "3 recorded amendment"
-new_repo; printf -- "---\nkind: canvas\nrules: [{id: ACC-002, change: add}]\namendments:\n  - ACC-002   # review finding\n---\n" > docs/features/s/README.md; commit canvas
+new_repo; printf -- "---\nkind: canvas\nrules: [{id: ACC-002, change: add}]\namendments:\n  - {id: ACC-002/C1, review: 1}   # review finding\n---\n" > docs/features/s/README.md; commit canvas
 printf '\n### ACC-002 - New\nCases:\n  - ACC-002/C1 x\n' >> docs/rules/account.md; commit spec
 echo "class Q {}" > src/P/Q.cs; commit code
 sed -i.b 's/ACC-002\/C1 x/ACC-002\/C1 y/' docs/rules/account.md; rm docs/rules/account.md.b; commit late
 expect 0 "3 amendment as a block list"
+new_repo; canvas "{id: ACC-002, change: add}" "{id: ACC-002/C1, review: 1}"; printf '\n### ACC-002 - New\nCases:\n  - ACC-002/C1 x\n' >> docs/rules/account.md; commit spec
+echo "class Q {}" > src/P/Q.cs; commit code
+printf '  - ACC-002/C2 z\n' >> docs/rules/account.md; commit late
+expect 1 "3 an amendment covers only the case it names" "ACC-002/C2"
+new_repo; canvas "{id: ACC-002, change: add}" "{id: ACC-002, review: 1}"; printf '\n### ACC-002 - New\nCases:\n  - ACC-002/C1 x\n' >> docs/rules/account.md; commit spec
+echo "class Q {}" > src/P/Q.cs; commit code
+printf '  - ACC-002/C2 z\n' >> docs/rules/account.md; commit late
+expect 1 "3 a rule-id amendment does not cover a new case" "ACC-002/C2"
+new_repo; canvas "{id: ACC-002, change: add}" "ACC-002"; printf '\n### ACC-002 - New\nCases:\n  - ACC-002/C1 x\n' >> docs/rules/account.md; commit spec
+expect 1 "3 an amendment without its review round" "review-driven"
+new_repo; canvas "{id: ACC-002, change: add}" "{id: ACC-002/C1, review: 2}"; printf '\n### ACC-002 - New\nCases:\n  - ACC-002/C1 x\n' >> docs/rules/account.md; commit spec
+mkdir -p .vela-runs/s && printf '## Round 1\nVerdict: BLOCK\n' > .vela-runs/s/review.md
+expect 1 "3 an amendment citing a round review.md lacks" "does not hold"
 
 # 4. regression test modified / deleted; plumbing-only and whitespace changes are not modifications
 new_repo; canvas ""; sed -i.b 's/Equal("x"/Equal("y"/' tests/T/AccountTests.cs; rm tests/T/AccountTests.cs.b; commit weaken

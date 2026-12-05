@@ -50,7 +50,7 @@ it:
 Verdict: PASS | BLOCK
 Checklist: references/review-checklist.md read
 Findings:
-- <Critical|Required|Nit> - <file:line> - <what> - <why> - <suggested fix>   (most severe first; "- None." when none)
+- <Critical|Required|Nit> - <file:line> - <what> - <why> - <suggested fix>   (most severe first; "- None." when none; <file> relative to the repo root, never absolute)
 Closed: (a re-review only: one line per finding it was given)
 - <the finding, as first written, without its severity>: closed | open - <the evidence seen>
 Canvas decisions checked:
