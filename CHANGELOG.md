@@ -21,6 +21,12 @@ All notable changes to Vela Agentic are documented here. The format is based on
 - Verified against Vela CLI 0.34.1 (contract refreshed: two exit-code descriptions reworded, nothing the pack uses
   changed); `references/cli-surface.md` notes that a non-interactive `vela apply` without `--auto-approve` exits `4`.
 
+### Fixed
+
+- Guard: printing the environment is allowed when the same pipeline masks every value (`cut -d= -f1`,
+  `sed 's/=.*/.../'`, `awk -F= '{print $1}'`, no `tee`); `env | grep X` and an unmasked `env` in another command of
+  the line are still denied. A false positive reported from a Vela session.
+
 ## [0.9.0] - 2026-12-03
 
 Verified against Vela CLI 0.34.0 and `Vela.Plugins` / `Vela.Testing` 0.45.0. A minor: the build loop's gate changes
