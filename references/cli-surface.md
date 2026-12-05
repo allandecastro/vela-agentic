@@ -4,7 +4,7 @@ The commands the loop needs and the traps `--help` does not show. A snapshot - t
 confirm every flag with `vela <command> --help`, or `vela help --json` (every command, option, alias, exit codes
 per command, and the JSON Schema of each output document under `documents.<name>.schema`).
 
-**Verified against:** `vela 0.34.0` (CLI; flags re-diffed from `vela help --json`) · `Vela.Plugins` /
+**Verified against:** `vela 0.34.1` (CLI; flags re-diffed from `vela help --json`) · `Vela.Plugins` /
 `Vela.Testing` `0.45.0` (scaffold default, resolved by `vela init`) · the CLI targets .NET 10: the .NET 10 SDK
 (also what `spec-check` needs, run with `dotnet run`). This is the pack's only version
 record: when the CLI moves, re-run `vela help --json` and update this file.
@@ -86,7 +86,7 @@ command line.
   `NAME=VALUE` on a command line. An empty variable or file keeps the live value (with a warning); only
   `--secure-config NAME=` clears it.
 - `vela plan` never writes; run it on the exact package you will apply.
-- `vela apply` writes. On a TTY it requires a typed `yes`; non-interactive refuses unless `--auto-approve`.
+- `vela apply` writes. On a TTY it requires a typed `yes`; non-interactive refuses unless `--auto-approve` (exit `4`).
   **Do not auto-approve unless explicitly told to.** Operations are idempotent upserts: a partial apply
   (exit `7`) is fixed then re-run.
 - `vela inspect` - local packages vs the live environment (read-only).

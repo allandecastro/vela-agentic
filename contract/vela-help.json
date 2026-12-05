@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "tool": "vela",
-  "version": "0.34.0",
+  "version": "0.34.1",
   "commands": [
     {
       "name": "plan",
@@ -203,7 +203,7 @@
           "code": 3
         },
         {
-          "description": "a --strict failure, a --solution missing or managed in the environment, or a problem that would make apply fail (a Custom API without the publisher prefix, an unknown message or table filter, a removed plugin type that unmanaged steps use): no JSON document",
+          "description": "a --strict failure, a --solution missing or managed in the environment, or a problem that would make apply fail (a Custom API without the publisher prefix, an unknown message or table filter, a step on a bound Custom API with another table than the bound one, a package whose set of assemblies changed, a removed plugin type that unmanaged steps use): no JSON document",
           "code": 4
         },
         {
@@ -433,7 +433,7 @@
           "code": 3
         },
         {
-          "description": "a --strict failure, stdin is not a terminal and --auto-approve is missing, a --solution missing or managed in the environment, or a problem found before any write: no JSON document",
+          "description": "a --strict failure, stdin is not a terminal and --auto-approve is missing, a --solution missing or managed in the environment, or a problem found before any write (the same as plan): no JSON document",
           "code": 4
         },
         {

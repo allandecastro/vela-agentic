@@ -16,6 +16,11 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ## [Unreleased]
 
+### Changed
+
+- Verified against Vela CLI 0.34.1 (contract refreshed: two exit-code descriptions reworded, nothing the pack uses
+  changed); `references/cli-surface.md` notes that a non-interactive `vela apply` without `--auto-approve` exits `4`.
+
 ## [0.9.0] - 2026-12-03
 
 Verified against Vela CLI 0.34.0 and `Vela.Plugins` / `Vela.Testing` 0.45.0. A minor: the build loop's gate changes
