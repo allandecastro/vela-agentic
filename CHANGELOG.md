@@ -18,6 +18,13 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ### Changed
 
+- Vela 0.47: localized messages live in `src/<P>.Shared/Messages.cs` (`ProjectMessages`, a
+  `DictionaryMessageSource` from `Vela.Messages`), registered in the Plugins project's `ProjectServices.cs`;
+  `vela init` no longer writes `Messages.cs` (`plugin-authoring-api.md`, `cli-surface.md`, `registration-rules.md`,
+  `review-checklist.md`, `vela-scaffold`).
+- Evals: the fixture plugins follow Vela's `<Entity><Name>Plugin` naming (`AccountDefaultDescriptionPlugin`,
+  `AccountNormalizeDescriptionPlugin`, `ContactPhoneNormalizePlugin`, `AccountRegionStampPlugin`); the live
+  project must be redeployed to the dev org under these names before the live scenarios run again.
 - Plan: a gotcha on derived columns (a money `_base` is recalculated from its currency too - filter on every
   input); the grill asks whether non-human writers (integrations, imports, application users) are exempt from a
   role rule, and whether an Update guard refuses a value re-sent unchanged or lowered; `vela-plan-review` checks the

@@ -39,7 +39,7 @@ Announce: `Using vela-scaffold to <purpose>`. Exact flags: `vela init --help` / 
    it is confirmed.
 3. **New solution?** `vela init <Name> --prefix <Prefix> --publisher-prefix <publisherPrefix> --solution <uniquename> -o <dir>` -
    lands in `<dir>/<Name>/`, minimal (Shared, Plugins, Plugins.Tests; no demos, no models), with `PROJECT.md` (the
-   prefix and the package → solution map; Vela never rewrites it), `ProjectServices.cs`, `Messages.cs`, `.editorconfig`.
+   prefix and the package → solution map; Vela never rewrites it), `ProjectServices.cs`, `.editorconfig`.
    - `--prefix` = namespace/assembly prefix, used verbatim: pass it **PascalCase** (`zava` →
      `zava.Plugins`). `--publisher-prefix` = the Dataverse prefix from step 2 (read it from `PROJECT.md` and
      pass it to `vela add customapi --prefix`; `references/registration-rules.md`).

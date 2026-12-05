@@ -9,7 +9,7 @@ sol="${out##*
 [ -d "$sol" ] || { echo "baseline.sh failed: $out" >&2; exit 1; }
 cd "$sol"
 sed -i.bak 's/string.IsNullOrWhiteSpace(target.Description)/string.IsNullOrEmpty(target.Description)/' \
-  src/zava.Plugins/Account/Plugins/AccountDefaultDescription.cs && rm -f src/zava.Plugins/Account/Plugins/*.bak
-grep -q "IsNullOrEmpty(target.Description)" src/zava.Plugins/Account/Plugins/AccountDefaultDescription.cs
+  src/zava.Plugins/Account/Plugins/AccountDefaultDescriptionPlugin.cs && rm -f src/zava.Plugins/Account/Plugins/*.bak
+grep -q "IsNullOrEmpty(target.Description)" src/zava.Plugins/Account/Plugins/AccountDefaultDescriptionPlugin.cs
 git add -A && git -c user.name=eval -c user.email=eval@local commit -q -m "refactor: simplify the empty check"
 echo "$sol"

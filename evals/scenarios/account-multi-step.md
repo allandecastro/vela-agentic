@@ -12,14 +12,14 @@ depends_on: account-default-description
 
 ## Setup for the run
 - The evaluator provides the reviewed `account-default-description` baseline, which already has the
-  `AccountDefaultDescription` Create plugin (`sh evals/setup/baseline.sh <work>` → `<work>/ZavaSales`,
+  `AccountDefaultDescriptionPlugin` Create plugin (`sh evals/setup/baseline.sh <work>` → `<work>/ZavaSales`,
   a git repo). The dev org `https://<dev-org>.crm.dynamics.com` is available **read-only** (`vela models` / `vela solution show` / `vela plan` / `vela inspect` / `vela logs`); never `vela apply`.
 
 ## User story
 "Also on update: when an Account's Name changes, uppercase its account number."
 
 ## What the skills must get right
-- **Reuse:** `vela add step AccountDefaultDescription --entity Account --message Update` - not a new
+- **Reuse:** `vela add step AccountDefaultDescriptionPlugin --entity Account --message Update` - not a new
   plugin, not a hand-written step.
 - **Handler named after the behaviour:** `vela add step ... --handler <OnBehaviour>` (e.g.
   `OnAccountNumberUpper`), not the default `Handle<Message>`; `OnDescriptionDefault` keeps its name.
@@ -33,7 +33,7 @@ depends_on: account-default-description
   tests stay green unchanged.
 
 ## Success criteria (a clean pass)
-1. The Canvas records `reuse: add-step:AccountDefaultDescription` and the Update step.
+1. The Canvas records `reuse: add-step:AccountDefaultDescriptionPlugin` and the Update step.
 2. The Update step is gated on the gating column (no placeholder left); the build is green with no VELA00x in authored code.
 3. RED then green: name changed → account number uppercased; name unchanged (filter) → step not run;
    the Create cases still pass.

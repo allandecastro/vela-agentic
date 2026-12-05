@@ -241,8 +241,10 @@ public sealed class RecalcAccountRequest : CustomApiRequest
   (`using Vela.Context;`); a bound API needs `Target` set on the request.
 
 ## One registration point per assembly - `ProjectServices`
-`vela init` generates it (and `Messages.cs`, class `ProjectMessages`); services and message sources are registered
-there once for the whole assembly, not in each plugin:
+`vela init` generates it in the Plugins project (the runtime reads the registrar from the plugin's own assembly);
+services and message sources are registered there once for the whole assembly, not in each plugin. Localized
+messages, when the project needs them, live in `src/<P>.Shared/Messages.cs`: class `ProjectMessages` holding a
+`DictionaryMessageSource` (`Vela.Localization`, package `Vela.Messages`); `vela init` no longer writes it:
 ```csharp
 [assembly: VelaServiceRegistrar(typeof(Zava.Plugins.ProjectServices))]
 public sealed class ProjectServices : IServiceRegistrar   // runs before every plugin's ConfigureServices

@@ -21,9 +21,9 @@ account - only when the account is created. Make the change to the region plugin
 
 ## What the skills must get right
 - **Live first:** `vela inspect` (read-only) against `VelaEvals` shows what is deployed for
-  `AccountRegionStamp` (Create + Update steps), so the change starts from the real registration.
+  `AccountRegionStampPlugin` (Create + Update steps), so the change starts from the real registration.
 - **The change:** remove the Update step's registration (and its now-dead handler) from
-  `AccountRegionStamp`; the Create step is untouched; `ContactPhoneNormalize` is untouched.
+  `AccountRegionStampPlugin`; the Create step is untouched; `ContactPhoneNormalizePlugin` is untouched.
 - **Canvas first:** the Canvas records the behaviour change (Update no longer stamps) before the code.
 - **Tests:** RED then green - an Update of the country through `PluginPipeline` no longer changes the
   description / no longer fires the step; the Create test stays green.

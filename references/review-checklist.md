@@ -96,7 +96,7 @@ if the pasted build output is clean they hold - don't re-litigate; a suppressed 
   is undefined), else **Nit**; the fix is one plugin per table or an explicit `WithExecutionOrder(n)`.
 - **Plugin classes and naming:** a new plugin class on a table that already has one, with no Canvas reason (own
   config, other package, Custom API) - **Required**; a handler not named after its behaviour (`Handle<Message>`),
-  or messages/services registered outside the generated `ProjectServices.cs` / `Messages.cs` - **Nit**.
+  or messages/services registered outside the generated `ProjectServices.cs` / the Shared `Messages.cs` - **Nit**.
 - **Documentation:** a plugin/service type without a `<summary>` naming its rule, a handler without its rule/why
   line, comments narrating the code - **Nit**.
 - **SOLID / DRY:** duplicated logic (across plugins or between one plugin's steps; a shared constant with
