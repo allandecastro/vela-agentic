@@ -16,7 +16,8 @@
    "entity": "account",
    "mode": "Synchronous",
    "filter_includes": [
-    "creditlimit"
+    "creditlimit",
+    "transactioncurrencyid"
    ]
   }
  ],
@@ -29,6 +30,11 @@
   {
    "pattern": "Roles\\.SalesManager(Template)?Id",
    "why": "the generated id, not a hand-written GUID",
+   "min": 1
+  },
+  {
+   "pattern": "[Cc]redit[Ll]imit_?[Bb]ase|creditlimit_base",
+   "why": "the threshold reads the base-currency amount",
    "min": 1
   }
  ],

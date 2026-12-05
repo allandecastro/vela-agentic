@@ -19,6 +19,12 @@ symptom → cause → fix.
   never writes per record.
 - **Create/Update step never triggers on the expected change.** The filtering attributes exclude the
   column actually written - check them against it.
+- **A rule on a derived column is bypassed through its other inputs.** A money column's `<column>_base` is
+  recalculated from the amount **and** `TransactionCurrencyId` (at its exchange rate); a calculated column from its
+  source columns. A guard on the derived value filters on every input
+  (`FilterOn(a => a.CreditLimit, a => a.TransactionCurrencyId)`) and reads them in the image. Residual risk to record:
+  a new exchange rate on the currency reaches a row only at its next update. A rollup column is computed
+  asynchronously - no synchronous rule can rely on it.
 - **Every Create/Update(+Multiple) step needs `FilterOn(...)`** (VELA020; `vela add` requires
   `--filtering-attributes`). **On Create the filter gates the trigger exactly as on Update** (verified
   live; the Microsoft docs are wrong; `PluginPipeline` matches): a create sending none of the filtered

@@ -18,6 +18,13 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ### Changed
 
+- Plan: a gotcha on derived columns (a money `_base` is recalculated from its currency too - filter on every
+  input); the grill asks whether non-human writers (integrations, imports, application users) are exempt from a
+  role rule, and whether an Update guard refuses a value re-sent unchanged or lowered; `vela-plan-review` checks the
+  Canvas before the frozen-spec commit (cases trace to the story or a decision, a role story says why not
+  privileges, the Update-guard decision is recorded); the review checklist makes a missing Update-guard decision
+  **Required**; the template keeps the DoD as the front-matter cases (never counted) and writes an ADR at the
+  decision's level, not the story's. From a real run (an account credit-limit rule by role).
 - `spec-check`: an amendment is `{id: <RULE>/<case> | <RULE>, review: <round>}`. A case id covers that case only, a
   rule id the rule's own text (not a new case); an entry without its review round fails, and so does a round that
   `.vela-runs/<slug>/review.md` does not hold. Before, any amendment of a rule covered every later edit of it: a real

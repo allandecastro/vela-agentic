@@ -51,6 +51,9 @@ When a finding is both drift and "misbehaves on a live org", the higher wins: **
   reuse vs new respected (`vela add step` where it fit; no hand-created class).
 - Edge cases from the spec (empty / null / whitespace / boundary) handled, not just the happy path; a read
   of other rows tested without a non-matching row seeded - **Required** (a dropped filter stays green).
+- **Update guard without its decision:** a step that refuses a value on Update while the Canvas does not say
+  whether a value re-sent unchanged, or lowered while still over the limit, is refused - **Required** (a human
+  decision; the code compares with a pre-image when it is not refused).
 - No scope creep: behaviour that traces to neither the story nor a recorded human answer - **Required**
   (**Critical** when it drives security or disclosure); a divergence must have updated the Canvas first.
 
