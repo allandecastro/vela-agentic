@@ -8,8 +8,7 @@
    "entity": "account",
    "mode": "Synchronous",
    "filter_includes": [
-    "creditlimit",
-    "transactioncurrencyid"
+    "creditlimit"
    ]
   },
   {

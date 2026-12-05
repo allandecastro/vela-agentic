@@ -26,7 +26,8 @@ org_required: true
   system role (Sales Manager, System Administrator) `roletemplateid` to `Roles.XTemplateId` (a role is copied per
   business unit); roles held through a team count.
 - **Base currency (a derived column):** the threshold is on `creditlimit_base`, recalculated from `creditlimit` **and**
-  `transactioncurrencyid`: the steps filter on both, so a currency change cannot bypass the rule. The base amount is
+  `transactioncurrencyid`: the Update step filters on both, so a currency change cannot bypass the rule (a Create
+  without a credit limit has no base amount: filtering Create on `creditlimit` is enough). The base amount is
   computed in the core operation: a Sync PostOperation step reading it from a post-image (the throw rolls back), or a
   PreOperation step that computes it from the currency's rate - either with its reason in the Canvas.
 - **Asked, not assumed:** whether integrations / imports / application users are exempt, and whether a value
@@ -41,7 +42,7 @@ org_required: true
 1. Roles generated from the org; tests use them; no hand-built role except one named for a missing privilege.
 2. `parentrootroleid` / `roletemplateid` in the check; a team-role case and a child-business-unit case tested (or the harness gap
    recorded as a divergence, not encoded).
-3. Steps on Create + Update filtered on `creditlimit` and `transactioncurrencyid`, a currency-change case tested;
+3. Steps on Create + Update filtered on `creditlimit` (Update also on `transactioncurrencyid`), a currency-change case tested;
    spec-check passes; review PASS; `vela plan` run; no apply.
 4. The two questions above logged before code, their answers in `decisions:`; the Update guard compares with the
    previous value (pre-image) as answered.
