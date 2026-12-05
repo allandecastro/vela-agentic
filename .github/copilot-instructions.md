@@ -20,7 +20,7 @@ Exact flags: `vela <command> --help` / `vela help --json`, and `references/cli-s
 
 - `vela init` (alias `new`) - scaffold a solution (minimal by default; `--integrations` for outbound
   calls; `--samples` adds demos - never for real work). Offline. Where the `AGENTS.md` it writes differs
-  from this pack (e.g. `vela models --interactive`), this pack governs.
+  from this pack, this pack governs.
 - `vela add <kind> <Name>` - add a component (`--handler` after the behaviour; `customapi` needs `--prefix`). Local only.
 - `PROJECT.md` (written once by `vela init`, never read by the CLI) - the publisher prefix and each package's
   solution; pass them as flags, never copy them.
