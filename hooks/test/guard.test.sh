@@ -112,6 +112,10 @@ deny "vela add step S --secure-config ApiKey=abcdef123"
 deny 'echo $AZURE_CLIENT_SECRET'
 deny 'printenv'
 deny 'env | grep VELA'
+deny 'env | sed "s/=.*//"; env | grep KEY'
+deny 'env | tee env.txt | cut -d= -f1'
+deny 'printenv | cut -d= -f2'
+deny '(env)'
 deny "echo $az"
 deny "export K=$aws"
 deny "sqlcmd -C 'Server=x;User Id=u;Password=Hunter2pass'"
@@ -120,6 +124,10 @@ allow 'vela plan -p x --client-secret-file secret.txt'
 allow 'vela add step S --secure-config ApiKey=@secret.txt'
 allow 'echo "--client-secret <secret>"'
 allow 'printenv HOME'
+allow "env | grep -i dataverse | sed 's/=.*/=<set>/'"
+allow 'env | cut -d= -f1'
+allow "printenv | awk -F= '{print \$1}' | sort"
+allow 'env | sed -E "s/=.*//" && echo done'
 allow 'env FOO=1 vela plan -p x'
 allow '[ -n "$AZURE_CLIENT_SECRET" ] && echo set'
 
