@@ -18,6 +18,9 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ### Changed
 
+- Docs: the `vela-code-review` page shows how to run `spec-check` in your own CI (command, arguments, a fresh
+  `origin/main` base) and a table of its outcomes (exit `0` / `1` / `2`, `NOTE`, "nothing to check"); the FAQ and
+  the build loop link to it.
 - Plan: a gotcha on derived columns (a money `_base` is recalculated from its currency too - filter on every
   input); the grill asks whether non-human writers (integrations, imports, application users) are exempt from a
   role rule, and whether an Update guard refuses a value re-sent unchanged or lowered; `vela-plan-review` checks the
