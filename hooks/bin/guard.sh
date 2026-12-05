@@ -101,8 +101,15 @@ printf '%s\n' "$cmd" | grep -qiE "Authorization:[[:space:]]*(Bearer|Basic)[[:spa
   && deny 'an Authorization header carries a literal credential - read it from an environment variable.'
 printf '%s\n' "$cmd" | grep -qE '(^|[;&|(`[:space:]])(echo|printf|printenv)[^;&|]*(SECRET|PASSWORD|TOKEN|API_?KEY|CONNECTION_?STRING)' \
   && deny 'this prints a secret variable - check that it is set with [ -n "$NAME" ] instead.'
-printf '%s\n' "$cmd" | grep -qE '(^|[;&|(`][[:space:]]*)(printenv|env)[[:space:]]*($|[;&|)`])' \
-  && deny 'this prints the whole environment, which may hold secrets - print the variable you need by name.'
+# The whole environment, unless that command's pipeline masks every value (cut -d= -f1, sed 's/=.*/.../',
+# awk -F= '{print $1}') with no tee. Checked per command: `;`, `&`, `&&`, `||` and newlines split them.
+printf '%s\n' "$cmd" | awk -v q="'" '
+  { gsub(/\|\||&&|;|&/, "\n"); n = split($0, seg, "\n")
+    mask = "\\|[ \t]*(cut[ \t]+-d[ \t]*[\"" q "]?=[\"" q "]?[ \t]*-f[ \t]*1([^0-9,-]|$)|sed[ \t]+(-E[ \t]+)?[\"" q "]s/=\\.\\*/|awk[ \t]+-F[ \t]*[\"" q "]?=[\"" q "]?[ \t]+[\"" q "]\\{[ \t]*print[ \t]+\\$1[ \t]*\\})"
+    for (i = 1; i <= n; i++)
+      if (seg[i] ~ /(^|[|(`])[ \t]*(printenv|env)[ \t]*($|[|)`])/ && !(seg[i] ~ mask && seg[i] !~ /(^|[^a-z])tee([^a-z]|$)/)) bad = 1 }
+  END { exit bad ? 0 : 1 }' \
+  && deny 'this prints the whole environment, which may hold secrets - print the variable you need by name, or mask the values (env | cut -d= -f1).'
 secret_shapes "$cmd" "The command"
 
 # Fast path: nothing else to inspect.
