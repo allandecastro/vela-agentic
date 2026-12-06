@@ -34,6 +34,11 @@ Build Report).
 
 ## The build loop (user story → shipped)
 
+**Who builds: the `vela-builder` agent, always.** A user story, a bug fix or any change to a plugin goes through
+it - dispatch it (Claude Code: the `vela-builder` agent; Copilot: select the `vela` agent, or dispatch it as a
+subagent). Not running as it and unable to dispatch it: **stop** and tell the human - never build from the skills
+alone. Its review goes to the isolated `vela-reviewer`.
+
 Local and reversible up to the apply gate. An advisory **plan gate** at the front, a blocking
 **apply gate** at the end.
 
@@ -84,7 +89,8 @@ INTAKE → PLAN → CHALLENGE ··plan gate·· SCAFFOLD → MODEL → TEST(RED)
    `apply`. No `--auto-approve` unless the user explicitly authorized it for this run. An **optional
    hook** (`hooks/`) **denies** `vela apply` unless the host was started with `VELA_APPLY_APPROVED=1`
    (an inline prefix does not count); the rule holds without it. The same hook denies editing a generated
-   file, a push to main/master, a forced push, `--no-verify`, and a secret in a command or a written file.
+   file, a push to main/master, a forced push, `--no-verify`, a secret in a command or a written file, and
+   plugin code (`src/`, `tests/`) written while no story Canvas is open.
 7. **The spec is not the agent's to bend.** `docs/rules/` (the business rules, the functional spec of the
    tests) changes only in the design phase: you write the story's rules and cases there (`vela-plan-review`),
    asking the human what only they can decide. In the build it is read-only, except its trace

@@ -16,7 +16,9 @@ Meta-skill: how to drive Vela through its CLI. Read this before the other Vela s
 
 ## The build loop
 
-Local and reversible until the gate; the org is only written at `apply`. One skill per step:
+Local and reversible until the gate; the org is only written at `apply`. A story, a bug fix or any plugin change
+is built by the **`vela-builder` agent**: not running as it and unable to dispatch it → stop and tell the human,
+never build from the skills alone. One skill per step:
 
 1. **Intake** - concrete spec (entity, message, images, rules).
 2. **Plan** - scaffold or existing project, models, logic.

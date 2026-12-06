@@ -146,6 +146,30 @@ write 0 src/P/AccountPlugin.cs 'class AccountPlugin {}'
 write 2 appsettings.json "{ \"ClientSecret\": \"$az\" }"
 write 2 conn.txt "AuthType=ClientSecret;ClientId=x;ClientSecret=$tok"
 write 0 README.md 'Pass --client-secret from an environment variable.'
+# canvas-first: plugin code in a Vela project (a folder holding PROJECT.md) needs an open story Canvas
+P="$TMPD/proj"; mkdir -p "$P/src/zava.Plugins" "$P/docs/features/credit-limit"; : > "$P/PROJECT.md"
+canvas() { printf -- '---\nkind: %s\nstatus: %s\n---\n# Story\n' "$1" "$2" > "$P/docs/features/credit-limit/README.md"; }
+commit() { (cd "$TMPD" && git add -A && git commit -q -m c); }
+commit
+write 2 proj/src/zava.Plugins/AccountPlugin.cs 'class AccountPlugin {}'           # no Canvas
+write 2 proj/tests/zava.Plugins.Tests/AccountPluginTests.cs 'class T {}'
+check cp 2 "{\"toolName\":\"create\",\"toolArgs\":{\"path\":\"$P/src/zava.Plugins/A.cs\",\"file_text\":\"class A {}\"},\"cwd\":\"$TMPD\"}" "create plugin code, no Canvas (cp)"
+write 0 proj/README.md 'notes'                                                    # not plugin code
+write 0 proj/docs/features/credit-limit/notes.cs 'x'                              # outside src/ and tests/
+canvas canvas draft                                                               # a Canvas being written (untracked)
+write 0 proj/src/zava.Plugins/AccountPlugin.cs 'class AccountPlugin {}'
+commit
+write 0 proj/src/zava.Plugins/AccountPlugin.cs 'class AccountPlugin {}'           # committed, kind: canvas
+check cp 0 "{\"toolName\":\"edit\",\"toolArgs\":{\"path\":\"$P/src/zava.Plugins/A.cs\",\"new_str\":\"x\"},\"cwd\":\"$TMPD\"}" "edit plugin code, Canvas open (cp)"
+canvas canvas blocked; commit
+write 2 proj/src/zava.Plugins/AccountPlugin.cs 'class AccountPlugin {}'           # a blocked story builds nothing
+canvas feature awaiting-apply; commit
+write 2 proj/src/zava.Plugins/AccountPlugin.cs 'class AccountPlugin {}'           # finished story, Canvas untouched
+printf 'Update no longer stamps.\n' >> "$P/docs/features/credit-limit/README.md"
+write 0 proj/src/zava.Plugins/AccountPlugin.cs 'class AccountPlugin {}'           # its Canvas updated first
+(cd "$TMPD" && git checkout -q -- proj)
+printf -- '# no front matter\nkind: canvas\n' > "$P/docs/features/credit-limit/README.md"; commit
+write 2 proj/src/zava.Plugins/AccountPlugin.cs 'class AccountPlugin {}'           # kind: outside a front matter
 # reading a generated file is allowed, on every host's read tool
 check cc 0 "{\"tool_name\":\"Read\",\"tool_input\":{\"file_path\":\"src/P/Models/Generated/Account.cs\"},\"cwd\":\"$TMPD\"}" "read generated (cc)"
 check cc 0 "{\"tool_name\":\"Read\",\"tool_input\":{\"file_path\":\"Roles.cs\",\"offset\":1,\"limit\":40},\"cwd\":\"$TMPD\"}" "read Roles.cs (cc)"
