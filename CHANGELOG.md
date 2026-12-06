@@ -16,6 +16,12 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ## [Unreleased]
 
+### Added
+
+- Hook rule **canvas**: the guard denies writing plugin code (a `.cs` under `src/` or `tests/` of a project holding
+  `PROJECT.md`) while no story Canvas is open (`docs/features/*/README.md` with `kind: canvas`, or a Canvas with
+  uncommitted changes). A run that skipped the build loop wrote its plugin with no Canvas, branch or report.
+
 ### Fixed
 
 - Copilot CLI, and VS Code through it, dropped both agents at load ("custom agent markdown frontmatter is
@@ -25,6 +31,10 @@ All notable changes to Vela Agentic are documented here. The format is based on
   `agents/`. Lint rejects a scalar `skills`.
 
 ### Changed
+
+- `AGENTS.md` and `using-vela`: a story, a bug fix or any plugin change is built by the `vela-builder` agent; an
+  agent not running as it and unable to dispatch it stops and tells the human.
+- `docs/install.md`: VS Code reads agent hooks in preview, not yet verified by this pack (was "has no hooks").
 
 - Verified against Vela CLI 0.36.1 (`vela help --json` unchanged). Its `vela add step` / `vela add test` also
   accept the short name given to `vela add plugin` (with `--entity`); the skills keep passing the plugin's class
