@@ -59,7 +59,8 @@ The last command shows what loaded. The deploy guard needs a one-time check on C
 `vela apply -p x.nupkg` and confirm the hook blocks it. See [The deploy guard](hooks.md).
 
 > [!NOTE]
-> VS Code Copilot Chat has no hooks. There, the skills still stop before `vela apply`, but no hook enforces it.
+> VS Code reads agent hooks in preview; this pack has not verified its hooks there yet. Until it does, count on
+> the skills, not a hook, in VS Code: select the `vela-builder` agent for any story.
 
 ## Skills only, in any host
 
