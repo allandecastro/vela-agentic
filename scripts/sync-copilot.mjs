@@ -193,6 +193,7 @@ async function genHooks() {
   const hooksList = {
     preToolUse: [{ type: "command", ...(await embed("guard.sh", "guard", "cp")), timeoutSec: 10 }],
     sessionStart: [{ type: "command", ...(await embed("session.sh", "session", verified)), timeoutSec: 10 }],
+    agentStop: [{ type: "command", ...(await embed("report.sh", "report", "")), timeoutSec: 10 }],
   };
   const config = (where) => ({
     _generated: `by scripts/sync-copilot.mjs from hooks/bin/*.sh (${where}) - do not edit by hand`,
@@ -279,5 +280,5 @@ await genPluginAgents();
 await genInstructions();
 await genHooks();
 console.log(
-  `Bundled ${refs} reference cop(ies) into skills. Synced Copilot surface: ${skills} skill(s), ${modes} custom agent(s), 1 instructions file, 3 hooks files.`,
+  `Bundled ${refs} reference cop(ies) into skills. Synced Copilot surface: ${skills} skill(s), ${modes} custom agent(s), 1 instructions file, 3 hooks files (guard, session, report).`,
 );

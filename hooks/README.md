@@ -2,11 +2,24 @@
 
 A skill *asks* the agent to behave; a **hook is executed by the host, not the model**, so it is a
 deterministic guardrail. This is **optional hardening** - the pack works without it - wired for both
-**Claude Code** and **GitHub Copilot** from two scripts:
+**Claude Code** and **GitHub Copilot** from three scripts:
 
 - `bin/guard.sh` - a **pre-tool** hook on the shell and file-write tools: denies what must never happen;
 - `bin/session.sh` - a **session-start** hook: tells the agent the installed `vela` CLI against the version the
   skills were verified with (golden rule 2), or that it is missing. It never blocks.
+- `bin/report.sh` - a **turn-end** hook (`Stop` / `agentStop`): a turn that changed plugin code does not end before
+  the Build Report exists and is shown in the chat (below).
+
+## The turn-end report
+
+In a Vela project (the folder holding `PROJECT.md`: the working directory, an ancestor, or one level down) under git,
+when plugin code changed - a `.cs` under `src/` or `tests/`, committed on the branch since it left the default
+branch, or uncommitted - the hook answers `{"decision":"block","reason":...}`, which both hosts turn into one more
+agent turn, unless a Canvas changed in the same work is a Build Report (`kind: feature`) or a Hand-off
+(`status: blocked`). The reason tells the agent to fill the report, show it in the chat (Gate, evidence, the
+`vela apply` command), and, with no git remote or no `gh`, commit on the local branch: the chat report is the
+deliverable. It blocks **once per stop**: when the host says the turn already continued because of a stop hook
+(`stop_hook_active`), it allows - a question to the human ends the turn, and the hook cannot loop. Any error allows.
 
 **Portable, nothing to install:** POSIX `sh`, `awk`, `grep`, `sort` and `base64` only - macOS, Linux, Git Bash on
 Windows, and the cloud agents' images. No `jq`. `gitleaks` adds to the secret check when it is on the machine,
@@ -98,7 +111,7 @@ unless `--allow-all-paths`, which looks like a hook denial but is not.
 | | Claude Code | GitHub Copilot |
 |---|---|---|
 | Config | `hooks/hooks.json` (plugin) | `hooks.json` at the plugin root (Copilot CLI plugin), `.github/copilot/settings.json` (repo hooks the CLI loads, trusted folder) and `.github/hooks/vela.json` - all **generated** by `scripts/sync-copilot.mjs` |
-| Events | `PreToolUse` (matcher `Bash\|Write\|Edit\|MultiEdit\|NotebookEdit`), `SessionStart` | `preToolUse` (all tools), `sessionStart` |
+| Events | `PreToolUse` (matcher `Bash\|Write\|Edit\|MultiEdit\|NotebookEdit`), `SessionStart`, `Stop` | `preToolUse` (all tools), `sessionStart`, `agentStop` |
 | Payload | `.tool_input.command` / `.file_path` | `.toolArgs.command` / `.path` (object, or a JSON string) |
 | Script | `sh ${CLAUDE_PLUGIN_ROOT}/hooks/bin/guard.sh cc`, `session.sh <cli-surface.md>` | **embedded**: the config carries each script base64-encoded; `bash` decodes and runs it with `sh -c`; `powershell` (Windows) decodes natively and runs it with Git for Windows' `bash` (none: warns and allows) |
 
