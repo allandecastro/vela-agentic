@@ -18,6 +18,8 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ### Changed
 
+- Verified against Vela CLI 0.36.0 and `Vela.Plugins` / `Vela.Testing` 0.47.0 (contract refreshed: one
+  description reworded, nothing the pack uses changed). The behaviour changes the help diff misses are below.
 - Vela 0.47: localized messages live in `src/<P>.Shared/Messages.cs` (`ProjectMessages`, a
   `DictionaryMessageSource` from `Vela.Messages`), registered in the Plugins project's `ProjectServices.cs`;
   `vela init` no longer writes `Messages.cs` (`plugin-authoring-api.md`, `cli-surface.md`, `registration-rules.md`,

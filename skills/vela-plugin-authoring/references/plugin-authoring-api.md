@@ -246,7 +246,9 @@ public sealed class RecalcAccountRequest : CustomApiRequest
 `vela init` generates it in the Plugins project (the runtime reads the registrar from the plugin's own assembly);
 services and message sources are registered there once for the whole assembly, not in each plugin. Localized
 messages, when the project needs them, live in `src/<P>.Shared/Messages.cs`: class `ProjectMessages` holding a
-`DictionaryMessageSource` (`Vela.Localization`, package `Vela.Messages`); `vela init` no longer writes it:
+`DictionaryMessageSource` (`Vela.Localization`, package `Vela.Messages`). `vela init` writes neither the file nor the
+registration: create `Messages.cs` and uncomment the `AddSource` line of `ProjectServices.cs` (with
+`using Vela.Localization;` and the Shared namespace):
 ```csharp
 [assembly: VelaServiceRegistrar(typeof(Zava.Plugins.ProjectServices))]
 public sealed class ProjectServices : IServiceRegistrar   // runs before every plugin's ConfigureServices
