@@ -16,6 +16,12 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ## [Unreleased]
 
+### Changed
+
+- Verified against Vela CLI 0.36.1 (`vela help --json` unchanged). Its `vela add step` / `vela add test` also
+  accept the short name given to `vela add plugin` (with `--entity`); the skills keep passing the plugin's class
+  name, which every 0.36 CLI accepts.
+
 ## [0.10.0] - 2026-12-06
 
 Verified against Vela CLI 0.36.0 and `Vela.Plugins` / `Vela.Testing` 0.47.0. A minor: aligned with Vela 0.47
