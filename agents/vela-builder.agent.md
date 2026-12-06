@@ -53,7 +53,8 @@ or package. That is a correct outcome.
     shape - verdict heading, Blocking findings table, decisions checked, suggestions - with the findings' text taken
     from `review.md` (never `review.md` pasted in place of the section) (harness pass, analyzers clean, review PASS, cases
     checklist, the `vela plan` preview; the **Run trace** - one row per step: command, exit code, gate
-    verdict - goes to `.vela-runs/<slug>/trace.md`), stop, hand off to a human.
+    verdict - goes to `.vela-runs/<slug>/trace.md`), show the Build Report in the chat (Gate, evidence, the `vela apply`
+    command), stop, hand off to a human.
 12. **Report** - a PR, **draft first**:
     - Branch before Scaffold; `gh pr create --draft` once the Canvas exists (after step 3, or,
       with no repository yet, right after the scaffold-move commit). The body
@@ -64,6 +65,7 @@ or package. That is a correct outcome.
       as the branch's first commit (it is in the reviewed diff).
     - `gh pr ready` only once harness green, analyzers clean and Critical/Required resolved. Body = the
       Build Report, `docs/features/<slug>/README.md`, alone (its Code review section copies `review.md`). No AI attribution.
+    - No git remote or no `gh`: commit on the local branch and say so - the Build Report in the chat is the deliverable.
     - `vela apply` stays a **separate human step**: a ready or merged PR does not mean the org was written.
 
 Keep the **Run trace** current in `.vela-runs/<slug>/trace.md` (a row per step; untracked) - it is the input for `vela-debug-plugin`

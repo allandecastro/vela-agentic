@@ -201,5 +201,43 @@ case "$out" in *"older than 999.0.0"*|*"not installed"*) ;; *) fail=$((fail + 1)
 out="$(PATH=/usr/bin:/bin HOME="$TMPD" sh hooks/bin/session.sh 1.0.0)"; total=$((total + 1))
 case "$out" in *"not installed"*) ;; *) fail=$((fail + 1)); echo "FAIL session: missing CLI not reported: $out";; esac
 
+# --- turn-end report hook: plugin code changed -> the Build Report (or Hand-off) must exist before the turn ends
+R=hooks/bin/report.sh
+RD="$TMPD/rep"; mkdir -p "$RD/Z/src/Z.Plugins" "$RD/Z/docs/features/s1"; : > "$RD/Z/PROJECT.md"
+gitq() { git -C "$RD" -c user.name=t -c user.email=t@example.invalid "$@"; }
+gitq init -q -b main; gitq add -A; gitq commit -q -m baseline; gitq checkout -q -b story
+rep() { # expected(block|allow) cwd label [extra json]
+  out="$(printf '{"cwd":"%s"%s}' "$2" "$4" | sh "$R" 2>/dev/null)"; total=$((total + 1))
+  case "$1:$out" in block:*'"decision":"block"'*|allow:) ;; *) fail=$((fail + 1)); printf 'FAIL report want %s :: %s (%s)\n' "$1" "$3" "$out";; esac
+}
+canvasr() { printf -- '---\nkind: %s\nstatus: %s\n---\n' "$1" "$2" > "$RD/Z/docs/features/s1/README.md"; }
+rep allow "$RD/Z" "no plugin code changed"
+echo 'class A {}' > "$RD/Z/src/Z.Plugins/A.cs"
+rep block "$RD/Z" "code, no Canvas (uncommitted)"
+rep block "$RD" "code, no Canvas, cwd one level up"
+rep allow "$RD/Z" "already continued once" ',"stop_hook_active":true'
+gitq add -A; gitq commit -q -m code
+rep block "$RD/Z" "code committed on the branch, no Canvas"
+canvasr canvas draft
+rep block "$RD/Z" "Canvas still open"
+canvasr canvas blocked
+rep allow "$RD/Z" "Hand-off (status: blocked)"
+canvasr feature awaiting-apply
+rep allow "$RD/Z" "Build Report written"
+gitq add -A; gitq commit -q -m report
+rep allow "$RD/Z" "Build Report committed"
+out="$(printf '{"cwd":"%s"}' "$RD/Z" | sh "$R")"; total=$((total + 1))
+[ -z "$out" ] || { fail=$((fail + 1)); echo "FAIL report: output on allow: $out"; }
+gitq checkout -q main
+rep allow "$RD/Z" "on main, clean"
+rep allow "$TMPD" "not a Vela project"
+out="$(printf '{"cwd":"%s"}' "$RD/Z" | (cd "$RD/Z" && git checkout -q story && echo 'class B {}' > src/Z.Plugins/B.cs && sh "$OLDPWD/$R"))"
+total=$((total + 1)); case "$out" in *'"decision":"block"'*) fail=$((fail + 1)); echo "FAIL report: a finished story's report hides nothing new? got block";; esac
+# the reason is valid JSON for both hosts
+rm -f "$RD/Z/src/Z.Plugins/B.cs"; canvasr canvas draft
+out="$(printf '{"cwd":"%s"}' "$RD/Z" | sh "$R")"; total=$((total + 1))
+printf '%s' "$out" | node -e 'const o=JSON.parse(require("fs").readFileSync(0,"utf8")); if(o.decision!=="block"||!o.reason) process.exit(1)' \
+  || { fail=$((fail + 1)); echo "FAIL report: not valid JSON: $out"; }
+
 echo "guard tests: $((total - fail))/$total passed"
 [ "$fail" = 0 ]
