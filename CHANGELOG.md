@@ -16,6 +16,13 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ## [Unreleased]
 
+### Added
+
+- `docs/project-files.md`: the story file's life cycle - each `kind` / `status`, who sets it, what it allows.
+- Rules registry: a rule whose outcome the user sees names its **Messages** - the key and the exact text in each of
+  the project's languages, approved by the human (`vela-grill` drafts and asks); the code's message source is
+  written from it and a case checks the text.
+
 ## [0.11.0] - 2026-12-06
 
 Verified against Vela CLI 0.36.1. Enforces the build loop: the guard denies plugin code written before a story

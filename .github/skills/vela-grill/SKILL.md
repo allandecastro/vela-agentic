@@ -49,8 +49,9 @@ Announce: `Using vela-grill to resolve the story`.
      assumed; no default covers it, and a "defaults for the rest" answer does not answer a question not yet asked.
      And who writes these rows with no person behind it (integrations, imports, application users, flows): same
      rule, or exempt?
-   - A message the user sees: which languages, and where the texts live (project convention) - never
-     assumed; no default covers it.
+   - A message the user sees: which languages, where the texts live (project convention), and the exact text in
+     each language (draft it, the human approves it; it goes in the rule's **Messages**) - never assumed; no
+     default covers it.
    - Target solution unique name, if `PROJECT.md` does not give it (never invented). Not the publisher prefix:
      `vela solution show <uniquename> --json` reads it; ask only if that fails.
    - Definition of done: only if not derivable; otherwise state it back.

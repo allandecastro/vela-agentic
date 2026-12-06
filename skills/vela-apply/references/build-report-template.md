@@ -223,7 +223,9 @@ One file per table, holding the rules **triggered** on it; a rule that also affe
 `See also` line in that table's file. Rules are written for the business, in Given / When / Then / Otherwise,
 with the technical trace separate. A rule that relies on another names it in its **Given** (`Given the account's
 website, already https by ACC-003, ...`) and in the cases that depend on it - a `See also` line alone does not
-state the dependency. A rule in the file on the base branch is in force; a retired rule is deleted with its
+state the dependency. A rule whose outcome the user sees (a refusal, a warning) names its message in **Messages**:
+the key, and the exact text in each of the project's languages - the code's message source is written from it, and
+a case checks the text. A rule in the file on the base branch is in force; a retired rule is deleted with its
 tests (git keeps the history).
 
 ```markdown
@@ -234,14 +236,18 @@ Since: account-delete-guard (2026-10-17)
 
 Given an account that has at least one active contact (contacts whose parent customer is the account)
 When a user deletes the account
-Then the delete is refused
-  And the message gives the number of active contacts and asks to deactivate or move them first
+Then the delete is refused with AccountHasActiveContacts
 Otherwise (no active contact, or only inactive ones) the delete goes ahead
 
 Cases (the functional spec of the tests - each test carries its id as [Trait("Case", "<id>")]):
   - ACC-002/C1 Given 2 active contacts, When the account is deleted, Then it is refused with "2 active contacts"
   - ACC-002/C2 Given only inactive contacts, When the account is deleted, Then it is deleted
   - ACC-002/C3 Given an active contact of another account, When the account is deleted, Then it is deleted
+
+Messages (what the user sees - its key, then its text in each language the project supports, approved by the human):
+  - AccountHasActiveContacts
+      en: "This account has {0} active contacts. Deactivate them or move them to another account first."
+      fr: "Ce compte a {0} contacts actifs. Désactivez-les ou rattachez-les à un autre compte d'abord."
 
 Exceptions / assumptions:
   - Contacts the user cannot read are not counted (runs as the user - default security context)

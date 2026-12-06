@@ -29,6 +29,23 @@ One folder per story. The file starts as the Vela Canvas (`kind: canvas`), commi
 the Build Report (`kind: feature`) at the apply gate. It is the pull request body. A new story on an existing plugin
 gets its own slug. See [The build loop](build-loop.md).
 
+### Its life cycle
+
+Two front matter keys carry it: `kind` (what the file is) and `status` (where the story stands). Approval is not a
+status: merging the pull request approves the spec, as for rules and ADRs.
+
+| When | `kind` | `status` | Who sets it | What it allows |
+| --- | --- | --- | --- | --- |
+| Design: rules, cases and decisions written with you | `canvas` | `draft` | the agent | plugin code (the guard denies it before an open Canvas) |
+| A question only you can answer, or the story cannot be delivered safely | `canvas` | `blocked`, with a **Hand-off** section (the blocker, its evidence, what would unblock it) | the agent | the agent stops; nothing is scaffolded or packaged, and the guard denies plugin code. After your answer, the agent records it and sets `draft` again to resume |
+| Another story replaces it before it ships (the new story lists its slug in `supersedes:`) | `canvas` | `superseded` | the new story | nothing more is built on it; the guard denies plugin code for it |
+| Apply gate: tests green, analyzers clean, review passed, `vela plan` run | `feature` (the Build Report) | `awaiting-apply` | the agent | the turn ends: the report is shown in the chat with the `vela apply` command |
+| After you run `vela apply` | `feature` | `applied`, with the apply date and `package_sha256` | you | - |
+
+A later change to a finished story updates its Canvas first (fix-spec-first), or starts a new story with its own
+slug. Whether a story is deployed, and where, is in the Build Report and the org (`vela inspect`), never in the
+rules.
+
 ## `docs/rules/<table>.md`
 
 The rules registry: the business rules triggered on a table, each in Given / When / Then / Otherwise, with numbered
