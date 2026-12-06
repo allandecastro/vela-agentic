@@ -16,6 +16,14 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ## [Unreleased]
 
+### Fixed
+
+- Copilot CLI, and VS Code through it, dropped both agents at load ("custom agent markdown frontmatter is
+  malformed: skills: Expected array"), so `vela-builder` could not be selected. The agents' `skills` is now a list,
+  and the Copilot plugin gets its own manifest (`plugin.json`) and agent copies (`.github/plugin/agents/`, generated)
+  whose skills are named `vela:<skill>`, the name Copilot preloads; Claude Code keeps `.claude-plugin/` and
+  `agents/`. Lint rejects a scalar `skills`.
+
 ### Changed
 
 - Verified against Vela CLI 0.36.1 (`vela help --json` unchanged). Its `vela add step` / `vela add test` also

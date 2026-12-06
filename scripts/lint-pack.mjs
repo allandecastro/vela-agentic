@@ -104,6 +104,10 @@ async function lintAgents() {
     if (!fm.name) errors.push(`agents/${f}: frontmatter missing 'name'`);
     else if (fm.name !== path.basename(f, ".agent.md")) errors.push(`agents/${f}: name '${fm.name}' != file name`);
     if (!fm.description) errors.push(`agents/${f}: frontmatter missing 'description'`);
+    // Copilot CLI (and VS Code through it) drops the whole agent when `skills` is a scalar ("Expected array").
+    if (fm.skills !== undefined && !/^\[.*\]$/.test(fm.skills.trim()))
+      errors.push(`agents/${f}: 'skills' must be a YAML list ([a, b]) - Copilot rejects the agent otherwise`);
+    for (const s of list(fm.skills)) if (!(await skillNames()).includes(s)) errors.push(`agents/${f}: unknown skill '${s}'`);
   }
 }
 

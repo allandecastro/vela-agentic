@@ -55,6 +55,11 @@ copilot plugin install vela@vela-agentic
 copilot plugin list
 ```
 
+The last command shows what loaded: `/agent` lists `vela:vela-builder` and `vela:vela-reviewer`.
+
+**VS Code** loads the plugins installed by Copilot CLI (`~/.copilot/installed-plugins/`) once the
+`chat.plugins.enabled` setting is on: install with the commands above, enable the setting, reload the window.
+
 The last command shows what loaded. The deploy guard needs a one-time check on Copilot: ask the agent to run
 `vela apply -p x.nupkg` and confirm the hook blocks it. See [The deploy guard](hooks.md).
 

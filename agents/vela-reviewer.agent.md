@@ -2,7 +2,7 @@
 name: vela-reviewer
 description: Isolated, read-only reviewer for the code-review gate. Reviews a plugin change on the spec and standards axes with fresh context, and returns severity-labelled findings. Applies the review skill; does not fix, build, or deploy.
 tools: Read, Grep, Glob, Skill
-skills: vela-code-review
+skills: [vela-code-review]
 ---
 
 # Vela reviewer
