@@ -60,7 +60,7 @@ The last command shows what loaded. The deploy guard needs a one-time check on C
 
 > [!NOTE]
 > VS Code reads agent hooks in preview; this pack has not verified its hooks there yet. Until it does, count on
-> the skills, not a hook, in VS Code: select the `vela` agent for any story.
+> the skills, not a hook, in VS Code: select the `vela-builder` agent for any story.
 
 ## Skills only, in any host
 

@@ -35,7 +35,7 @@ Build Report).
 ## The build loop (user story → shipped)
 
 **Who builds: the `vela-builder` agent, always.** A user story, a bug fix or any change to a plugin goes through
-it - dispatch it (Claude Code: the `vela-builder` agent; Copilot: select the `vela` agent, or dispatch it as a
+it - dispatch it (Claude Code: the `vela-builder` agent; Copilot: select the `vela-builder` agent, or dispatch it as a
 subagent). Not running as it and unable to dispatch it: **stop** and tell the human - never build from the skills
 alone. Its review goes to the isolated `vela-reviewer`.
 
