@@ -149,7 +149,7 @@ write 0 README.md 'Pass --client-secret from an environment variable.'
 # canvas-first: plugin code in a Vela project (a folder holding PROJECT.md) needs an open story Canvas
 P="$TMPD/proj"; mkdir -p "$P/src/zava.Plugins" "$P/docs/features/credit-limit"; : > "$P/PROJECT.md"
 canvas() { printf -- '---\nkind: %s\nstatus: %s\n---\n# Story\n' "$1" "$2" > "$P/docs/features/credit-limit/README.md"; }
-commit() { (cd "$TMPD" && git add -A && git commit -q -m c); }
+commit() { (cd "$TMPD" && git add -A && git -c user.name=t -c user.email=t@example.invalid commit -q -m c); }
 commit
 write 2 proj/src/zava.Plugins/AccountPlugin.cs 'class AccountPlugin {}'           # no Canvas
 write 2 proj/tests/zava.Plugins.Tests/AccountPluginTests.cs 'class T {}'
