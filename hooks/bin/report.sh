@@ -1,5 +1,5 @@
 #!/bin/sh
-# version: 0.1.0
+# version: 0.1.1
 # vela-agentic turn-end hook (Claude Code `Stop`, Copilot `agentStop`): a turn that changed plugin code in a Vela
 # project (a .cs under src/ or tests/ of the folder holding PROJECT.md, on this branch or uncommitted) does not end
 # before the story's Build Report exists - a Canvas changed in the same work with `kind: feature` (apply gate), or

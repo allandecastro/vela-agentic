@@ -16,6 +16,12 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-06
+
+A turn that changed plugin code ends only with the Build Report shown in the chat (turn-end hook, Claude Code
+and Copilot); a rule whose outcome the user sees carries its messages per language; the story file's life cycle is
+documented.
+
 ### Added
 
 - `docs/project-files.md`: the story file's life cycle - each `kind` / `status`, who sets it, what it allows.
