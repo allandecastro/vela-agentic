@@ -18,6 +18,10 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ### Added
 
+- `docs/project-files.md`: the story file's life cycle - each `kind` / `status`, who sets it, what it allows.
+- Rules registry: a rule whose outcome the user sees names its **Messages** - the key and the exact text in each of
+  the project's languages, approved by the human (`vela-grill` drafts and asks); the code's message source is
+  written from it and a case checks the text.
 - Turn-end hook (`hooks/bin/report.sh`; Claude Code `Stop`, Copilot `agentStop`): a turn that changed plugin code in
   a Vela project does not end before the story's Build Report (`kind: feature`) or Hand-off (`status: blocked`)
   exists; the agent gets one more turn to fill it and show it in the chat, and with no git remote commits locally.
