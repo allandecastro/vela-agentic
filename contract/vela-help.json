@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "tool": "vela",
-  "version": "0.36.0",
+  "version": "0.36.1",
   "commands": [
     {
       "name": "plan",
