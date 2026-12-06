@@ -40,29 +40,7 @@ intent, Dataverse pitfalls, registration legality, SOLID and DRY).
 - Fix a rule's wording in `docs/rules/` during the build; that goes to the gate for the human.
 - Self-review when a reviewer agent can be dispatched. When none can, the Build Report says so.
 
-## Running `spec-check` yourself
-
-You can run [`spec-check.cs`](https://github.com/allandecastro/vela-agentic/blob/v0.9.1/skills/vela-code-review/scripts/spec-check.cs)
-in your own CI, from the project root, after `dotnet build` (it reads the restored `Vela.Plugins.dll`):
-
-```sh
-git fetch origin
-dotnet run <pack>/skills/vela-code-review/scripts/spec-check.cs -- \
-  --base origin/main --canvas docs/features/<slug>/README.md
-```
-
-The base is the branch the story merges into: fetch first and pass the remote branch (`origin/main`), because a
-stale local base misses a rule id or ADR number taken on main in the meantime. The Canvas declares the rules the
-story adds, changes or retires. Run it from the project root, or point it at the repository with its `repo` option.
-
-It reads git history and writes nothing. Its outcomes:
-
-| Outcome | Meaning | What to do |
-| --- | --- | --- |
-| Exit `0` | Clean. | Continue to the review. |
-| Exit `1` | A violation (listed). | It blocks the review: go back to design with the human, or fix the code. |
-| Exit `2` | Cannot check: the base is not a commit, or the project is not restored. | Fix and re-run. Never a pass. |
-| `NOTE` line | An id already used twice on the base, by two merged stories. | Not blocking. Renumber it in a separate change, not in this story. |
-| "nothing to check" | The project has no `docs/rules/` registry. | Recorded as not checked, never as a pass. |
+Why `spec-check` exists, what each failure means and how to fix it, and how to run it in your own CI:
+[The spec check](../spec-check.md).
 
 Source: [`skills/vela-code-review/SKILL.md`](https://github.com/allandecastro/vela-agentic/blob/v0.9.1/skills/vela-code-review/SKILL.md).

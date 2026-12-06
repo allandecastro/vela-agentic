@@ -27,6 +27,9 @@ All notable changes to Vela Agentic are documented here. The format is based on
 - Evals: the fixture plugins follow Vela's `<Entity><Name>Plugin` naming (`AccountDefaultDescriptionPlugin`,
   `AccountNormalizeDescriptionPlugin`, `ContactPhoneNormalizePlugin`, `AccountRegionStampPlugin`); the live
   project must be redeployed to the dev org under these names before the live scenarios run again.
+- Docs: a page for `spec-check` (`docs/spec-check.md`) - why it exists, what it compares, each failure with its
+  usual cause and fix, what does not count as a change, its outcomes, running it locally and in CI (a GitHub Actions
+  example), its limits. The `vela-code-review` page, the FAQ and the build loop link to it.
 - Docs: the `vela-code-review` page shows how to run `spec-check` in your own CI (command, arguments, a fresh
   `origin/main` base) and a table of its outcomes (exit `0` / `1` / `2`, `NOTE`, "nothing to check"); the FAQ and
   the build loop link to it.

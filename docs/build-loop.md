@@ -97,7 +97,8 @@ is the functional spec of the tests.
 The `spec-check` script of [vela-code-review](skills/vela-code-review.md) enforces this before the review: no
 undeclared rule change, no deleted rule, no regression test changed for a rule the story does not touch, no rule id
 or ADR number already used on the base branch. It compares with a fresh base: `git fetch`, then `origin/main`,
-or a number taken on main in the meantime is missed. See [Project files](project-files.md).
+or a number taken on main in the meantime is missed. See [The spec check](spec-check.md) and
+[Project files](project-files.md).
 
 ## The Build Report
 
