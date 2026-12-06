@@ -16,6 +16,13 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-06
+
+Verified against Vela CLI 0.36.0 and `Vela.Plugins` / `Vela.Testing` 0.47.0. A minor: aligned with Vela 0.47
+(messages in Shared, `<Entity><Name>Plugin` naming), amendments name their case and review round (**existing
+Canvases with bare-id amendments must be rewritten**), the plan asks about derived columns, non-human writers and
+Update guards, the guard no longer blocks reading generated files, and a docs page for `spec-check`.
+
 ### Changed
 
 - Verified against Vela CLI 0.36.0 and `Vela.Plugins` / `Vela.Testing` 0.47.0 (contract refreshed: one
