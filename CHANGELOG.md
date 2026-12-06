@@ -16,6 +16,15 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ## [Unreleased]
 
+### Added
+
+- Turn-end hook (`hooks/bin/report.sh`; Claude Code `Stop`, Copilot `agentStop`): a turn that changed plugin code in
+  a Vela project does not end before the story's Build Report (`kind: feature`) or Hand-off (`status: blocked`)
+  exists; the agent gets one more turn to fill it and show it in the chat, and with no git remote commits locally.
+  Blocks once per stop (`stop_hook_active`), so it never loops.
+- `vela-builder`: shows the Build Report in the chat at the apply gate; no git remote or no `gh` → local commit, the
+  chat report is the deliverable.
+
 ## [0.11.0] - 2026-12-06
 
 Verified against Vela CLI 0.36.1. Enforces the build loop: the guard denies plugin code written before a story

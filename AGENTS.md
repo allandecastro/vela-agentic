@@ -90,7 +90,8 @@ INTAKE → PLAN → CHALLENGE ··plan gate·· SCAFFOLD → MODEL → TEST(RED)
    hook** (`hooks/`) **denies** `vela apply` unless the host was started with `VELA_APPLY_APPROVED=1`
    (an inline prefix does not count); the rule holds without it. The same hook denies editing a generated
    file, a push to main/master, a forced push, `--no-verify`, a secret in a command or a written file, and
-   plugin code (`src/`, `tests/`) written while no story Canvas is open.
+   plugin code (`src/`, `tests/`) written while no story Canvas is open; a turn-end hook keeps a turn that changed
+   plugin code from ending before the Build Report is written and shown in the chat.
 7. **The spec is not the agent's to bend.** `docs/rules/` (the business rules, the functional spec of the
    tests) changes only in the design phase: you write the story's rules and cases there (`vela-plan-review`),
    asking the human what only they can decide. In the build it is read-only, except its trace

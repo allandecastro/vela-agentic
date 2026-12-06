@@ -24,6 +24,14 @@ The guard runs before each shell command and file write.
 
 The messages name the kind of secret, never its value.
 
+## The turn-end report
+
+When the agent ends a turn in a Vela project after changing plugin code (`src/`, `tests/`), a third hook checks that
+the story's Build Report exists (`docs/features/<slug>/README.md`, `kind: feature`) or that the story is handed off
+to you (`status: blocked`). If not, the agent gets one more turn, told to fill the report and show it in the chat
+with the `vela apply` command for you; with no git remote, it commits locally and the chat report is the deliverable.
+It asks once per stop, so an agent waiting for your answer still stops.
+
 ## The session check
 
 At session start a second hook compares the installed `vela` CLI with the version the pack was verified against,
