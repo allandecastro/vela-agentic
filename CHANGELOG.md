@@ -16,6 +16,11 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-12-06
+
+`vela-grill` offers its proposal as a pickable option in the host's question tool, a drafted message written out
+in each language.
+
 ### Changed
 
 - `vela-grill`: with the host's question tool (Claude Code `AskUserQuestion`, Copilot `ask_user`), the choices are
