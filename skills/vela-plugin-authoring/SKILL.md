@@ -34,7 +34,9 @@ Announce: `Using vela-plugin-authoring to <purpose>`.
    behaviour). No parallel class or handler by hand.
 4. Read through the typed context: `ctx.Request.Target` (PreOperation: set properties on it to change what
    is written; Async: a Target write is lost, VELA018), `ctx.PreImage` / `ctx.PostImage` for registered
-   images.
+   images. Before / after of a value (a platform-computed `*_base` too): a pre-image and a post-image on a
+   PostOperation step - no re-read of the target, no `SharedVariables` between steps, unless the Canvas cites a
+   verified fact that needs them ([Images](https://allandecastro.github.io/vela/guides/plugins.html#images)).
 5. Write through **`ctx.Service`** (the step's user; `ctx.OrganizationService` / `ctx.UserService` do not
    exist). `ctx.SystemService` only when elevation is recorded in the Canvas. Secrets via
    `.WithSecureConfigFrom("Name")`, never code or unsecure config.

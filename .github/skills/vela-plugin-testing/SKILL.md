@@ -89,6 +89,10 @@ Announce: `Using vela-plugin-testing to <purpose>`.
   scaffold's `.editorconfig` asks.
 - **Never encode a harness divergence** in a test (e.g. computed columns such as `fullname` are not computed) -
   Vela's [limitations](https://allandecastro.github.io/vela/reference/limitations) page.
+- **Never simulate the platform.** A base-currency column (`<money>_base`, `exchangerate`): seed the
+  `transactioncurrency` row with its `exchangerate` and let the harness compute it - never hand-set `*_base`. A
+  platform behaviour the plugin depends on and the harness does not simulate (limitations page): no test-only
+  plugin or double that imitates it - stop, report the gap, record the behaviour as unverified at the Gate.
 - **A removed step** is tested too: through the pipeline, the message no longer runs the handler
   (`Assert.Empty(p.ExecutionLog)`), and `vela plan` shows the `delete step`.
 

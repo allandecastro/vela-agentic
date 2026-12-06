@@ -16,6 +16,19 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ## [Unreleased]
 
+### Changed
+
+- Verified against Vela.Plugins / Vela.Testing / Vela.Messages 0.48.0 (`vela init` 0.36.1 still writes 0.47.0: bump
+  the three references). The harness computes base-currency columns from a seeded `transactioncurrency` (verified
+  with a probe plugin: base = amount / rate, absent from the PreOperation Target, old/new in pre/post images,
+  recomputed on a currency change, a written value replaced).
+- `vela-plugin-testing`: seed the currency, never hand-set `*_base`, never simulate the platform with a test-only
+  plugin; a harness gap is reported and recorded as unverified (#195).
+- `vela-plugin-authoring`: before/after of a value through a pre-image and a post-image on PostOperation - no re-read,
+  no `SharedVariables` between steps without a cited verified fact. `vela-plan-review`: a design-changing platform
+  behaviour that Learn and Vela's docs do not state is an open question or a live check. Review checklist flags
+  platform simulation (#196).
+
 ## [0.12.1] - 2026-12-06
 
 `vela-grill` offers its proposal as a pickable option in the host's question tool, a drafted message written out

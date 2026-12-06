@@ -7,7 +7,8 @@ confirm every flag with `vela <command> --help`, or `vela help --json` (every co
 per command, and the JSON Schema of each output document under `documents.<name>.schema`).
 
 **Verified against:** `vela 0.36.1` (CLI; flags re-diffed from `vela help --json`) · `Vela.Plugins` /
-`Vela.Testing` `0.47.0` (scaffold default, resolved by `vela init`) · the CLI targets .NET 10: the .NET 10 SDK
+`Vela.Testing` `0.48.0` (`vela init` 0.36.1 still writes `0.47.0`: set the three `Vela.*` package references
+to `0.48.0` - base-currency columns in the harness) · the CLI targets .NET 10: the .NET 10 SDK
 (also what `spec-check` needs, run with `dotnet run`). This is the pack's only version
 record: when the CLI moves, re-run `vela help --json` and update this file.
 
