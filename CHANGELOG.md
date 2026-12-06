@@ -16,6 +16,12 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ## [Unreleased]
 
+### Changed
+
+- `vela-grill`: with the host's question tool (Claude Code `AskUserQuestion`, Copilot `ask_user`), the choices are
+  its options - the proposal first, a drafted message written out in full in each language - so the human picks
+  instead of retyping it.
+
 ## [0.12.0] - 2026-12-06
 
 A turn that changed plugin code ends only with the Build Report shown in the chat (turn-end hook, Claude Code

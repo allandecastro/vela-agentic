@@ -27,7 +27,10 @@ Announce: `Using vela-grill to resolve the story`.
    the tables involved: never ask what an ADR or a rule already
    answers. Restate the story and name the entity/message you think it implies.
 2. Ask **one focused question per decision** (multiple choice or a proposed default, one-line answer);
-   independent decisions may share a turn, numbered, each answerable on its own. Roughly in this order,
+   independent decisions may share a turn, numbered, each answerable on its own. With the host's question tool
+   (Claude Code's `AskUserQuestion`, Copilot's `ask_user`), put each choice in its options - your proposal first,
+   marked recommended, a drafted text (a message, in every language asked) written out in full - so the human
+   picks instead of retyping; the free-text answer stays open to adjust it. Roughly in this order,
    skipping what the story answers. Only **business decisions** go to the human; platform facts are
    yours (or assumptions). A business value nobody raised (e.g. which Inactive status reason) may take the
    platform default as an assumption. Ask every edge value that changes an acceptance case (scope,
