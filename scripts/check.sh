@@ -35,8 +35,8 @@ else
 fi
 
 node scripts/sync-copilot.mjs >/dev/null
-if [ -n "$(git status --porcelain -- .github/skills .github/agents .github/hooks .github/copilot .github/copilot-instructions.md skills hooks.json evals/README.md)" ]; then
-  git status --porcelain -- .github/skills .github/agents .github/hooks .github/copilot .github/copilot-instructions.md skills hooks.json evals/README.md
+if [ -n "$(git status --porcelain -- .github/skills .github/agents .github/hooks .github/copilot .github/copilot-instructions.md .github/plugin plugin.json skills hooks.json evals/README.md)" ]; then
+  git status --porcelain -- .github/skills .github/agents .github/hooks .github/copilot .github/copilot-instructions.md .github/plugin plugin.json skills hooks.json evals/README.md
   echo "generated files are out of sync - run 'node scripts/sync-copilot.mjs' and commit"
   exit 1
 fi

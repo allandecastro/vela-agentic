@@ -22,6 +22,14 @@ All notable changes to Vela Agentic are documented here. The format is based on
   `PROJECT.md`) while no story Canvas is open (`docs/features/*/README.md` with `kind: canvas`, or a Canvas with
   uncommitted changes). A run that skipped the build loop wrote its plugin with no Canvas, branch or report.
 
+### Fixed
+
+- Copilot CLI, and VS Code through it, dropped both agents at load ("custom agent markdown frontmatter is
+  malformed: skills: Expected array"), so `vela-builder` could not be selected. The agents' `skills` is now a list,
+  and the Copilot plugin gets its own manifest (`plugin.json`) and agent copies (`.github/plugin/agents/`, generated)
+  whose skills are named `vela:<skill>`, the name Copilot preloads; Claude Code keeps `.claude-plugin/` and
+  `agents/`. Lint rejects a scalar `skills`.
+
 ### Changed
 
 - `AGENTS.md` and `using-vela`: a story, a bug fix or any plugin change is built by the `vela-builder` agent; an

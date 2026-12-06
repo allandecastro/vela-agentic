@@ -114,6 +114,32 @@ async function genAgents() {
   return files.length;
 }
 
+// The Copilot CLI plugin (also what VS Code loads from ~/.copilot/installed-plugins): Copilot reads the root
+// plugin.json first, so it points at its own agent copies. Copilot names a plugin's skills <plugin>:<skill> and
+// drops an agent whose `skills` is not a list; Claude Code (.claude-plugin/plugin.json, agents/) preloads only the
+// bare name. Same agents, the `skills` list qualified.
+async function genPluginAgents() {
+  const manifest = JSON.parse(await fs.readFile(path.join(root, ".claude-plugin", "plugin.json"), "utf8"));
+  const plugin = manifest.name;
+  const src = path.join(root, "agents");
+  const dst = path.join(root, ".github", "plugin", "agents");
+  await rmrf(dst);
+  await fs.mkdir(dst, { recursive: true });
+  for (const f of (await fs.readdir(src)).filter((x) => x.endsWith(".agent.md"))) {
+    const md = await fs.readFile(path.join(src, f), "utf8");
+    const { attrs, body } = frontmatter(md);
+    const name = attrs.name || path.basename(f, ".agent.md");
+    const list = (v) => (v || "").replace(/^\[|\]$/g, "").split(",").map((t) => t.trim()).filter(Boolean);
+    const fm = [`name: ${name}`, `description: ${JSON.stringify(attrs.description || "")}`];
+    if (attrs.skills) fm.push(`skills: [${list(attrs.skills).map((x) => JSON.stringify(`${plugin}:${x}`)).join(", ")}]`);
+    if (attrs.tools) fm.push(`tools: [${list(attrs.tools).map((t) => JSON.stringify(t)).join(", ")}]`);
+    await fs.writeFile(path.join(dst, `${name}.agent.md`), `---\n${fm.join("\n")}\n---\n` + GENERATED_BANNER + body.trimStart());
+  }
+  const { name, version, description, author, homepage } = manifest;
+  const copilot = { name, version, description, author, homepage, agents: ["./.github/plugin/agents/"], skills: ["./skills/"], hooks: "./hooks.json" };
+  await fs.writeFile(path.join(root, "plugin.json"), JSON.stringify(copilot, null, 2) + "\n");
+}
+
 // Copilot preloads no skill; told to read the file it greps or skips it, while its `skill` tool loads every one
 // (eval runs 2026-11-23): each step of the operating loop names the skill to load with that tool.
 function skillPaths(body) {
@@ -249,6 +275,7 @@ await genPassRate();
 const refs = await bundleReferences();
 const skills = await copySkills();
 const modes = await genAgents();
+await genPluginAgents();
 await genInstructions();
 await genHooks();
 console.log(

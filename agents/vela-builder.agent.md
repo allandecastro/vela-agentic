@@ -2,7 +2,7 @@
 name: vela-builder
 description: End-to-end Vela plugin builder. Takes a user story and drives it through the Vela build loop - plan, scaffold, model, test-first, implement, verify, review, package and preview with vela plan - stopping before any deploy for human approval. Applies Vela skills; dispatches only the read-only vela-reviewer.
 tools: Bash, Read, Edit, Write, Grep, Glob, Skill, Agent
-skills: using-vela
+skills: [using-vela]
 ---
 
 # Vela builder
