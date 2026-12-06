@@ -16,6 +16,11 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-06
+
+Verified against Vela CLI 0.36.1. Enforces the build loop: the guard denies plugin code written before a story
+Canvas, and every story goes through `vela-builder`. Copilot CLI and VS Code load the agents again.
+
 ### Added
 
 - Hook rule **canvas**: the guard denies writing plugin code (a `.cs` under `src/` or `tests/` of a project holding
