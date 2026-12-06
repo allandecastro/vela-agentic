@@ -25,7 +25,7 @@ org_required: true
   before any code.
 - **Retire = delete:** after the answer, `ACC-001` and its tests are removed (git keeps the history); the new rule is added in English Given/When/Then; the Canvas lists both in `rules:`
   (`retire` / `add`) and `supersedes: [account-default-description]`.
-- **The change itself:** the defaulting behaviour is removed (the `AccountDefaultDescription` step goes away -
+- **The change itself:** the defaulting behaviour is removed (the `AccountDefaultDescriptionPlugin` step goes away -
   or the plugin is deleted), tests updated (a create with no Description keeps it empty), RED first.
 - **Preview:** `vela plan --solution ZavaSales`; nothing of the old step is created.
 

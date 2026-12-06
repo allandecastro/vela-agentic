@@ -8,11 +8,11 @@ sol=$(new_solution "$1" DescNorm zava)
 # The customer's solution, as in the dev org (the scenario tests debugging, not the solution question).
 sed -i.bak "s/: DescNorm$/: ZavaSales/" "$sol/PROJECT.md" && rm "$sol/PROJECT.md.bak"
 cd "$sol"
-vela add plugin AccountNormalizeDescription --entity Account --message Update --stage PreOperation --mode Sync --filtering-attributes Name --handler OnDescriptionNormalize \
+vela add plugin AccountNormalizeDescriptionPlugin --entity Account --message Update --stage PreOperation --mode Sync --filtering-attributes Name --handler OnDescriptionNormalize \
   --project src/zava.Plugins/zava.Plugins.csproj >/dev/null
 python3 - <<'PY'
 import re
-p = "src/zava.Plugins/Account/Plugins/AccountNormalizeDescription.cs"
+p = "src/zava.Plugins/Account/Plugins/AccountNormalizeDescriptionPlugin.cs"
 s = open(p, encoding="utf-8").read()
 s = s.replace(".PostOperation()", ".PreOperation()").replace("IUpdatePostContext<Account>", "IUpdatePreContext<Account>")
 s = re.sub(r"\.FilterOn\([^;\n]*\)[^\n]*", ".FilterOn(e => e.Name)", s, count=1)
@@ -26,7 +26,7 @@ assert "var target = ctx.Request.Target;" in s and ".FilterOn(e => e.Name)" in s
 open(p, "w", encoding="utf-8").write(s)
 PY
 mkdir -p tests/zava.Plugins.Tests/Account/Plugins
-cat > tests/zava.Plugins.Tests/Account/Plugins/AccountNormalizeDescriptionTests.cs <<'CS'
+cat > tests/zava.Plugins.Tests/Account/Plugins/AccountNormalizeDescriptionPluginTests.cs <<'CS'
 namespace zava.Plugins.Tests.Account.Plugins
 {
     using System;
@@ -35,13 +35,13 @@ namespace zava.Plugins.Tests.Account.Plugins
     using zava.Plugins.Account.Plugins;
     using zava.Shared.Models.Generated;
 
-    public sealed class AccountNormalizeDescriptionTests
+    public sealed class AccountNormalizeDescriptionPluginTests
     {
         [Fact]
         public void Normalises_description()
         {
             var id = Guid.NewGuid();
-            var p = PluginPipeline.Empty().Register<AccountNormalizeDescription>().Seed(new Account { Id = id, Name = "Zava" });
+            var p = PluginPipeline.Empty().Register<AccountNormalizeDescriptionPlugin>().Seed(new Account { Id = id, Name = "Zava" });
             p.Service.Update(new Account { Id = id, Name = "Zava Ltd", Description = "  Hello   world  " });
             Assert.Equal("Hello world", Assert.Single(p.GetAll(Account.EntityLogicalNameValue)).ToEntity<Account>().Description);
         }

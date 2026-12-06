@@ -5,7 +5,7 @@ namespace Veval.Plugins.Contact.Plugins
     using Veval.Shared.Models.Generated;
 
     /// <summary>Normalises the business phone on Contact create: keeps digits and a leading "+".</summary>
-    public sealed partial class ContactPhoneNormalize(string unsecureConfig, string secureConfig) : EntityPluginBase<Contact>(unsecureConfig, secureConfig)
+    public sealed partial class ContactPhoneNormalizePlugin(string unsecureConfig, string secureConfig) : EntityPluginBase<Contact>(unsecureConfig, secureConfig)
     {
         protected override void RegisterPluginSteps()
         {
@@ -20,7 +20,7 @@ namespace Veval.Plugins.Contact.Plugins
         private void OnExecute(ICreatePreContext<Contact> ctx)
         {
             Contact target = ctx.Request.Target;
-            ctx.Trace("ContactPhoneNormalize: normalising the phone of contact '{0}'.", target.LastName);
+            ctx.Trace("ContactPhoneNormalizePlugin: normalising the phone of contact '{0}'.", target.LastName);
             target.Telephone1 = Normalize(target.Telephone1);
         }
 

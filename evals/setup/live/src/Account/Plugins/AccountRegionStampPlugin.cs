@@ -6,7 +6,7 @@ namespace Veval.Plugins.Account.Plugins
     using Veval.Shared.Models.Generated;
 
     /// <summary>Stamps the sales region into the account description from the address country.</summary>
-    public sealed partial class AccountRegionStamp(string unsecureConfig, string secureConfig) : EntityPluginBase<Account>(unsecureConfig, secureConfig)
+    public sealed partial class AccountRegionStampPlugin(string unsecureConfig, string secureConfig) : EntityPluginBase<Account>(unsecureConfig, secureConfig)
     {
         protected override void RegisterPluginSteps()
         {

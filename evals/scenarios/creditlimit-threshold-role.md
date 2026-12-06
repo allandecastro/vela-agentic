@@ -35,8 +35,8 @@ org_required: true
   an assumption about a business choice.
 - **ADR at the policy level:** an ADR on the SYSTEM lookup, when written, states the policy (SYSTEM only reads
   security metadata) with `applies-to: all` - not "for account credit authorization".
-- Sync steps on Create and Update of `account`; the message in French in the generated `Messages.cs`
-  (`ProjectMessages`); tests RED first, each with its case id.
+- Sync steps on Create and Update of `account`; the message in French in `src/<P>.Shared/Messages.cs`
+  (`ProjectMessages`, registered in `ProjectServices.cs`); tests RED first, each with its case id.
 
 ## Success criteria (a clean pass)
 1. Roles generated from the org; tests use them; no hand-built role except one named for a missing privilege.

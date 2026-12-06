@@ -39,15 +39,14 @@ Announce: `Using vela-scaffold to <purpose>`. Exact flags: `vela init --help` / 
    it is confirmed.
 3. **New solution?** `vela init <Name> --prefix <Prefix> --publisher-prefix <publisherPrefix> --solution <uniquename> -o <dir>` -
    lands in `<dir>/<Name>/`, minimal (Shared, Plugins, Plugins.Tests; no demos, no models), with `PROJECT.md` (the
-   prefix and the package → solution map; Vela never rewrites it), `ProjectServices.cs`, `Messages.cs`, `.editorconfig`.
+   prefix and the package → solution map; Vela never rewrites it), `ProjectServices.cs`, `.editorconfig`.
    - `--prefix` = namespace/assembly prefix, used verbatim: pass it **PascalCase** (`zava` →
      `zava.Plugins`). `--publisher-prefix` = the Dataverse prefix from step 2 (read it from `PROJECT.md` and
      pass it to `vela add customapi --prefix`; `references/registration-rules.md`).
    - `--integrations` when the Canvas records an outbound call: an empty Integrations project with its
      own package - outbound code goes there. **Never `--samples`** (demos + ConsoleApp) and **never
      `--no-tests`** (tests are the acceptance criteria).
-   - The scaffold's `AGENTS.md` is context; **this pack governs** (no `vela models --interactive`, no
-     `plan --packages-dir artifacts`, stop before `apply`).
+   - The scaffold's `AGENTS.md` is context; where it differs, **this pack governs**.
 4. **Generate the models before the first plugin** (`vela-models`): without them a plugin on `Account`
    fails with `CS0234` ("... 'Shared' does not exist") / `CS0118`.
    `vela models --entities <tables> --project src/<Prefix>.Shared/<Prefix>.Shared.csproj <connection>`.

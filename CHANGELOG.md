@@ -18,6 +18,15 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ### Changed
 
+- Verified against Vela CLI 0.36.0 and `Vela.Plugins` / `Vela.Testing` 0.47.0 (contract refreshed: one
+  description reworded, nothing the pack uses changed). The behaviour changes the help diff misses are below.
+- Vela 0.47: localized messages live in `src/<P>.Shared/Messages.cs` (`ProjectMessages`, a
+  `DictionaryMessageSource` from `Vela.Messages`), registered in the Plugins project's `ProjectServices.cs`;
+  `vela init` no longer writes `Messages.cs` (`plugin-authoring-api.md`, `cli-surface.md`, `registration-rules.md`,
+  `review-checklist.md`, `vela-scaffold`).
+- Evals: the fixture plugins follow Vela's `<Entity><Name>Plugin` naming (`AccountDefaultDescriptionPlugin`,
+  `AccountNormalizeDescriptionPlugin`, `ContactPhoneNormalizePlugin`, `AccountRegionStampPlugin`); the live
+  project must be redeployed to the dev org under these names before the live scenarios run again.
 - Docs: a page for `spec-check` (`docs/spec-check.md`) - why it exists, what it compares, each failure with its
   usual cause and fix, what does not count as a change, its outcomes, running it locally and in CI (a GitHub Actions
   example), its limits. The `vela-code-review` page, the FAQ and the build loop link to it.
