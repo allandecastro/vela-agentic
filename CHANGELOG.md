@@ -16,6 +16,13 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ## [Unreleased]
 
+### Changed
+
+- The story file has no `applied` status any more: `awaiting-apply` is its last state, nobody edits it after the
+  deployment (hard to keep true with CI/CD). The deployment is recorded where it runs (`vela apply` output, the
+  pipeline run) and in the org (`vela inspect`); the Build Report's `package_sha256` links them.
+- `docs/project-files.md`: `.vela-runs/` is not pasted into the pull request (the page said it was).
+
 ## [0.12.1] - 2026-12-06
 
 `vela-grill` offers its proposal as a pickable option in the host's question tool, a drafted message written out
