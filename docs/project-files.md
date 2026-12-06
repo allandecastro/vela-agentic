@@ -40,7 +40,11 @@ status: merging the pull request approves the spec, as for rules and ADRs.
 | A question only you can answer, or the story cannot be delivered safely | `canvas` | `blocked`, with a **Hand-off** section (the blocker, its evidence, what would unblock it) | the agent | the agent stops; nothing is scaffolded or packaged, and the guard denies plugin code. After your answer, the agent records it and sets `draft` again to resume |
 | Another story replaces it before it ships (the new story lists its slug in `supersedes:`) | `canvas` | `superseded` | the new story | nothing more is built on it; the guard denies plugin code for it |
 | Apply gate: tests green, analyzers clean, review passed, `vela plan` run | `feature` (the Build Report) | `awaiting-apply` | the agent | the turn ends: the report is shown in the chat with the `vela apply` command |
-| After you run `vela apply` | `feature` | `applied`, with the apply date and `package_sha256` | you | - |
+
+`awaiting-apply` is the file's last state: nobody edits it after the deployment. The deployment is recorded where it
+runs - the `vela apply` output when you run it, the pipeline run in CI/CD - and in the org itself (`vela inspect`).
+The Build Report's `package_sha256` links the two: a pipeline can check that the package it applies is the one the
+report previewed.
 
 A later change to a finished story updates its Canvas first (fix-spec-first), or starts a new story with its own
 slug. Whether a story is deployed, and where, is in the Build Report and the org (`vela inspect`), never in the
@@ -73,8 +77,9 @@ The working material of a run, kept out of git (the agent adds `/.vela-runs/` to
 - `review.md`: the reviewer's output, verbatim, one section per round.
 - `plan.json`: the `vela plan --out` output.
 
-The agent pastes the trace and the review into the pull request. The trace is also the input for
-[vela-debug-plugin](skills/vela-debug-plugin.md) and for resuming an interrupted story.
+Nothing from it goes into the pull request: the body is the Build Report alone, whose Code review section carries
+the review findings. The trace is the input for [vela-debug-plugin](skills/vela-debug-plugin.md) and for resuming an
+interrupted story.
 
 ## Files the agent never edits
 

@@ -123,7 +123,7 @@ evidence, the Canvas last.
 kind: feature
 date: 2026-09-25
 slug: account-default-description
-status: awaiting-apply    # awaiting-apply | applied (the human, after apply: date + package_sha256)
+status: awaiting-apply    # the file's last state: the deployment is recorded where it runs (vela apply output, a pipeline run) and in the org (vela inspect)
 entity: account
 message: Create
 vela_cli: <vela version>
