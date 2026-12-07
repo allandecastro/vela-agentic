@@ -16,6 +16,10 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.14.1] - 2026-12-07
+
+Every question to the human is a choice with a free-text way out; Copilot denials carry their reason.
+
 ### Changed
 
 - `vela-grill`: every question to the human is a choice - the proposal first (recommended), the alternatives, last "Other - I write it" - never an open question; on Copilot's `ask_user` form, each choice field has an optional `<key>_other` text field, since a form choice cannot be typed into.
