@@ -21,7 +21,7 @@ The guard runs before each shell command and file write.
 | canvas | Writing plugin code (a `.cs` under `src/` or `tests/` of a Vela project) while no story Canvas is open, so the code cannot come before the spec | The same file once the story's Canvas exists (`docs/features/<slug>/README.md`, `kind: canvas`), or while a finished story's Canvas is being updated first |
 | git | A push to `main` or `master`, a forced push, `--no-verify` | A branch push, `--force-with-lease` off `main` and `master` |
 | secrets | A secret literal in a command or a written file, printing the environment with its values | `--client-secret "$VAR"`, `--secure-config Name=@file`, `env \| cut -d= -f1` (names only) |
-| choices | On Copilot, a question to you that is not a choice: an `ask_user` with no options, or a form choice with no free-text field next to it | A question with options, the last one "Other - I write it" (Claude Code's question tool always has them) |
+| choices | On Copilot, a question to you that is not a choice: an `ask_user` with no options, or a form field to type into instead of a choice | A question with options; the host adds the free-text answer to each (Copilot's custom answer, Claude Code's "Other") |
 
 The messages name the kind of secret, never its value.
 

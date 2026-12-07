@@ -14,8 +14,8 @@
 #   secrets    a secret literal in a shell command or in written content: a secret-named flag with a literal
 #              value, `--secure-config Name=value` (use `Name=@file`), an Authorization header, printing a secret
 #              variable or the whole environment, a known secret shape - plus what gitleaks finds, when installed;
-#   choices    (Copilot `ask_user`) a question to the human that is not a choice: a form field with no options, a
-#              choice field with no `<key>_other` free-text field next to it, or `choices` missing / freeform off.
+#   choices    (Copilot `ask_user`) a question to the human that is not a choice: a form field with no options
+#              (a boolean aside), or `choices` missing / freeform off. The host adds the free-text answer itself.
 #              Claude Code's AskUserQuestion always has options and adds "Other" itself.
 #
 # Usage: guard.sh <host>   where host = cc (Claude Code) | cp (Copilot). A denial exits 2 with the reason on stderr;
@@ -128,7 +128,7 @@ ask_fields() {
     }'
 }
 ask_choices() {
-  why='Every question to the human is a choice (vela-grill): your proposal first (recommended), the alternatives, the last option "Other - I write it"'
+  why='Every question to the human is a choice (vela-grill): your proposal first (recommended), then the alternatives; the host adds the free-text answer itself'
   f="$(ask_fields "$1")"
   if [ -z "$f" ]; then
     printf '%s' "$1" | grep -qE '"choices"[[:space:]]*:[[:space:]]*\[[[:space:]]*"' \
@@ -137,13 +137,9 @@ ask_choices() {
       && deny "$why; keep allow_freeform on so the human can write their own."
     return 0
   fi
-  bad=""; noother=""
-  for k in $(printf '%s\n' "$f" | awk '$2 == "text" && $1 !~ /_other$/ { print $1 }'); do bad="$bad $k"; done
-  for k in $(printf '%s\n' "$f" | awk '$2 == "choice" { print $1 }'); do
-    printf '%s\n' "$f" | grep -q "^${k}_other " || noother="$noother $k"
-  done
-  [ -n "$bad" ] && deny "$why. These fields have no options (give each an enum; the free text goes in <key>_other):$bad."
-  [ -n "$noother" ] && deny "$why. A form choice cannot be typed into: add an optional string field <key>_other (write your own) for:$noother."
+  bad=""
+  for k in $(printf '%s\n' "$f" | awk '$2 == "text" { print $1 }'); do bad="$bad $k"; done
+  [ -n "$bad" ] && deny "$why. These fields have no options - give each an enum of proposals (a name read from the org, a drafted text), no separate free-text field:$bad."
   return 0
 }
 
