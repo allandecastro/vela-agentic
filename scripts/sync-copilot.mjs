@@ -107,7 +107,7 @@ async function genAgents() {
     const { attrs, body } = frontmatter(md);
     const name = attrs.name || path.basename(f, ".agent.md");
     const fm = [`name: ${name}`, `description: ${JSON.stringify(attrs.description || "")}`];
-    if (attrs.tools) fm.push(`tools: [${attrs.tools.split(",").map((t) => JSON.stringify(t.trim())).join(", ")}]`);
+    if (attrs.tools) fm.push(`tools: [${attrs.tools.split(",").map((t) => JSON.stringify(copilotTool(t.trim()))).join(", ")}]`);
     const out = `---\n${fm.join("\n")}\n---\n` + GENERATED_BANNER + skillPaths(body.trimStart());
     await fs.writeFile(path.join(dst, `${name}.agent.md`), out);
   }
@@ -117,6 +117,10 @@ async function genAgents() {
 // The Copilot CLI plugin (also what VS Code loads from ~/.copilot/installed-plugins): Copilot reads the root
 // plugin.json first, so it points at its own agent copies. Copilot names a plugin's skills <plugin>:<skill> and
 // drops an agent whose `skills` is not a list; Claude Code (.claude-plugin/plugin.json, agents/) preloads only the
+// Copilot maps Claude Code's tool names (Bash, Read...) but not the question tool: an agent without `ask_user` in
+// its list cannot ask the human (verified on Copilot CLI 1.0.122: "AskUserQuestion" is dropped, "ask_user" kept).
+const copilotTool = (t) => (t === "AskUserQuestion" ? "ask_user" : t);
+
 // bare name. Same agents, the `skills` list qualified.
 async function genPluginAgents() {
   const manifest = JSON.parse(await fs.readFile(path.join(root, ".claude-plugin", "plugin.json"), "utf8"));
@@ -132,7 +136,7 @@ async function genPluginAgents() {
     const list = (v) => (v || "").replace(/^\[|\]$/g, "").split(",").map((t) => t.trim()).filter(Boolean);
     const fm = [`name: ${name}`, `description: ${JSON.stringify(attrs.description || "")}`];
     if (attrs.skills) fm.push(`skills: [${list(attrs.skills).map((x) => JSON.stringify(`${plugin}:${x}`)).join(", ")}]`);
-    if (attrs.tools) fm.push(`tools: [${list(attrs.tools).map((t) => JSON.stringify(t)).join(", ")}]`);
+    if (attrs.tools) fm.push(`tools: [${list(attrs.tools).map((t) => JSON.stringify(copilotTool(t))).join(", ")}]`);
     await fs.writeFile(path.join(dst, `${name}.agent.md`), `---\n${fm.join("\n")}\n---\n` + GENERATED_BANNER + body.trimStart());
   }
   const { name, version, description, author, homepage } = manifest;

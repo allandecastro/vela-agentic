@@ -91,7 +91,7 @@ json="$input"; ta="$(jget toolArgs "$input")"; [ -n "$ta" ] && json="$ta"
 cmd="$(jget command "$json")"
 path=""; for k in file_path path notebook_path filePath; do [ -n "$path" ] || path="$(jget $k "$json")"; done
 
-# --- choices: a question to the human is a choice, the last option free text (vela-grill) -------------------------
+# --- choices: a question to the human is a choice; the host adds the free-text answer (vela-grill) ------------------
 # ask_fields <json>: one line per field of requestedSchema.properties - "<key> choice|bool|text".
 ask_fields() {
   printf '%s' "$1" | awk '
