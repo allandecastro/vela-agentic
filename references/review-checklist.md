@@ -110,7 +110,8 @@ if the pasted build output is clean they hold - don't re-litigate; a suppressed 
   block repeated per column, a service registered twice or outside `ProjectServices` - **Required**. An `AddScoped`
   factory returning an `IDisposable` kept in a static field (disposed after the first execution) - **Required**.
 - **Stage:** a PostOperation `Update` of its own primary record where a PreOperation Target edit would do
-  - **Required**, unless the Canvas records why.
+  - **Required**, unless the Canvas records why. A PreValidation step that decides from the pre-image (or a
+  re-read of its own record) - **Required**: outside the transaction the image can be stale; PreOperation.
 - **Recursion:** a write that re-triggers its own step - **Critical**, even when a `ctx.Depth` check or
   `.SkipWhenDepthAbove(n)` stops it (it still writes and fires twice). A depth early return / skip on its
   own (no self-trigger) - **Required** without a Canvas reason. With both, raise **one** Critical finding.

@@ -16,6 +16,10 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ## [Unreleased]
 
+### Fixed
+
+- Stage choice for a validation: a check that compares with the pre-image goes in PreOperation, not PreValidation, whose image can be stale under a concurrent write (`registration-rules.md`; a Required item in the review checklist). Found by a Copilot review of a demo run that kept "unchanged value is allowed" in PreValidation.
+
 ## [0.14.3] - 2026-12-07
 
 The selected builder asks its questions in the host's form.
