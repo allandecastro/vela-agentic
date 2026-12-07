@@ -4,13 +4,18 @@
 # project (a .cs under src/ or tests/ of the folder holding PROJECT.md, on this branch or uncommitted) does not end
 # before the story's Build Report exists - a Canvas changed in the same work with `kind: feature` (apply gate), or
 # `status: blocked` (Hand-off) - and is shown in the chat. Otherwise it answers {"decision":"block","reason":...},
-# which both hosts turn into one more agent turn. It blocks once per stop: when the host says the turn already
+# which both hosts turn into one more agent turn. At the apply gate (`kind: feature`) with a git remote and `gh`, the
+# branch's pull request must not still be a draft: `gh pr ready` is the builder's last action. It blocks once per stop: when the host says the turn already
 # continued because of a stop hook (stop_hook_active), it lets the agent stop (a question to the human, a refusal),
 # so it can never loop. Never fails the turn: any error allows.
 #
-# Usage: report.sh   (hook payload JSON on stdin). POSIX sh + awk + grep + git only.
+# Usage: report.sh   (hook payload JSON on stdin). POSIX sh + awk + grep + git; `gh` when present.
 input="$(cat)"
+block() { printf '{"decision":"block","reason":"%s"}\n' "$(printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g')"; exit 0; }
 printf '%s' "$input" | grep -qE '"stop_hook_active"[[:space:]]*:[[:space:]]*true' && exit 0
+# A subagent's stop (Copilot sends agentStop with parentAgentId, e.g. the read-only reviewer): its parent's turn end
+# is the one checked.
+printf '%s' "$input" | grep -qE '"parentAgentId"[[:space:]]*:[[:space:]]*"[^"]' && exit 0
 cwd="$(printf '%s' "$input" | grep -oE '"cwd"[[:space:]]*:[[:space:]]*"([^"\\]|\\.)*"' | head -1 \
   | sed -E 's/^"cwd"[[:space:]]*:[[:space:]]*"//; s/"$//; s/\\\\/\\/g' | tr '\\' '/')"
 [ -n "$cwd" ] || cwd="$(pwd)"
@@ -50,8 +55,14 @@ for c in $(printf '%s\n' "$changed" | grep -E '^docs/features/[^/]+/README\.md$'
   [ -f "$root/$c" ] || continue
   s="$(awk 'NR == 1 && !/^---/ { exit } NR > 1 && /^---/ { exit }
            /^kind:[ \t]*feature([ \t#]|$)/ { f = 1 } /^status:[ \t]*blocked([ \t#]|$)/ { b = 1 }
-           END { print (f || b) ? "done" : "open" }' "$root/$c")"
-  [ "$s" = done ] && exit 0
+           END { print b ? "handoff" : (f ? "report" : "open") }' "$root/$c")"
+  [ "$s" = handoff ] && exit 0
+  if [ "$s" = report ]; then
+    # The apply gate: the pull request leaves draft (skipped with no remote, no gh, no pull request or any gh error).
+    command -v gh >/dev/null 2>&1 && [ -n "$(git -C "$root" remote 2>/dev/null)" ] || exit 0
+    [ "$(cd "$root" && GH_PROMPT_DISABLED=1 gh pr view --json isDraft -q .isDraft 2>/dev/null)" = true ] || exit 0
+    block "The story's Build Report is at the apply gate but its pull request is still a draft. Refresh the body from the README (.vela-runs/<slug>/pr.md, gh pr edit --body-file), then run gh pr ready: an open question stays in the body's warning, it does not keep the pull request in draft. Then end the turn."
+  fi
   state=open
 done
 
@@ -61,5 +72,4 @@ if [ "$state" = open ]; then
 else
   reason="Plugin code changed (src/, tests/) and no story Canvas was written: this work skipped the build loop. Before ending: write the story's Canvas (docs/features/<slug>/README.md) through vela-builder, take it to the apply gate and fill the Build Report (kind: feature). $show"
 fi
-printf '{"decision":"block","reason":"%s"}\n' "$(printf '%s' "$reason" | sed 's/\\/\\\\/g; s/"/\\"/g')"
-exit 0
+block "$reason"

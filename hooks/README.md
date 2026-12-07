@@ -8,7 +8,7 @@ deterministic guardrail. This is **optional hardening** - the pack works without
 - `bin/session.sh` - a **session-start** hook: tells the agent the installed `vela` CLI against the version the
   skills were verified with (golden rule 2), or that it is missing. It never blocks.
 - `bin/report.sh` - a **turn-end** hook (`Stop` / `agentStop`): a turn that changed plugin code does not end before
-  the Build Report exists and is shown in the chat (below).
+  the Build Report exists and is shown in the chat, and its pull request has left draft (below).
 
 ## The turn-end report
 
@@ -18,7 +18,9 @@ branch, or uncommitted - the hook answers `{"decision":"block","reason":...}`, w
 agent turn, unless a Canvas changed in the same work is a Build Report (`kind: feature`) or a Hand-off
 (`status: blocked`). The reason tells the agent to fill the report, show it in the chat (Gate, evidence, the
 `vela apply` command), and, with no git remote or no `gh`, commit on the local branch: the chat report is the
-deliverable. It blocks **once per stop**: when the host says the turn already continued because of a stop hook
+deliverable. At the apply gate (`kind: feature`), with a git remote and `gh` on the machine, the branch's pull
+request must have left draft: `gh pr view --json isDraft` still answering `true` blocks with "run `gh pr ready`" (no
+pull request, offline or any `gh` error: allowed). A subagent's stop (Copilot's `agentStop` with `parentAgentId`, such as the reviewer's) is not checked: its parent's is. It blocks **once per stop**: when the host says the turn already continued because of a stop hook
 (`stop_hook_active`), it allows - a question to the human ends the turn, and the hook cannot loop. Any error allows.
 
 **Portable, nothing to install:** POSIX `sh`, `awk`, `grep`, `sort` and `base64` only - macOS, Linux, Git Bash on

@@ -30,7 +30,9 @@ When the agent ends a turn in a Vela project after changing plugin code (`src/`,
 the story's Build Report exists (`docs/features/<slug>/README.md`, `kind: feature`) or that the story is handed off
 to you (`status: blocked`). If not, the agent gets one more turn, told to fill the report and show it in the chat
 with the `vela apply` command for you; with no git remote, it commits locally and the chat report is the deliverable.
-It asks once per stop, so an agent waiting for your answer still stops.
+Once the Build Report exists, a pull request still in draft gets the same one more turn, told to run `gh pr ready`
+(checked with `gh` when it is installed; an open question does not keep the pull request in draft).
+A subagent's stop, such as the reviewer's, is not checked: the turn that dispatched it is. It asks once per stop, so an agent waiting for your answer still stops.
 
 ## The session check
 

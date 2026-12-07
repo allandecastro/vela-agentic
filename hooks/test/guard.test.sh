@@ -216,6 +216,7 @@ echo 'class A {}' > "$RD/Z/src/Z.Plugins/A.cs"
 rep block "$RD/Z" "code, no Canvas (uncommitted)"
 rep block "$RD" "code, no Canvas, cwd one level up"
 rep allow "$RD/Z" "already continued once" ',"stop_hook_active":true'
+rep allow "$RD/Z" "a subagent's stop (Copilot)" ',"agentType":"vela:vela-reviewer","parentAgentId":"p1"'
 gitq add -A; gitq commit -q -m code
 rep block "$RD/Z" "code committed on the branch, no Canvas"
 canvasr canvas draft
@@ -226,6 +227,27 @@ canvasr feature awaiting-apply
 rep allow "$RD/Z" "Build Report written"
 gitq add -A; gitq commit -q -m report
 rep allow "$RD/Z" "Build Report committed"
+# at the apply gate the pull request leaves draft: a fake gh answers `gh pr view --json isDraft`
+FB="$TMPD/fakegh"; mkdir -p "$FB"
+printf '#!/bin/sh\n[ -n "$FAKE_GH_FAIL" ] && exit 1\necho "$FAKE_DRAFT"\n' > "$FB/gh"; chmod +x "$FB/gh"
+repgh() { # expected draft fail label
+  out="$(printf '{"cwd":"%s"}' "$RD/Z" | PATH="$FB:$PATH" FAKE_DRAFT="$2" FAKE_GH_FAIL="$3" sh "$R" 2>/dev/null)"; total=$((total + 1))
+  case "$1:$out" in block:*'gh pr ready'*|allow:) ;; *) fail=$((fail + 1)); printf 'FAIL report want %s :: %s (%s)\n' "$1" "$4" "$out";; esac
+}
+repgh allow true "" "draft PR, but no git remote"
+gitq remote add origin https://example.invalid/z.git
+repgh block true "" "Build Report, PR still a draft"
+repgh allow false "" "Build Report, PR ready"
+repgh allow true 1 "gh fails (no PR, offline)"
+out="$(printf '{"cwd":"%s","stop_hook_active":true}' "$RD/Z" | PATH="$FB:$PATH" FAKE_DRAFT=true sh "$R")"; total=$((total + 1))
+[ -z "$out" ] || { fail=$((fail + 1)); echo "FAIL report: draft PR blocked twice: $out"; }
+canvasr canvas blocked
+repgh allow true "" "Hand-off: the PR stays a draft"
+canvasr feature awaiting-apply
+out="$(printf '{"cwd":"%s"}' "$RD/Z" | PATH="$FB:$PATH" FAKE_DRAFT=true sh "$R")"
+printf '%s' "$out" | node -e 'const o=JSON.parse(require("fs").readFileSync(0,"utf8")); if(o.decision!=="block"||!/gh pr ready/.test(o.reason)) process.exit(1)' \
+  || { fail=$((fail + 1)); echo "FAIL report: draft reason not valid JSON: $out"; }
+gitq remote remove origin
 out="$(printf '{"cwd":"%s"}' "$RD/Z" | sh "$R")"; total=$((total + 1))
 [ -z "$out" ] || { fail=$((fail + 1)); echo "FAIL report: output on allow: $out"; }
 gitq checkout -q main

@@ -15,7 +15,7 @@ host, and what must be on the machine before a run. It is for the developer who 
 | The .NET SDK the CLI needs | Builds, tests and the review's `spec-check` script. | The version is in [`references/cli-surface.md`](https://github.com/allandecastro/vela-agentic/blob/v0.13.3/references/cli-surface.md). |
 | A test runner | Tests run before any deploy. | `dotnet test` on Windows; Mono and the xUnit console runner on macOS and Linux. See [Testing](../guides/testing.md). |
 | A Dataverse development environment | `vela models`, `vela solution show` and `vela plan` read it. | An unmanaged solution and its publisher must exist. Vela does not create them. |
-| `git`, and the GitHub CLI `gh` | The agent commits each step and opens a draft pull request. | Signed in to the repository the project lives in. |
+| `git`, and the GitHub CLI `gh` | The agent commits each step, opens a draft pull request and marks it ready at the apply gate. | Signed in to the repository the project lives in. |
 
 ### Minimum Vela CLI version
 
