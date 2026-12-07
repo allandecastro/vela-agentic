@@ -207,7 +207,7 @@ rc=$?; total=$((total + 1)); [ $rc = 2 ] || { fail=$((fail + 1)); echo "FAIL app
 A="$(printf 'ap%s' ply)"   # keeps this file from tripping the guard it tests when it is edited
 for cfg in hooks.json .github/hooks/vela.json .github/copilot/settings.json; do
   gen="$(node -p "require('./$cfg').hooks.preToolUse[0].bash")"
-  printf '{"toolName":"bash","toolArgs":{"command":"vela %s -p x"}}' "$A" | env -u VELA_APPLY_APPROVED bash -c "$gen" 2>/dev/null
+  printf '{"toolName":"bash","toolArgs":{"command":"vela %s -p x"}}' "$A" | env -u VELA_APPLY_APPROVED bash -c "$gen" >/dev/null 2>&1
   rc=$?; total=$((total + 1)); [ $rc = 2 ] || { fail=$((fail + 1)); echo "FAIL $cfg should deny the apply"; }
   printf '%s' '{"toolName":"bash","toolArgs":{"command":"vela plan -p x"}}' | env -u VELA_APPLY_APPROVED bash -c "$gen" 2>/dev/null
   rc=$?; total=$((total + 1)); [ $rc = 0 ] || { fail=$((fail + 1)); echo "FAIL $cfg should allow vela plan"; }
