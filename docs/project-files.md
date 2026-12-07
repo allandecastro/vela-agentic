@@ -26,7 +26,7 @@ prefix with `vela solution show <uniquename> --json` (read-only). See [Scaffold 
 ## `docs/features/<slug>/README.md`
 
 One folder per story. The file starts as the Vela Canvas (`kind: canvas`), committed before any code, and becomes
-the Build Report (`kind: feature`) at the apply gate. It is the pull request body. A new story on an existing plugin
+the Build Report (`kind: feature`) at the apply gate. The pull request body is its view for a reviewer. A new story on an existing plugin
 gets its own slug. See [The build loop](build-loop.md).
 
 ### Its life cycle
@@ -73,7 +73,8 @@ The working material of a run, kept out of git (the agent adds `/.vela-runs/` to
 - `review.md`: the reviewer's output, verbatim, one section per round.
 - `plan.json`: the `vela plan --out` output.
 
-The agent pastes the trace and the review into the pull request. The trace is also the input for
+Nothing from this folder goes into the pull request: the README's Code review section copies the review. The trace
+is the input for
 [vela-debug-plugin](skills/vela-debug-plugin.md) and for resuming an interrupted story.
 
 ## Files the agent never edits

@@ -60,14 +60,14 @@ or package. That is a correct outcome.
 12. **Report** - a PR, **draft first**:
     - Branch before Scaffold; once the Canvas exists (after step 3, or, with no repository yet, right after the
       scaffold-move commit) commit, `git push -u origin <branch>`, then `gh pr create --draft`. Push again after
-      each step's commit. The body
-      grows from the Canvas into the Build Report.
+      each step's commit. The body is the README's view for a reviewer (`references/pr-body-example.md`, bundled
+      with the template): `.vela-runs/<slug>/pr.md`, `gh pr edit --body-file` whenever the README changes.
     - **No repository yet:** write the Canvas to `docs/features/<slug>/README.md` under the working
       directory (so a stop at the plan gate leaves it there); then `vela init` → `git init` → commit the
       untouched scaffold (review base) → branch → move the folder to `<Solution>/docs/features/<slug>/`
       as the branch's first commit (it is in the reviewed diff).
-    - `gh pr ready` only once harness green, analyzers clean and Critical/Required resolved. Body = the
-      Build Report, `docs/features/<slug>/README.md`, alone (its Code review section copies `review.md`). No AI attribution.
+    - At the apply gate, with harness green, analyzers clean and Critical/Required resolved: refresh the body, then
+      `gh pr ready` - an open question stays in the body's warning, it does not keep the PR in draft. No AI attribution.
     - No git remote or no `gh`: commit on the local branch and say so - the Build Report in the chat is the deliverable.
     - `vela apply` stays a **separate human step**: a ready or merged PR does not mean the org was written.
 

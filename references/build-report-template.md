@@ -3,15 +3,15 @@
 The **Vela Canvas** is a REASONS-style spec adapted to Dataverse plugins (from Thoughtworks' SPDD): the
 single artifact the reviewer reasons about, and the home of the decisions the tooling does not make
 (Sync/Async, reuse-vs-new, services, naming, safeguards). It grows into the **Build Report**. Both are
-Markdown + YAML front-matter, reused as the PR body. Keep it **proportional**: one line per section is fine
+Markdown + YAML front-matter; the PR body is its view for a reviewer (`pr-body-example.md`). Keep it **proportional**: one line per section is fine
 for a simple story.
 
 **One folder per story:** `docs/features/<slug>/README.md` is the Canvas that becomes the Build Report (`kind:
 canvas` → `kind: feature`) - a short, durable record: decisions, cases, evidence lines, gate. The run's working
 material stays **untracked** in `.vela-runs/<slug>/` (add `/.vela-runs/` to `.gitignore`): `trace.md` (the Run
 trace), `review.md` (the reviewer's output, verbatim) and `plan.json` (`vela plan --out`); the PR body is
-the README alone - nothing from `.vela-runs/` is pasted (with a cloud agent it does not outlive the run), so the
-README's **Code review** section is the review the human reads. Before a project exists, write the README at that path under the working directory;
+the README's view (`pr-body-example.md`), nothing else - nothing from `.vela-runs/` is pasted (with a cloud agent it
+does not outlive the run), so the README's **Code review** section is the review the human reads. Before a project exists, write the README at that path under the working directory;
 after `vela init`, at the same relative path inside the project. Never another path or name. A
 new story on an existing plugin gets its **own** slug and file, referencing the plugin.
 
