@@ -16,6 +16,10 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ## [Unreleased]
 
+### Changed
+
+- Verified against Vela CLI 0.36.2 (`vela help --json` unchanged; `vela init` now writes `Vela.*` 0.48.0): the note to bump the package references after `vela init` is gone.
+
 ## [0.13.3] - 2026-12-07
 
 A dispatched builder's question goes to the human; the dispatching agent never settles it itself.
