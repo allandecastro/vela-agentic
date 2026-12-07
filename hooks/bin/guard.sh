@@ -13,9 +13,13 @@
 #              allowed off main/master), `--no-verify` on commit or push;
 #   secrets    a secret literal in a shell command or in written content: a secret-named flag with a literal
 #              value, `--secure-config Name=value` (use `Name=@file`), an Authorization header, printing a secret
-#              variable or the whole environment, a known secret shape - plus what gitleaks finds, when installed.
+#              variable or the whole environment, a known secret shape - plus what gitleaks finds, when installed;
+#   choices    (Copilot `ask_user`) a question to the human that is not a choice: a form field with no options, a
+#              choice field with no `<key>_other` free-text field next to it, or `choices` missing / freeform off.
+#              Claude Code's AskUserQuestion always has options and adds "Other" itself.
 #
-# Usage: guard.sh <host>   where host = cc (Claude Code) | cp (Copilot)
+# Usage: guard.sh <host>   where host = cc (Claude Code) | cp (Copilot). A denial exits 2 with the reason on stderr;
+# on Copilot also as {"permissionDecision":"deny","permissionDecisionReason":...} on stdout, which it shows the model.
 # Reads the hook payload JSON on stdin. POSIX sh + awk + grep only (macOS, Linux, Git Bash on Windows): nothing to
 # install on a cloud agent. gitleaks is used when present, never required.
 #
@@ -30,6 +34,8 @@ input="$(cat)"
 approved=0; [ "$VELA_APPLY_APPROVED" = "1" ] && approved=1
 deny() {
   echo "Blocked by vela-agentic: $1" >&2
+  [ "$host" = cp ] && printf '{"permissionDecision":"deny","permissionDecisionReason":"%s"}\n' \
+    "$(printf 'Blocked by vela-agentic: %s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g' | tr '\n\t' '  ')"
   exit 2
 }
 deny_apply() {
@@ -85,6 +91,62 @@ json="$input"; ta="$(jget toolArgs "$input")"; [ -n "$ta" ] && json="$ta"
 cmd="$(jget command "$json")"
 path=""; for k in file_path path notebook_path filePath; do [ -n "$path" ] || path="$(jget $k "$json")"; done
 
+# --- choices: a question to the human is a choice, the last option free text (vela-grill) -------------------------
+# ask_fields <json>: one line per field of requestedSchema.properties - "<key> choice|bool|text".
+ask_fields() {
+  printf '%s' "$1" | awk '
+    { s = s $0 "\n" }
+    END {
+      if (!match(s, /"requestedSchema"[ \t\r\n]*:/)) exit
+      t = substr(s, RSTART + RLENGTH)
+      if (!match(t, /"properties"[ \t\r\n]*:[ \t\r\n]*\{/)) exit
+      i = RSTART + RLENGTH; n = length(t); d = 1; q = 0; key = ""; val = ""; want = 1
+      for (; i <= n && d > 0; i++) {
+        c = substr(t, i, 1)
+        if (q) {
+          if (c == "\\") { e = substr(t, i + 1, 1); i++; if (d >= 2) val = val c e; else if (want) key = key e; continue }
+          if (c == "\"") q = 0; else if (d == 1 && want) key = key c
+          if (d >= 2) val = val c
+          continue
+        }
+        if (c == "\"") { q = 1; if (d == 1 && want) key = ""; if (d >= 2) val = val c; continue }
+        if (c == ":" && d == 1) { want = 0; continue }
+        if (c == "{" || c == "[") { d++; if (d >= 2) val = val c; continue }
+        if (c == "}" || c == "]") {
+          d--; if (d >= 1) val = val c
+          if (d == 1) {
+            kind = "text"
+            if (val ~ /"(enum|oneOf|anyOf)"[ \t\r\n]*:/) kind = "choice"
+            else if (val ~ /"type"[ \t\r\n]*:[ \t\r\n]*"boolean"/) kind = "bool"
+            print key " " kind; key = ""; val = ""; want = 1
+          }
+          continue
+        }
+        if (d >= 2) val = val c
+        if (c == "," && d == 1) want = 1
+      }
+    }'
+}
+ask_choices() {
+  why='Every question to the human is a choice (vela-grill): your proposal first (recommended), the alternatives, the last option "Other - I write it"'
+  f="$(ask_fields "$1")"
+  if [ -z "$f" ]; then
+    printf '%s' "$1" | grep -qE '"choices"[[:space:]]*:[[:space:]]*\[[[:space:]]*"' \
+      || deny "$why; this question has no choices."
+    printf '%s' "$1" | grep -qE '"allow_freeform"[[:space:]]*:[[:space:]]*false' \
+      && deny "$why; keep allow_freeform on so the human can write their own."
+    return 0
+  fi
+  bad=""; noother=""
+  for k in $(printf '%s\n' "$f" | awk '$2 == "text" && $1 !~ /_other$/ { print $1 }'); do bad="$bad $k"; done
+  for k in $(printf '%s\n' "$f" | awk '$2 == "choice" { print $1 }'); do
+    printf '%s\n' "$f" | grep -q "^${k}_other " || noother="$noother $k"
+  done
+  [ -n "$bad" ] && deny "$why. These fields have no options (give each an enum; the free text goes in <key>_other):$bad."
+  [ -n "$noother" ] && deny "$why. A form choice cannot be typed into: add an optional string field <key>_other (write your own) for:$noother."
+  return 0
+}
+
 # --- secrets: never print the value, only what kind of secret it is --------------------------------------------
 secret_shapes() {  # $1 text, $2 where
   printf '%s\n' "$1" | grep -qE -- '-----BEGIN [A-Z ]*PRIVATE KEY-----' && deny "$2 holds a private key."
@@ -101,12 +163,14 @@ secret_shapes() {  # $1 text, $2 where
   return 0
 }
 
+tool="$(jget tool_name "$input")"; [ -n "$tool" ] || tool="$(jget toolName "$input")"
+[ "$tool" = ask_user ] && { ask_choices "$json"; exit 0; }
+
 # --- file writes ------------------------------------------------------------------------------------------------
 # The hook runs on every tool (no matcher): a read (Read, view, read_file...) of a generated file is allowed. A write
 # is a tool named for one (edit, write, create, replace, insert, patch...) or one whose arguments carry new content.
 if [ -z "$cmd" ]; then
   [ -n "$path" ] || exit 0
-  tool="$(jget tool_name "$input")"; [ -n "$tool" ] || tool="$(jget toolName "$input")"
   printf '%s' "$tool" | grep -qiE 'edit|write|create|replace|insert|patch|delete|rename|move|update' \
     || printf '%s' "$json" | grep -qE '"(content|new_string|newString|file_text|new_str|edits|newContent|code)"[[:space:]]*:' \
     || exit 0

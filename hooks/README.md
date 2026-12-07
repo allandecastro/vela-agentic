@@ -32,6 +32,10 @@ when the script changed (like a skill's `metadata.version`, `scripts/release.mjs
 
 ## What the guard denies (exit `2`, which denies on both hosts)
 
+The reason goes to stderr; on Copilot also to stdout as `{"permissionDecision":"deny","permissionDecisionReason":...}`,
+which Copilot shows the model (without it, the model saw only "hook exited with code 2"; verified on Copilot CLI
+1.0.121).
+
 | Rule | Denied | Allowed |
 | --- | --- | --- |
 | apply | `vela apply`, `--auto-approve` / `--yes` on vela - unless the host was started with `VELA_APPLY_APPROVED=1` (details below) | `vela plan`, `vela apply --help`, text that mentions it |
@@ -39,6 +43,7 @@ when the script changed (like a skill's `metadata.version`, `scripts/release.mjs
 | canvas | writing a `.cs` under `src/` or `tests/` of a Vela project (the folder holding `PROJECT.md`) while no story Canvas is open | the same file once a `docs/features/*/README.md` has `kind: canvas` in its front matter (not `blocked` / `superseded`), or a Canvas has uncommitted changes (a finished story updated first); `vela add` (a shell command); every other file |
 | git | `git push` to `main`/`master` (named in the refspec, or the current branch), `--force` / `-f` / `+ref` / `--mirror`, `--no-verify` (or `commit -n`) | a branch push, `--force-with-lease` off main/master |
 | secrets | in a command: a secret-named flag with a literal (`--client-secret abc…`), `--secure-config Name=value`, an `Authorization: Bearer …` literal, printing a secret variable or the whole environment (`printenv`, `env`; allowed when the same pipeline masks every value: `cut -d= -f1`, `sed 's/=.*/.../'`, `awk -F= '{print $1}'`, no `tee`), a known secret shape (Entra client secret, private key, GitHub/AWS/Slack token, connection string with a password or key); in written content: the shapes. Plus what `gitleaks` finds, when installed | `--client-secret "$VAR"`, `--secure-config Name=@file`, `printenv HOME`, `env | cut -d= -f1`, `[ -n "$SECRET" ]` |
+| choices | (Copilot `ask_user`) a question that is not a choice: no `choices`, `allow_freeform: false`, a `requestedSchema` field with no `enum` / `oneOf` / `anyOf` (other than a boolean or a `<key>_other`), or a choice field with no `<key>_other` string field next to it (a form choice cannot be typed into) | `choices` with free text on; a form whose every choice has its `<key>_other`; Claude Code's `AskUserQuestion` (always has options and "Other") |
 
 `VELA_APPLY_APPROVED=1` opens the **apply** rule only; the others always hold. The messages name the kind of
 secret, never its value.
