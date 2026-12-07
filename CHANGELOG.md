@@ -16,6 +16,10 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ## [Unreleased]
 
+### Fixed
+
+- A dispatched `vela-builder` dispatched itself again until the host's sub-agent depth limit (Copilot in VS Code, 4 levels), building nothing: the builder now knows it is the builder and never dispatches `vela-builder`; `AGENTS.md` and `using-vela` say so.
+
 ## [0.13.1] - 2026-12-07
 
 The builder pushes its branch so the draft PR opens, and every stop can be resumed.
