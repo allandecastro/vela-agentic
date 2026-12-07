@@ -16,6 +16,10 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-07
+
+Vela 0.48: tests seed the currency instead of simulating the platform; designs compare with images and ask about unverified platform behaviour.
+
 ### Changed
 
 - Verified against Vela.Plugins / Vela.Testing / Vela.Messages 0.48.0 (`vela init` 0.36.1 still writes 0.47.0: bump
