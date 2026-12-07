@@ -16,6 +16,10 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.13.2] - 2026-12-07
+
+A dispatched builder no longer dispatches itself until the host's sub-agent depth limit.
+
 ### Fixed
 
 - A dispatched `vela-builder` dispatched itself again until the host's sub-agent depth limit (Copilot in VS Code, 4 levels), building nothing: the builder now knows it is the builder and never dispatches `vela-builder`; `AGENTS.md` and `using-vela` say so.
