@@ -80,7 +80,7 @@ INTAKE → PLAN → CHALLENGE ··plan gate·· SCAFFOLD → MODEL → TEST(RED)
 - **Preview on the final package**: `vela plan` always runs; a later code change invalidates it.
 - **Apply gate (blocking)**: emit a **Build Report**, stop, a human runs `apply`.
 - Artifacts (`references/build-report-template.md`): `docs/features/<slug>/README.md` (Canvas → Build Report,
-  short) is committed and is the PR body, alone; the run trace, review and `plan.json` stay untracked in
+  short) is committed, and the PR body is its view for a reviewer (`references/pr-body-example.md`); the run trace, review and `plan.json` stay untracked in
   `.vela-runs/<slug>/`, and the README's Code review section copies the review.
 
 ## Golden rules

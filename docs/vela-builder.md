@@ -20,7 +20,7 @@ Report and stops.
 - **Review:** the only agent it dispatches is the read-only [vela-reviewer](vela-reviewer.md).
 - **Pull request:** it branches before scaffolding, opens a draft pull request once the Canvas exists, and marks it
   ready only when the tests are green, the analyzers are clean and the review has no open Critical or Required
-  finding. The pull request body is the Build Report. No AI attribution.
+  finding. The pull request body is the Build Report laid out for a reviewer. No AI attribution.
 - **Run trace:** it keeps one row per step in `.vela-runs/<slug>/trace.md`.
 - **Resume:** an interrupted story restarts from the Canvas, the trace and the git log, at the first step with no
   evidence. It never asks again what the Canvas records.

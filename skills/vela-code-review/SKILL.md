@@ -52,8 +52,8 @@ Announce: `Using vela-code-review to review the change`.
    text in `docs/rules/` is not fixed in the build: it goes to the Gate as an open item for the human.
 6. Fill the Build Report's **Code review** section (`references/build-report-template.md`) from `review.md`: the
    last round's verdict, every Critical/Required of every round **as written** with its fix commit, the Canvas
-   decisions the reviewer checked, the Nits as suggestions. Copied, never summarised: the PR body is the README
-   alone, so this section is the review the human reads.
+   decisions the reviewer checked, the Nits as suggestions. Copied, never summarised: the PR shows this section, so it
+   is the review the human reads.
 
 ## Spec check (deterministic, before dispatching the reviewer)
 

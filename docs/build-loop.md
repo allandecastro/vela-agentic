@@ -113,7 +113,10 @@ gives the evidence, and ends with the Canvas:
 
 The versions used are in its front matter.
 
-The file is the pull request body, alone. The run trace, the reviewer's verbatim output and `plan.json` stay
+The pull request body is its view for a reviewer: what changes for users, the gate and what is still open, the
+cases and the registration as tables, then the evidence, the review and the Canvas folded
+([example](https://github.com/allandecastro/vela-agentic/blob/main/references/pr-body-example.md)). It follows the
+project's pull request template when there is one. The run trace, the reviewer's verbatim output and `plan.json` stay
 untracked in `.vela-runs/<slug>/`. Its Code review section copies the review: the verdict, every Critical and
 Required finding with the commit that fixed it, the Canvas decisions the reviewer checked, and the non-blocking
 suggestions.
