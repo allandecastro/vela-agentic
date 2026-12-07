@@ -16,6 +16,11 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ## [Unreleased]
 
+### Changed
+
+- `vela-grill`: every question to the human is a choice - the proposal first (recommended), the alternatives, last "Other - I write it" - never an open question; on Copilot's `ask_user` form, each choice field has an optional `<key>_other` text field, since a form choice cannot be typed into.
+- Guard: a Copilot `ask_user` that is not a choice (a text-only field, a choice field with no `<key>_other`, no `choices` or free text turned off) is denied with the reason. On Copilot every denial now also returns its reason as JSON (`permissionDecisionReason`), so the model sees why instead of "hook exited with code 2".
+
 ## [0.14.0] - 2026-12-07
 
 A pull request a reviewer can read, marked ready at the apply gate; Vela CLI 0.36.2.

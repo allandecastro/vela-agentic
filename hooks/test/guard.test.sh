@@ -10,7 +10,7 @@ TMPD="$(mktemp -d)"; trap 'rm -rf "$TMPD"' EXIT
 # A JSON string literal (quotes, backslashes, newlines, tabs escaped).
 jstr() { printf '%s' "$1" | awk 'BEGIN { ORS = "" } { gsub(/\\/, "\\\\"); gsub(/"/, "\\\""); gsub(/\t/, "\\t"); if (NR > 1) print "\\n"; print } END { }' | sed 's/^/"/; s/$/"/'; }
 check() { # host expected payload label
-  printf '%s' "$3" | env -u VELA_APPLY_APPROVED sh "$G" "$1" 2>/dev/null; got=$?
+  printf '%s' "$3" | env -u VELA_APPLY_APPROVED sh "$G" "$1" >/dev/null 2>&1; got=$?
   total=$((total + 1))
   [ "$got" = "$2" ] || { fail=$((fail + 1)); printf 'FAIL [%s] want %s got %s :: %s\n' "$1" "$2" "$got" "$4"; }
 }
@@ -18,7 +18,7 @@ run() { # host expected command
   host="$1"; want="$2"; c="$3"
   if [ "$host" = cp ]; then payload="{\"toolName\":\"bash\",\"toolArgs\":{\"command\":$(jstr "$c")},\"cwd\":\"$TMPD\"}"
   else payload="{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":$(jstr "$c")},\"cwd\":\"$TMPD\"}"; fi
-  printf '%s' "$payload" | env -u VELA_APPLY_APPROVED sh "$G" "$host" 2>/dev/null; got=$?
+  printf '%s' "$payload" | env -u VELA_APPLY_APPROVED sh "$G" "$host" >/dev/null 2>&1; got=$?
   total=$((total + 1))
   if [ "$got" != "$want" ]; then fail=$((fail + 1)); printf 'FAIL [%s] want %s got %s :: %s\n' "$host" "$want" "$got" "$c"; fi
 }
@@ -80,8 +80,28 @@ printf '%s' '{"tool_input":{"command":"vela apply -p x"}}' | VELA_APPLY_APPROVED
 rc=$?; total=$((total + 1)); [ $rc = 0 ] || { fail=$((fail + 1)); echo "FAIL approved host env should allow"; }
 
 # --- Copilot may pass toolArgs as a JSON string
-printf '%s' '{"toolName":"bash","toolArgs":"{\"command\":\"vela apply -p x\"}"}' | env -u VELA_APPLY_APPROVED sh "$G" cp 2>/dev/null
+printf '%s' '{"toolName":"bash","toolArgs":"{\"command\":\"vela apply -p x\"}"}' | env -u VELA_APPLY_APPROVED sh "$G" cp >/dev/null 2>&1
 rc=$?; total=$((total + 1)); [ $rc = 2 ] || { fail=$((fail + 1)); echo "FAIL cp string toolArgs should deny"; }
+# --- Copilot: a denial also carries its reason as JSON on stdout (shown to the model)
+out="$(printf '%s' '{"toolName":"bash","toolArgs":{"command":"vela apply -p x"}}' | env -u VELA_APPLY_APPROVED sh "$G" cp 2>/dev/null)"
+total=$((total + 1)); printf '%s' "$out" | node -e 'const o=JSON.parse(require("fs").readFileSync(0,"utf8")); if(o.permissionDecision!=="deny"||!/apply/.test(o.permissionDecisionReason)) process.exit(1)' \
+  || { fail=$((fail + 1)); echo "FAIL cp deny JSON: $out"; }
+out="$(printf '%s' '{"tool_name":"Bash","tool_input":{"command":"vela apply -p x"}}' | env -u VELA_APPLY_APPROVED sh "$G" cc 2>/dev/null)"
+total=$((total + 1)); [ -z "$out" ] || { fail=$((fail + 1)); echo "FAIL cc deny wrote to stdout: $out"; }
+
+# --- choices: a Copilot ask_user question is a choice with a free-text way out (vela-grill)
+ask() { # expected toolArgs label
+  check cp "$1" "{\"toolName\":\"ask_user\",\"toolArgs\":$2}" "ask_user: $3"
+}
+ask 2 '{"question":"Which role?"}' "plain question, no choices"
+ask 0 '{"question":"Which role?","choices":["Sales Manager (recommended)","Sales Director"]}' "choices, freeform on by default"
+ask 2 '{"question":"Which role?","choices":["A","B"],"allow_freeform":false}' "freeform turned off"
+ask 2 '{"message":"m","requestedSchema":{"type":"object","properties":{"role":{"type":"string","title":"Role"}}}}' "form text field only"
+ask 2 '{"message":"m","requestedSchema":{"properties":{"mode":{"type":"string","enum":["a","Other"]}}}}' "form choice without _other"
+ask 0 '{"message":"m","requestedSchema":{"properties":{"mode":{"type":"string","title":"a, b: {c}","enum":["a","Other"]},"mode_other":{"type":"string"},"go":{"type":"boolean"}}}}' "form choice + _other + boolean"
+ask 0 '{"message":"m","requestedSchema":{"properties":{"m":{"type":"string","oneOf":[{"const":"a","title":"A"},{"const":"b","title":"B"}]},"m_other":{"type":"string"}}}}' "form oneOf + _other"
+check cp 2 "$(cat "$(dirname "$0")/ask-user-vscode.json")" "ask_user: the VS Code session's form (a text-only role field, choices with no _other)"
+check cc 0 '{"tool_name":"AskUserQuestion","tool_input":{"questions":[{"question":"q?","options":[{"label":"a"},{"label":"b"}]}]}}' "Claude Code AskUserQuestion is not checked"
 
 # --- git
 deny 'git push origin main'
