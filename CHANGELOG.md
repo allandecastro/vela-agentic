@@ -16,6 +16,10 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ## [Unreleased]
 
+### Changed
+
+- PR body status line: the plan shows ✅ once `vela plan` ran on the final package with no diagnostic (it was 📋); only the apply, the human's approval, stays ⏳.
+
 ## [0.14.3] - 2026-12-07
 
 The selected builder asks its questions in the host's form.
