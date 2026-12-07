@@ -72,6 +72,11 @@ proves (e.g. the Create case) - never leave it untagged, never delete it to dodg
   and the triggering write stays saved - so do the writes the step made before failing. Assert `run.Mode == ExecutionMode.Asynchronous` (`using Vela.Steps;`)
   and `Assert.Empty(p.AsyncStepFailures)` (or `Single` for a failure case).
 - Assert by reading records back (`GetAll`, `Retrieve`), not by counting calls.
+- **Base currency:** `Seed(new Entity("transactioncurrency", eurId) { ["exchangerate"] = 0.9m })` and a record whose
+  `transactioncurrencyid` points at it: `<money>_base` (amount / rate) and `exchangerate` are computed as on Dataverse -
+  absent from the Target at PreValidation / PreOperation, in the Target at PostOperation, old values in the pre-image
+  and new ones in the post-image, recomputed on an amount or currency change, a written value replaced. No currency
+  seeded: the record keeps what it is given (limits: no default currency, no later rate change, no rounding).
 - **Stamped as on Dataverse:** `createdon`, `createdby`, `modifiedon`, `modifiedby`, `owningbusinessunit` sent on a
   write are ignored - arrange them with `Seed(...)`. A Create with `statecode` but no `statuscode` is active:
   send both.

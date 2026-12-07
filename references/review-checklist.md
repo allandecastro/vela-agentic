@@ -49,6 +49,9 @@ When a finding is both drift and "misbehaves on a live org", the higher wins: **
   reuse vs new respected (`vela add step` where it fit; no hand-created class).
 - Edge cases from the spec (empty / null / whitespace / boundary) handled, not just the happy path; a read
   of other rows tested without a non-matching row seeded - **Required** (a dropped filter stays green).
+- **Simulating the platform:** a plugin class in the test project that imitates platform behaviour, a hand-set
+  `*_base` in a test, `SharedVariables` passed between steps or a re-read of the target where a pre/post image
+  would do, or a test whose only purpose covers an unverified platform assumption - **Required**.
 - **Update guard without its decision:** a step that refuses a value on Update while the Canvas does not say
   whether a value re-sent unchanged, or lowered while still over the limit, is refused - **Required** (a human
   decision; the code compares with a pre-image when it is not refused).

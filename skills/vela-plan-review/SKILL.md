@@ -109,7 +109,9 @@ Announce: `Using vela-plan-review to grill the plan`.
    the design phase, the only one where `docs/rules/` may change (with the human; a
    retired rule is deleted with its tests - git keeps the history; no status - merging puts it in force). Before
    committing, check the Canvas: every case that encodes a business choice traces to the story or a `decisions:`
-   entry (only platform facts may rest on an assumption - the rest is a question); a story that depends on a role
+   entry (only platform facts may rest on an assumption - the rest is a question; a platform behaviour that changes the
+   design - when a computed column is filled, what an image holds - and that neither Microsoft Learn nor Vela's docs
+   state is an open question or a live check, not an assumption); a story that depends on a role
    says in `decisions:` why privileges cannot express it; a rule that refuses a value on Update records the
    unchanged / lowered decision. Commit the Canvas + registry
    before any code or test commit (a fix to a regression found at the start included): that commit is the frozen
