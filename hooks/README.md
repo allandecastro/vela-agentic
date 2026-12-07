@@ -20,7 +20,7 @@ agent turn, unless a Canvas changed in the same work is a Build Report (`kind: f
 `vela apply` command), and, with no git remote or no `gh`, commit on the local branch: the chat report is the
 deliverable. At the apply gate (`kind: feature`), with a git remote and `gh` on the machine, the branch's pull
 request must have left draft: `gh pr view --json isDraft` still answering `true` blocks with "run `gh pr ready`" (no
-pull request, offline or any `gh` error: allowed). It blocks **once per stop**: when the host says the turn already continued because of a stop hook
+pull request, offline or any `gh` error: allowed). A subagent's stop (Copilot's `agentStop` with `parentAgentId`, such as the reviewer's) is not checked: its parent's is. It blocks **once per stop**: when the host says the turn already continued because of a stop hook
 (`stop_hook_active`), it allows - a question to the human ends the turn, and the hook cannot loop. Any error allows.
 
 **Portable, nothing to install:** POSIX `sh`, `awk`, `grep`, `sort` and `base64` only - macOS, Linux, Git Bash on

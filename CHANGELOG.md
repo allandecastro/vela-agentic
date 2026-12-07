@@ -20,6 +20,7 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 - The pull request body is the README's view for a reviewer, not the README pasted: what changes for users and why, a status line, open questions in a warning, cases and registration as tables, the deploy command, then the evidence, review, Canvas and front matter folded. A worked example in `references/pr-body-example.md`; a project's `.github/pull_request_template.md` wins. The builder marks the PR ready at the apply gate even with an open question.
 - The turn-end hook also checks the pull request at the apply gate: a Build Report whose pull request is still a draft (`gh pr view`, when `gh` and a remote exist) gets one more turn to run `gh pr ready`.
+- The turn-end hook no longer answers a subagent's stop (Copilot fires `agentStop` for the read-only reviewer too, which was told to fill the Build Report): its parent's turn end is checked.
 
 ## [0.13.3] - 2026-12-07
 

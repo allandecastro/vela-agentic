@@ -216,6 +216,7 @@ echo 'class A {}' > "$RD/Z/src/Z.Plugins/A.cs"
 rep block "$RD/Z" "code, no Canvas (uncommitted)"
 rep block "$RD" "code, no Canvas, cwd one level up"
 rep allow "$RD/Z" "already continued once" ',"stop_hook_active":true'
+rep allow "$RD/Z" "a subagent's stop (Copilot)" ',"agentType":"vela:vela-reviewer","parentAgentId":"p1"'
 gitq add -A; gitq commit -q -m code
 rep block "$RD/Z" "code committed on the branch, no Canvas"
 canvasr canvas draft

@@ -13,6 +13,9 @@
 input="$(cat)"
 block() { printf '{"decision":"block","reason":"%s"}\n' "$(printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g')"; exit 0; }
 printf '%s' "$input" | grep -qE '"stop_hook_active"[[:space:]]*:[[:space:]]*true' && exit 0
+# A subagent's stop (Copilot sends agentStop with parentAgentId, e.g. the read-only reviewer): its parent's turn end
+# is the one checked.
+printf '%s' "$input" | grep -qE '"parentAgentId"[[:space:]]*:[[:space:]]*"[^"]' && exit 0
 cwd="$(printf '%s' "$input" | grep -oE '"cwd"[[:space:]]*:[[:space:]]*"([^"\\]|\\.)*"' | head -1 \
   | sed -E 's/^"cwd"[[:space:]]*:[[:space:]]*"//; s/"$//; s/\\\\/\\/g' | tr '\\' '/')"
 [ -n "$cwd" ] || cwd="$(pwd)"
