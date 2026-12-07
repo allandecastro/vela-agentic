@@ -16,6 +16,10 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.14.2] - 2026-12-07
+
+Questions to the human: options only, the host adds the free-text answer.
+
 ### Fixed
 
 - `vela-grill` and the guard: no separate `<key>_other` field on a Copilot `ask_user` form, and no "Other" option - VS Code adds a custom answer to every choice, so the extra field was a useless extra question. The guard now denies any form field that is not a choice.
