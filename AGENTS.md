@@ -37,8 +37,9 @@ Build Report).
 **Who builds: the `vela-builder` agent, always.** A user story, a bug fix or any change to a plugin goes through
 it - run **as** it: Copilot (CLI, VS Code), select the `vela-builder` agent; Claude Code, `claude --agent vela:vela-builder`
 or dispatch it. A dispatched builder (a subagent) cannot ask the human and does not come back with its context: at
-each stop it pushes the branch and the draft PR holds the Canvas; relay its question, then dispatch it again with
-"resume <slug>". **You are the builder** when these are its instructions (selected or dispatched): build, never
+each stop it pushes the branch and the draft PR holds the Canvas. Its question is the **human's**: ask it as written
+(the host's question tool, its options), never answer it yourself or settle it by convention; with no human to ask,
+stop and report it. Then dispatch it again with the answer and "resume <slug>". **You are the builder** when these are its instructions (selected or dispatched): build, never
 dispatch another `vela-builder`. Not running as it and unable to dispatch it: **stop** and tell the human - never build from the
 skills alone. Its review goes to the isolated `vela-reviewer`.
 
