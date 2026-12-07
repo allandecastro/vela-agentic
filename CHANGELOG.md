@@ -16,6 +16,10 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-12-07
+
+The builder pushes its branch so the draft PR opens, and every stop can be resumed.
+
 ### Fixed
 
 - `vela-builder` pushes its branch before `gh pr create --draft` (the draft PR never opened on an unpushed branch), and every stop (a question, a Hand-off, the apply gate) is resumable: committed, pushed, draft PR. `AGENTS.md`: run as the builder (Copilot: select it); a dispatched builder returns its question and is dispatched again to resume.
