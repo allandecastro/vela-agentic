@@ -29,11 +29,11 @@ Announce: `Using vela-grill to resolve the story`.
 2. Ask **one focused question per decision**, always **as a choice**; independent decisions may share a turn,
    numbered, each answerable on its own. Options: your proposal first, marked recommended, then the alternatives -
    a drafted text (a message, in every language asked) written out in full, a name proposed from what you read (the
-   org's roles, the model) - and **last, "Other - I write it"**, so the human picks instead of retyping. Never an
-   open question with no options. With the host's question tool: Claude Code's `AskUserQuestion` (it adds "Other"
-   itself); Copilot's `ask_user` - `choices` with free text on, or a form where each choice field (`enum`) has an
-   optional string field `<key>_other` next to it, since a form choice cannot be typed into (the hook denies
-   anything else). Roughly in this order,
+   org's roles, the model) - so the human picks instead of retyping. Never an open question with no options. With
+   the host's question tool, which adds the free-text answer itself - don't add "Other" or a separate text field:
+   Claude Code's `AskUserQuestion`; Copilot's `ask_user` (`choices`, or a form whose every field has an `enum`; the
+   hook denies a text-only field). In the chat, without one, number the options and end with "Other - write it".
+   Roughly in this order,
    skipping what the story answers. Only **business decisions** go to the human; platform facts are
    yours (or assumptions). A business value nobody raised (e.g. which Inactive status reason) may take the
    platform default as an assumption. Ask every edge value that changes an acceptance case (scope,
