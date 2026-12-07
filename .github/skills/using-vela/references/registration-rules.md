@@ -44,7 +44,11 @@ only on Associate/Disassociate); analyzers catch the rest (VELA020, VELA023, VEL
 ### Stage: PreOperation vs PostOperation
 - **Change a column of the record being written → PreOperation**, set on `ctx.Request.Target`: one
   write, no extra Update event. The default for defaulting, normalising, deriving same-row columns.
-- **Validation / abort → PreValidation or PreOperation**, throwing `InvalidPluginExecutionException`.
+- **Validation / abort → PreValidation or PreOperation**, throwing `InvalidPluginExecutionException`. A check
+  that compares with the pre-image (or re-reads the record being written) → **PreOperation**: PreValidation runs
+  before the transaction, so a concurrent write can make that image stale before this one saves (e.g. an
+  "unchanged value is allowed" exemption passes, then writes over a value lowered meanwhile). PreValidation only
+  for a check on the request and the caller alone.
 - **PostOperation** only when you need the saved result: the new id on Create, writes to **other**
   records, or work that must see what was saved. A **Sync** PostOperation is still in the transaction (a
   failure rolls back); only Async runs after commit.
