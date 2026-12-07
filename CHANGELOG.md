@@ -22,6 +22,7 @@ All notable changes to Vela Agentic are documented here. The format is based on
 - The turn-end hook also checks the pull request at the apply gate: a Build Report whose pull request is still a draft (`gh pr view`, when `gh` and a remote exist) gets one more turn to run `gh pr ready`.
 - Docs: `vela-builder`, `project-files` (no longer "the agent pastes the trace and the review into the pull request"), `install` and `hooks` describe the reviewer's PR body, `gh pr ready` at the gate and the hook's checks.
 - The turn-end hook no longer answers a subagent's stop (Copilot fires `agentStop` for the read-only reviewer too, which was told to fill the Build Report): its parent's turn end is checked.
+- Verified against Vela CLI 0.36.2 (`vela help --json` unchanged; `vela init` now writes `Vela.*` 0.48.0): the note to bump the package references after `vela init` is gone.
 
 ## [0.13.3] - 2026-12-07
 
