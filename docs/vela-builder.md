@@ -15,7 +15,8 @@ review, package and preview. It is autonomous up to the preview: the org is only
 Report and stops.
 
 - **Questions:** autonomous means no org write, not no question. A business decision the story leaves open goes to
-  the human through [vela-grill](skills/vela-grill.md). With no human reachable, it stops after the Canvas and hands
+  the human through [vela-grill](skills/vela-grill.md), as choices in the host's question form (`AskUserQuestion`
+  on Claude Code, `ask_user` on Copilot; the agent's tool list carries it). With no human reachable, it stops after the Canvas and hands
   back the questions.
 - **Review:** the only agent it dispatches is the read-only [vela-reviewer](vela-reviewer.md).
 - **Pull request:** it branches before scaffolding, pushes and opens a draft pull request once the Canvas exists, and,
