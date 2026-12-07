@@ -16,6 +16,10 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-07
+
+A pull request a reviewer can read, marked ready at the apply gate; Vela CLI 0.36.2.
+
 ### Changed
 
 - The pull request body is the README's view for a reviewer, not the README pasted: what changes for users and why, a status line, open questions in a warning, cases and registration as tables, the deploy command, then the evidence, review, Canvas and front matter folded. A worked example in `references/pr-body-example.md`; a project's `.github/pull_request_template.md` wins. The builder marks the PR ready at the apply gate even with an open question.
