@@ -127,7 +127,7 @@ spec-check:
     - uses: actions/checkout@v4
       with:
         repository: allandecastro/vela-agentic
-        ref: v0.13.3                         # pin the pack release you use
+        ref: v0.14.0                         # pin the pack release you use
         path: .vela-agentic
     - uses: actions/setup-dotnet@v4
       with:
