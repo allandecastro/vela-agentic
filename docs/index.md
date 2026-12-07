@@ -33,8 +33,8 @@ It then stops and hands over a Build Report. A human runs `vela apply`.
 
 ## Versions and issues
 
-These pages describe the pack at tag `v0.14.2`. The pack has its own release cadence, separate from Vela's; its
-[changelog](https://github.com/allandecastro/vela-agentic/blob/v0.14.2/CHANGELOG.md) lists what each release
+These pages describe the pack at tag `v0.14.3`. The pack has its own release cadence, separate from Vela's; its
+[changelog](https://github.com/allandecastro/vela-agentic/blob/v0.14.3/CHANGELOG.md) lists what each release
 changed.
 
 > [!NOTE]

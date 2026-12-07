@@ -16,6 +16,10 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.14.3] - 2026-12-07
+
+The selected builder asks its questions in the host's form.
+
 ### Fixed
 
 - `vela-builder` can ask its questions in the host's form: its tool list now carries the question tool (`AskUserQuestion`, generated as `ask_user` for Copilot, which drops the Claude name). Selected on Copilot, the builder had no `ask_user` and asked in plain chat text; the default agent, which has it, did not.
