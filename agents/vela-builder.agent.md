@@ -56,8 +56,9 @@ or package. That is a correct outcome.
     verdict - goes to `.vela-runs/<slug>/trace.md`), show the Build Report in the chat (Gate, evidence, the `vela apply`
     command), stop, hand off to a human.
 12. **Report** - a PR, **draft first**:
-    - Branch before Scaffold; `gh pr create --draft` once the Canvas exists (after step 3, or,
-      with no repository yet, right after the scaffold-move commit). The body
+    - Branch before Scaffold; once the Canvas exists (after step 3, or, with no repository yet, right after the
+      scaffold-move commit) commit, `git push -u origin <branch>`, then `gh pr create --draft`. Push again after
+      each step's commit. The body
       grows from the Canvas into the Build Report.
     - **No repository yet:** write the Canvas to `docs/features/<slug>/README.md` under the working
       directory (so a stop at the plan gate leaves it there); then `vela init` → `git init` → commit the
@@ -70,6 +71,9 @@ or package. That is a correct outcome.
 
 Keep the **Run trace** current in `.vela-runs/<slug>/trace.md` (a row per step; untracked) - it is the input for `vela-debug-plugin`
 and for diagnosing the run.
+**Every stop is resumable** - a question to the human, a Hand-off, the apply gate: before it, commit, push and the
+draft PR exists (with a remote and `gh`). Dispatched as a subagent, you cannot ask the human: stop there and return
+the question, its options and the PR; you are dispatched again to resume.
 **Resuming** an interrupted story (new session, other machine): read the Canvas (status, `decisions:`), the trace
 if present (else the PR body) and `git log <base>..`; restart at the first step with no evidence - never re-grill
 what the Canvas records, never re-run RED over committed implementation. Artifacts follow `references/build-report-template.md` (bundled in
