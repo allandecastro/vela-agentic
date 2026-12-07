@@ -16,6 +16,10 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.13.3] - 2026-12-07
+
+A dispatched builder's question goes to the human; the dispatching agent never settles it itself.
+
 ### Fixed
 
 - An agent that dispatched `vela-builder` answered the builder's open questions itself ("settled by convention") and dispatched it again: the question now goes to the human as written, or, with no human to ask, the agent stops and reports it (`AGENTS.md`, `using-vela`).
