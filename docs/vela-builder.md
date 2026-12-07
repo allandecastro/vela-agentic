@@ -18,9 +18,10 @@ Report and stops.
   the human through [vela-grill](skills/vela-grill.md). With no human reachable, it stops after the Canvas and hands
   back the questions.
 - **Review:** the only agent it dispatches is the read-only [vela-reviewer](vela-reviewer.md).
-- **Pull request:** it branches before scaffolding, opens a draft pull request once the Canvas exists, and marks it
-  ready only when the tests are green, the analyzers are clean and the review has no open Critical or Required
-  finding. The pull request body is the Build Report laid out for a reviewer. No AI attribution.
+- **Pull request:** it branches before scaffolding, pushes and opens a draft pull request once the Canvas exists, and,
+  as its last action at the apply gate (tests green, analyzers clean, no open Critical or Required finding), marks it
+  ready; an open question stays in the body's warning. The pull request body is the Build Report laid out for a
+  reviewer, refreshed as the README changes. No AI attribution.
 - **Run trace:** it keeps one row per step in `.vela-runs/<slug>/trace.md`.
 - **Resume:** an interrupted story restarts from the Canvas, the trace and the git log, at the first step with no
   evidence. It never asks again what the Canvas records.
