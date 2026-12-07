@@ -43,4 +43,4 @@ intent, Dataverse pitfalls, registration legality, SOLID and DRY).
 Why `spec-check` exists, what each failure means and how to fix it, and how to run it in your own CI:
 [The spec check](../spec-check.md).
 
-Source: [`skills/vela-code-review/SKILL.md`](https://github.com/allandecastro/vela-agentic/blob/v0.13.2/skills/vela-code-review/SKILL.md).
+Source: [`skills/vela-code-review/SKILL.md`](https://github.com/allandecastro/vela-agentic/blob/v0.13.3/skills/vela-code-review/SKILL.md).
