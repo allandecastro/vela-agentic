@@ -8,7 +8,7 @@ from the README and push it with `gh pr edit --body-file` each time the README c
 alone. The project has a `.github/pull_request_template.md`: fill its sections with this content instead.
 
 Rules: the title line says what the change does; the status line states each gate as the README records it - ✅ done
-(the plan too, once `vela plan` ran on the final package with no diagnostic: it lists what apply writes), ❌ failed,
+(the plan too, once `vela plan` ran on the final package with no diagnostic - exit 8, changes pending, or 0), ❌ failed,
 ⏳ waiting on a human (the apply); an open
 question or a blocking decision goes in a `[!WARNING]`, the deploy command in an `[!IMPORTANT]`; the acceptance
 cases and the registration are tables; the evidence, the review, the REASONS Canvas and the front matter are
@@ -67,7 +67,7 @@ The user sees (rule `ACC-001`):
 
 - RED at `3595046`: 10 tests, 4 failed as expected (C1 ×2, C4 ×2).
 - GREEN: Mono xUnit 2.9.3, 10 passed, 0 failed. Build Release: 0 warnings, 0 errors, 0 VELA00x.
-- `vela plan ... --detailed-exitcode`: exit 2 (changes), the two steps above. Package SHA-256 `cfdf89...4f34`.
+- `vela plan ... --detailed-exitcode`: exit 8 (changes pending, no diagnostic), the two steps above. Package SHA-256 `cfdf89...4f34`.
 
 </details>
 
