@@ -16,6 +16,10 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.14.4] - 2026-12-25
+
+A validation that reads the pre-image runs in PreOperation; a clean plan shows green in the PR.
+
 ### Changed
 
 - PR body status line: the plan shows ✅ once `vela plan` ran on the final package with no diagnostic (it was 📋); only the apply, the human's approval, stays ⏳.
