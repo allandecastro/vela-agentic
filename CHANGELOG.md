@@ -16,6 +16,10 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ## [Unreleased]
 
+### Changed
+
+- PR body status line: the plan shows ✅ once `vela plan` ran on the final package with no diagnostic (it was 📋); only the apply, the human's approval, stays ⏳.
+
 ### Fixed
 
 - Stage choice for a validation: a check that compares with the pre-image goes in PreOperation, not PreValidation, whose image can be stale under a concurrent write (`registration-rules.md`; a Required item in the review checklist). A Delete guard on related rows stays in PreValidation, the last stage that sees the cascaded children. Same rule as Vela's plugin guide. Found by a Copilot review of a demo run that kept "unchanged value is allowed" in PreValidation.
