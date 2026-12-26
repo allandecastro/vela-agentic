@@ -84,6 +84,23 @@ fixed by a new release.
 - On a Vela CLI or framework release: diff `vela help --json`, update `references/cli-surface.md` and any skill
   whose guidance changed, smoke-test a fresh `vela init` + `vela add`, and rerun the affected evals.
 
+## Changes that affect Vela
+
+Vela renders this repository's `docs/` at a pinned tag and the pack relies on Vela, so each side flags what touches
+the other. Before working an issue, check its impact on Vela and label it **`impact: vela`** when it:
+
+- changes the AI layer pages: a page added, renamed, moved or removed, `docs/toc.yml`, a front matter `_description`
+  (Vela's `llms.txt` is built from it), a diagram, or a link to an older tag of the pack;
+- adds or changes a link into Vela's docs (its DocFX build runs with `--warningsAsErrors`: a broken page or anchor
+  fails Vela's next pin bump);
+- needs something from Vela: a CLI command or option, a harness feature, a scaffold change, a docs page;
+- changes what the pack expects from the CLI: `vela help --json`, exit codes, messages, generated files.
+
+Once it merges or ships, open an issue in [allandecastro/vela](https://github.com/allandecastro/vela/issues) labelled
+`from: vela-agentic` - what changed, in which pack version, what Vela should check or do - and comment its link on
+the issue here. The other way, Vela labels its own issues `impact: vela-agentic` and opens one here labelled
+`from: vela` once they merge.
+
 ## Vela CLI contract
 
 `contract/vela-help.json` is `vela help --json` of the CLI the pack is verified against, `contract/vela-cli.version`
