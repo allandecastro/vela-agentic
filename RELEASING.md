@@ -91,14 +91,15 @@ the other. Before working an issue, check its impact on Vela and label it **`imp
 
 - changes the AI layer pages: a page added, renamed, moved or removed, `docs/toc.yml`, a front matter `_description`
   (Vela's `llms.txt` is built from it), a diagram, or a link to an older tag of the pack;
-- adds or changes a link into Vela's docs (its DocFX build runs with `--warningsAsErrors`: a broken page or anchor
-  fails Vela's next pin bump);
+- adds or changes a link into Vela's docs: they are absolute URLs, which neither side's build checks, so Vela must
+  know which of its pages and anchors the pack cites;
 - needs something from Vela: a CLI command or option, a harness feature, a scaffold change, a docs page;
 - changes what the pack expects from the CLI: `vela help --json`, exit codes, messages, generated files.
 
-Once it merges or ships, open an issue in [allandecastro/vela](https://github.com/allandecastro/vela/issues) labelled
-`from: vela-agentic` - what changed, in which pack version, what Vela should check or do - and comment its link on
-the issue here. The other way, Vela labels its own issues `impact: vela-agentic` and opens one here labelled
+Track it in [allandecastro/vela](https://github.com/allandecastro/vela/issues) with one issue labelled
+`from: vela-agentic` - what changes, what Vela should check or do - linked from the issue here: a need of the pack
+as soon as it is identified (search Vela's issues first, link an existing one), anything else once it merges. Update
+that same issue as it moves: the merged pull request while unreleased, then the pack release that ships it. The other way, Vela labels its own issues `impact: vela-agentic` and opens one here labelled
 `from: vela` once they merge.
 
 ## Vela CLI contract
