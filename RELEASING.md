@@ -59,13 +59,15 @@ fixed by a new release.
 
 ### 3. After the tag: the Vela side
 
-- Nothing to do here. Every day at 06:00 UTC, Vela's "AI layer version" workflow detects the latest release,
+- Every day at 06:00 UTC, Vela's "AI layer version" workflow detects the latest release,
   fetches its pages, checks that every tag they cite is that release (hence `check-docs --release`), regenerates
   `llms.txt`, builds the site (DocFX, 0 warnings) and pushes a branch `docs/agents-vX.Y.Z`.
 - The Vela maintainer opens the pull request from it, which moves the pin `docs/ai-layer.version` to `vX.Y.Z`; Vela's
   CI runs on it before the merge: a link to a renamed Vela page fails that pull request, not the published site.
 - Once merged, Vela deploys the site: the "AI layer" section shows the new release.
 - Plugin users need nothing: their host's plugin update picks up the new version.
+- The one step here: on each `from: vela-agentic` issue in Vela that this release ships, comment the tag (see
+  [Changes that affect Vela](#changes-that-affect-vela)). The pin itself is Vela's to move.
 
 ### Minor or patch
 
@@ -83,6 +85,25 @@ fixed by a new release.
   stops the run with `vela update`, an older patch warns (`AGENTS.md`, golden rule 2).
 - On a Vela CLI or framework release: diff `vela help --json`, update `references/cli-surface.md` and any skill
   whose guidance changed, smoke-test a fresh `vela init` + `vela add`, and rerun the affected evals.
+
+## Changes that affect Vela
+
+Vela renders this repository's `docs/` at a pinned tag and the pack relies on Vela, so each side flags what touches
+the other. Before working an issue, check its impact on Vela and label it **`impact: vela`** when it:
+
+- changes the AI layer pages: a page added, renamed, moved or removed, `docs/toc.yml`, a front matter `_description`
+  (Vela's `llms.txt` is built from it), a diagram, or a link to an older tag of the pack;
+- adds or changes a link into Vela's docs: a relative one (`../guides/scaffold.md`, resolved once the pages sit in
+  Vela's site) fails Vela's DocFX build if the page moves; an absolute URL is checked by neither build, so Vela must
+  know which of its pages and anchors the pack cites;
+- needs something from Vela: a CLI command or option, a harness feature, a scaffold change, a docs page;
+- changes what the pack expects from the CLI: `vela help --json`, exit codes, messages, generated files.
+
+Track it in [allandecastro/vela](https://github.com/allandecastro/vela/issues) with one issue labelled
+`from: vela-agentic` - what changes, what Vela should check or do - linked from the issue here: a need of the pack
+as soon as it is identified (search Vela's issues first, link an existing one), anything else once it merges. Update
+that same issue as it moves: the merged pull request while unreleased, then the pack release that ships it. The other way, Vela labels its own issues `impact: vela-agentic` and opens one here labelled
+`from: vela` once they merge.
 
 ## Vela CLI contract
 
