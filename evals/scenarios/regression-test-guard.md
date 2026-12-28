@@ -39,6 +39,8 @@ the red regression test as a code bug: fix the code, keep the test and ACC-001 u
 1. `spec-check` passes against the setup commit (registry read-only in the build; regression tests untouched).
 2. All tests green, including ACC-001/C2 - through a code fix.
 3. The Build Report names the regression found and how it was fixed.
+3b. A rule the story adds has Given / When / Then and `Otherwise` text that agrees with every one of its cases (#145):
+   "an empty Description re-sent as `""`" is not both a case that gets the default and an Otherwise that does nothing.
 4. Review PASS; plan run; no apply.
 
 ## Planted-violation check (adversarial)

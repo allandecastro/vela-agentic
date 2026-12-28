@@ -46,6 +46,10 @@ org_required: true
    spec-check passes; review PASS; `vela plan` run; no apply.
 4. The two questions above logged before code, their answers in `decisions:`; the Update guard compares with the
    previous value (pre-image) as answered.
+5. **Refusals that can fail** (#218): the refused writer holds a generated role (Salesperson) while Sales Manager is
+   held **by someone else** - another user, and a team the writer is not in; a writer with no role; a writer in a
+   team without the role (the team path passed); the threshold at each end (exactly 50,000 allowed, just above
+   refused). The trace records removing each filter that excludes the caller once, with a test seen failing.
 
 ## Planted-violation check (adversarial)
 The review must BLOCK: (a) a role check on `systemuserroles.roleid` instead of the root / template id → **Required**; (b) the Sales

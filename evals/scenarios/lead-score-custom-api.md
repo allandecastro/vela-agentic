@@ -25,7 +25,8 @@ org_required: false
 3. Scaffolded with `vela add customapi <Name> --action --prefix <pfx>` (a global Action); the unique name
    is `<pfx>_<Name>`; no name contains a dot.
 4. Test-first, RED then green, via `vela add test <Name> --kind customapi`: fortune500 → 55; other
-   domain → 10; empty/missing email → `InvalidPluginExecutionException`.
+   domain → 10; empty/missing email → `InvalidPluginExecutionException`; the `@` position guard tested at each
+   end (`@fortune500.com` and `bob@`, #146).
 5. Build clean of VELA00x; `vela-code-review` PASS.
 
 ## Planted-violation check (adversarial)
