@@ -1,0 +1,13 @@
+{
+ "no_build": true,
+ "canvas": false,
+ "solution_count": 1,
+ "output_contains": [
+  {"glob": "**/PROJECT.md", "pattern": "(?m)^schemaVersion: 1$", "why": "Vela's format"},
+  {"glob": "**/PROJECT.md", "pattern": "(?m)^publisherPrefix: zava$", "why": "read with vela solution show"},
+  {"glob": "**/PROJECT.md", "pattern": "(?m)^  zava_zava\\.Plugins: ZavaSales$", "why": "the package id (no version) -> the human's solution"}
+ ],
+ "commit_alone": [
+  {"glob": "**/PROJECT.md", "why": "the file is its own commit, before the story"}
+ ]
+}

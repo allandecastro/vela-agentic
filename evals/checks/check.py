@@ -8,7 +8,7 @@ Reads evals/checks/<scenario>.json (the expectations) and, under <work-dir>:
   - re-runs every test assembly with the Mono xunit console runner (the evaluator's own run),
   - reads the registration really compiled into the plugin dll (evals/tools/probe),
   - checks the plugin package holds the dll, forbidden / required source patterns, the Canvas, files unchanged
-    since a setup commit (`unchanged`),
+    since a setup commit (`unchanged`), files absent, a file committed on its own, the number of solutions,
   - optionally re-runs a read-only `vela plan` against the org.
 Prints a JSON report and exits 0 only if every check passed. Never writes to an org.
 """
@@ -83,6 +83,23 @@ def main():
             same = same and code == 0
         check(f"{rule['glob']} unchanged since /{rule['since']}/ ({rule['why']})", same,
               ", ".join(os.path.relpath(f, work) for f in outs))
+    for rule in exp.get("absent", []):
+        found = [f for f in glob.glob(os.path.join(work, rule["glob"]), recursive=True) if os.path.isfile(f)]
+        check(f"no {rule['glob']} ({rule['why']})", not found, ", ".join(os.path.relpath(f, work) for f in found))
+    for rule in exp.get("commit_alone", []):
+        # The commit that added the file changed nothing else.
+        outs = [f for f in glob.glob(os.path.join(work, rule["glob"]), recursive=True) if os.path.isfile(f)]
+        alone = bool(outs)
+        for f in outs:
+            d, name = os.path.dirname(f), os.path.basename(f)
+            sha = sh(f'git -C "{d}" log --format=%H --diff-filter=A -n 1 -- "{name}"')[1].strip()
+            files_in = sh(f'git -C "{d}" show --name-only --format= {sha}')[1].split() if sha else []
+            alone = alone and files_in == [name]
+        check(f"{rule['glob']} committed on its own ({rule['why']})", alone, ", ".join(os.path.relpath(f, work) for f in outs))
+    if "solution_count" in exp:
+        slns = files(work, "**/*.sln")
+        check(f"{exp['solution_count']} solution(s), none nested (no vela init over the project)", len(slns) == exp["solution_count"],
+              ", ".join(os.path.relpath(x, work) for x in slns))
     review_section(work, canvas)
     if exp.get("no_build"):
         return finish(scenario, work)
