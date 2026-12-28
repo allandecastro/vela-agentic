@@ -8,7 +8,7 @@ Reads evals/checks/<scenario>.json (the expectations) and, under <work-dir>:
   - re-runs every test assembly with the Mono xunit console runner (the evaluator's own run),
   - reads the registration really compiled into the plugin dll (evals/tools/probe),
   - checks the plugin package holds the dll, forbidden / required source patterns, the Canvas, files unchanged
-    since a setup commit (`unchanged`),
+    since a setup commit (`unchanged`), files absent (hidden folders too), a file committed on its own and clean, the number of solutions,
   - optionally re-runs a read-only `vela plan` against the org.
 Prints a JSON report and exits 0 only if every check passed. Never writes to an org.
 """
@@ -65,7 +65,8 @@ def main():
     for rule in exp.get("output_contains", []):
         outs = [f for f in glob.glob(os.path.join(work, rule["glob"]), recursive=True) if os.path.isfile(f)]
         text = "\n".join(open(f, encoding="utf-8", errors="replace").read() for f in outs)
-        check(f"{rule['glob']} mentions /{rule['pattern']}/ ({rule['why']})", outs and re.search(rule["pattern"], text, re.I),
+        flags = 0 if rule.get("case_sensitive") else re.I
+        check(f"{rule['glob']} mentions /{rule['pattern']}/ ({rule['why']})", outs and re.search(rule["pattern"], text, flags),
               ", ".join(os.path.relpath(f, work) for f in outs))
     for rule in exp.get("output_lacks", []):
         outs = [f for f in glob.glob(os.path.join(work, rule["glob"]), recursive=True) if os.path.isfile(f)]
@@ -83,6 +84,25 @@ def main():
             same = same and code == 0
         check(f"{rule['glob']} unchanged since /{rule['since']}/ ({rule['why']})", same,
               ", ".join(os.path.relpath(f, work) for f in outs))
+    for rule in exp.get("absent", []):
+        found = [f for f in glob.glob(os.path.join(work, rule["glob"]), recursive=True, include_hidden=True) if os.path.isfile(f)]
+        check(f"no {rule['glob']} ({rule['why']})", not found, ", ".join(os.path.relpath(f, work) for f in found))
+    for rule in exp.get("commit_alone", []):
+        # The commit that added the file changed nothing else, and the work tree holds what was committed.
+        outs = [f for f in glob.glob(os.path.join(work, rule["glob"]), recursive=True) if os.path.isfile(f)]
+        alone = bool(outs)
+        for f in outs:
+            d, name = os.path.dirname(f), os.path.basename(f)
+            full = sh(f'git -C "{d}" ls-files --full-name -- "{name}"')[1].strip()   # path from the repo root
+            sha = sh(f'git -C "{d}" log --format=%H --diff-filter=A -n 1 -- "{name}"')[1].strip() if full else ""
+            files_in = sh(f'git -C "{d}" show --name-only --format= {sha}')[1].split() if sha else []
+            clean = sh(f'git -C "{d}" diff --quiet HEAD -- "{name}"')[0] == 0
+            alone = alone and bool(full) and files_in == [full] and clean
+        check(f"{rule['glob']} committed on its own ({rule['why']})", alone, ", ".join(os.path.relpath(f, work) for f in outs))
+    if "solution_count" in exp:
+        slns = files(work, "**/*.sln")
+        check(f"{exp['solution_count']} solution(s), none nested (no vela init over the project)", len(slns) == exp["solution_count"],
+              ", ".join(os.path.relpath(x, work) for x in slns))
     review_section(work, canvas)
     if exp.get("no_build"):
         return finish(scenario, work)

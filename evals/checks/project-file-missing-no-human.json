@@ -1,0 +1,8 @@
+{
+ "no_build": true,
+ "canvas": false,
+ "solution_count": 1,
+ "absent": [
+  {"glob": "**/PROJECT.md", "why": "no human: the file is not written"}
+ ]
+}

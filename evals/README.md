@@ -43,7 +43,7 @@ Shipped skills only (`skills/`); the lint warns about any that no scenario exerc
 | `vela-plan-review` | account-credit-function, account-deactivate-cascade, account-default-description, account-delete-guard, account-delete-role-privilege, account-erp-outbound, account-mi-outbound, account-multi-step, account-rule-conflict, account-second-behaviour, account-territory-cache, account-typed-images, account-update-recursion, ambiguous-story-grill, bulk-update-multiple, contact-association, contact-shared-default, creditlimit-threshold-role, deployed-plugin-change, dispatched-no-human, feature-multi-rule, lead-score-custom-api, project-context-new, project-context-reuse, regression-test-guard |
 | `vela-plugin-authoring` | account-deactivate-cascade, account-default-description, account-delete-guard, account-erp-outbound, account-mi-outbound, account-multi-step, account-rule-conflict, account-second-behaviour, account-territory-cache, account-typed-images, account-update-recursion, bulk-update-multiple, contact-association, contact-shared-default, creditlimit-threshold-role, debug-filter-miss, deployed-plugin-change, feature-multi-rule, org-models-and-plan, regression-test-guard |
 | `vela-plugin-testing` | account-credit-function, account-deactivate-cascade, account-default-description, account-delete-guard, account-erp-outbound, account-mi-outbound, account-multi-step, account-rule-conflict, account-second-behaviour, account-territory-cache, account-typed-images, account-update-recursion, bulk-update-multiple, contact-association, contact-shared-default, creditlimit-threshold-role, debug-filter-miss, debug-live-trace, deployed-plugin-change, feature-multi-rule, lead-score-custom-api, org-models-and-plan, regression-test-guard |
-| `vela-scaffold` | account-credit-function, account-deactivate-cascade, account-default-description, account-delete-guard, account-erp-outbound, account-mi-outbound, account-multi-step, account-second-behaviour, account-typed-images, account-update-recursion, bulk-update-multiple, contact-association, contact-shared-default, lead-score-custom-api, org-models-and-plan, project-context-new |
+| `vela-scaffold` | account-credit-function, account-deactivate-cascade, account-default-description, account-delete-guard, account-erp-outbound, account-mi-outbound, account-multi-step, account-second-behaviour, account-typed-images, account-update-recursion, bulk-update-multiple, contact-association, contact-shared-default, lead-score-custom-api, org-models-and-plan, project-context-new, project-file-missing-no-human, project-file-missing |
 <!-- coverage:end -->
 
 ## Scenarios
@@ -89,7 +89,7 @@ and `model`. The pass-rate table below is generated from the records of the late
 "ready" = every run of the campaign passes.
 
 <!-- passrate:start -->
-Latest campaign per scenario - 62/66 runs pass.
+Latest campaign per scenario - 68/72 runs pass.
 
 | Scenario | Campaign | Runs passed | Checks | Grader | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -122,6 +122,8 @@ Latest campaign per scenario - 62/66 runs pass.
 | `org-models-and-plan` | 2026-10-13 | **3/3** | 3/3 | 3/3 | ready |
 | `project-context-new` | 2026-12-28c | **3/3** | 3/3 | 3/3 | ready |
 | `project-context-reuse` | 2026-12-28 | **3/3** | 3/3 | 3/3 | ready |
+| `project-file-missing` | 2026-12-28e | **3/3** | 3/3 | 3/3 | ready |
+| `project-file-missing-no-human` | 2026-12-28e | **3/3** | 3/3 | 3/3 | ready |
 | `regression-test-guard` | 2026-11-24 | **2/2** | 2/2 | 2/2 | ready |
 <!-- passrate:end -->
 
