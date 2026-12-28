@@ -17,7 +17,9 @@ When a new Vela solution is needed, or a plugin, step, Custom API, service or te
 2. Finds the target solution and publisher prefix: from `PROJECT.md` in an existing project, or with
    `vela solution show <uniquename> --json` (read-only) for a new one. An unknown solution is asked of the human.
 3. For a new solution, runs `vela init` with `--prefix`, `--publisher-prefix` and `--solution`. It adds
-   `--integrations` when the Canvas records an outbound call. See [Scaffold a solution](../../guides/scaffold.md).
+   `--integrations` when the Canvas records an outbound call. It then adds the project-wide answers from the Canvas
+   to the body of `PROJECT.md` (the [project context](../project-files.md)), never to its front matter. See
+   [Scaffold a solution](../../guides/scaffold.md).
 4. Generates the models before the first plugin, through [vela-models](vela-models.md).
 5. Decides reuse or new: `vela add plugin` for a new table, `vela add step` for another behaviour on a table that
    already has a plugin. See [Add a component](../../guides/add.md).
@@ -33,7 +35,8 @@ vela add plugin AccountPlugin --entity Account --message Create --stage PreOpera
 ## What it reads and writes
 
 - Reads `PROJECT.md` and the Canvas.
-- Writes the files `vela init` and `vela add` create. The scaffolded plugin file is the developer's to edit;
+- Writes the files `vela init` and `vela add` create, and the project context in the body of `PROJECT.md` on a new
+  project. The scaffolded plugin file is the developer's to edit;
   generated files are not.
 
 ## What it never does

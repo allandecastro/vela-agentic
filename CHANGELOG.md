@@ -20,7 +20,7 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 - Project context: the body of `PROJECT.md` (Vela owns its front matter, allandecastro/vela#774) holds what is true
   for the whole project and the agent cannot read elsewhere: Overview, Conventions, Delivery. `vela-grill` writes it
-  with the human, one section at a time, each line with its source and date. It and `vela-plan-review` read it
+  with the human (`vela-scaffold` once `vela init` created the file on a new project), one section at a time, each line with its source and date. It and `vela-plan-review` read it
   before asking. Roles are still asked for each story. (#238)
 
 ### Changed

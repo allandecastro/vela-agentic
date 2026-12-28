@@ -30,10 +30,12 @@ agent cannot read from the org or the repo, in three sections that appear when a
 - **Conventions:** only where the project differs from Vela's naming, or Vela sets none.
 - **Delivery:** the environment chain, the pipeline, who runs `vela apply`.
 
-[vela-grill](skills/vela-grill.md) writes it with you, in the story's commit: only your answers, each line with its
-source and date. The agent reads it before asking, so it never asks again what it answers. Role names are the
-exception: they are asked for each story, and the file only proposes the first choice. The project context never
-holds an environment URL, a secret, a person's name, or what the org or the repo already holds.
+[vela-grill](skills/vela-grill.md) writes it with you, in the story's commit (on a new project, once `vela init` has
+created the file): only your answers, each line with its source and date. The agent reads it before asking, so it
+never asks again what it answers. It never edits the front matter or your own text in the body, and a later answer
+replaces its line with a new date. Role names are the exception: they are asked for each story, and the file only
+proposes the first choice. The project context never holds an environment URL, a secret, a person's name, or what
+the org or the repo already holds.
 
 ## `docs/features/<slug>/README.md`
 

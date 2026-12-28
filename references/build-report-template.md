@@ -302,6 +302,8 @@ a story first needs it, never generated wholesale.
   default - those stay in the Canvas.
 - **Read** by `vela-grill` and `vela-plan-review` with the ADRs: never ask what it answers. Roles excepted: the
   users' role names are still asked per story; this file only proposes the first option.
+- **Edited** only below Vela's text: never the front matter, never the team's own text. A later answer that changes a
+  line replaces it, with the new date (git keeps the history).
 - **Re-checked** before it is relied on, when a read-only command can confirm it; a mismatch is a question.
 - **Never in it:** an environment URL (per user), a secret, a person's name (write the role), or what the org or the
   repo already holds (installed apps, provisioned languages, package ids, tables, privileges).
