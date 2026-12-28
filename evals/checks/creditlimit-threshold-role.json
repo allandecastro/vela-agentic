@@ -57,6 +57,14 @@
   {
    "pattern": "Trait\\(\"Case\", \"ACC-\\d+/C",
    "why": "each test carries its case id"
+  },
+  {
+   "pattern": "\\.Team\\(",
+   "why": "Sales Manager held through a team (the team path tested)"
+  },
+  {
+   "pattern": "\\.Member\\(",
+   "why": "a team membership: the writer in a team without the role, or the granting team"
   }
  ],
  "canvas_contains": [

@@ -27,10 +27,14 @@ One case for each, from the Canvas's acceptance cases:
 - a **transformation** (upper-case, trim...): already in form, fully not, and **mixed** (`abc` / `ABC` /
   `aBc-1`);
 - each **edge** (empty / null / invalid / boundary) - for text, `""`, `null` and whitespace-only are three
-  cases;
+  cases; a boundary, position, length or match guard at **each end**: a value equal to the limit and one past it,
+  on **every branch that compares** (a comparison with the previous value too: raised, equal, lowered), each case
+  reaching that comparison past the earlier guards (a derived value: equal reached from other inputs, e.g. another
+  amount in another currency); `@x.com` and
+  `user@`; text before and after an exact match;
 - each **applicable gotcha** (`references/dataverse-gotchas.md`): image, filtering attribute,
   relationship scope, bulk `*Multiple`, async step (failure lands in `AsyncStepFailures`, not thrown);
-- on **Update**: column **not sent** vs **cleared** (sent as null) - different cases. A column that can't
+- on **Update**: column **not sent** vs **cleared** (sent as null) vs **re-sent empty while already empty** - different cases. A column that can't
   be cleared (`statecode`): "sent with the same value" instead. On **Create**, a filtered column sent as null
   is its own case too;
 - a **bug repro** covers the class of inputs, not only the reported value (a host with and without a dot);
@@ -44,6 +48,14 @@ One case for each, from the Canvas's acceptance cases:
   active) - a start state already equal to the expected one proves nothing;
 - a read of other rows (a lookup, a query) **seeds a non-matching row too** (another account, an inactive
   contact), seeded **first** so a dropped filter would return it - otherwise the filter is untested;
+- an **authorisation** rule ("only X may ..."): the refused caller holds a **generated** role that is not X, and X is
+  held **by someone else** (another user, a team the caller is not in) - a refusal where nobody holds X proves only
+  "nobody qualifies". Also: a caller with **no role of their own** (rights only through a team without X - in a PreOperation or
+  PostOperation step, a caller with no rights at all is refused by the platform first, so that test proves nothing), refused with the
+  rule's message; each early exit passed (a team path: the caller is in a team without X); a user in a **child
+  business unit** when the check reads roles; each filter that excludes the caller - on every query that reads the
+  caller (a team path has two: membership and team roles) - is proven by a mutation check (step 6);
+- a registration edge the story **keeps** (a deployed filter, a "does not fire") is a case like a new one.
 
 **Runner:** **`PluginPipeline`**, the only harness - it runs the registration as Dataverse does (filters,
 images, ranks, cascades, async); a class with several steps on one trigger is tested on their combined effect. A
@@ -68,9 +80,14 @@ Announce: `Using vela-plugin-testing to <purpose>`.
 3. Write the full **Coverage** set.
 4. **RED first (mandatory):** behaviour cases **fail** for the right reason before any logic; a no-op case
    that passes at RED asserts the handler ran (`HandlerInvoked`) or is backed by a mutation check (guard/no-op
-   cases may pass - list them). **Commit the RED tests alone** (provable in git), then hand off.
+   cases may pass - list them). **Commit the RED tests alone** (provable in git), then hand off; come back for
+   step 6 once green.
 5. Run with the **OS-correct runner** (`references/harness-api.md`): Windows `dotnet test`; macOS/Linux
    Mono + xunit console with `-parallel none`. Run every test assembly (`<P>.Integrations.Tests` too).
+6. **After GREEN - mutation checks:** commit the code first, then for each guarded no-op case, each filter that
+   excludes the caller and each comparison flipped to its twin (`>` ↔ `>=`): edit the file in place, run, see a
+   test fail, `git checkout -- <file>` - never a copy outside the project. One trace row per check, with the
+   failing tests' names.
 
 ## Tests carry their functional case
 

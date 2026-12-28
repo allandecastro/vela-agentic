@@ -28,7 +28,11 @@ It interrogates the plan until every branch is resolved, recorded as an assumpti
   `vela` CLI yet, so it is an open question at the gate.
 - **Platform services:** localized messages, environment variables, cache, security context. See
   [Write a plugin](../../guides/plugins.md).
-- **The acceptance cases:** written as Given / When / Then, including each edge and each pitfall that applies.
+- **The acceptance cases:** written as Given / When / Then, including each edge and each pitfall that applies. A
+  boundary has a case at each end. A rule that only some users may pass has a case where someone else holds the role
+  and the user does not, and one where the user has no role of their own. The rule's text, its `Otherwise` clause
+  included, agrees with every case, and each clause has a case. A regression found at the start is recorded as a
+  Canvas decision citing the rule it keeps.
 
 It then fills the [Vela Canvas](../build-loop.md), writes the story's rules in `docs/rules/` and commits both before
 any code. Before that commit it checks the Canvas: every case that encodes a business choice comes from the story or

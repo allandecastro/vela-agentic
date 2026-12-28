@@ -92,13 +92,22 @@ if (!File.Exists(Path.Combine(repo, canvasPath)))
     return 2;
 }
 string canvas = File.ReadAllText(Path.Combine(repo, canvasPath));
-var declared = Regex.Matches(canvas, @"\{\s*id:\s*([A-Z]+-\d+)\s*,\s*change:\s*(add|change|retire|tests)\s*\}")
-    .ToDictionary(m => m.Groups[1].Value, m => m.Groups[2].Value);
 // Read in the front matter only (none: no amendments). Inline list, or a block list where a `# comment` may follow
 // the key and comment or blank lines may sit between the items; comments are dropped before the entries are read
 // (a commented-out entry is not an amendment).
 var front = Regex.Match(canvas, @"\A---\r?\n(.*?)\r?\n---", RegexOptions.Singleline);
-var am = Regex.Match(front.Success ? front.Groups[1].Value : "",
+string fmText = front.Success ? Regex.Replace(front.Groups[1].Value, @"(?m)(^|[ \t])#.*$", "") : "";   // comments dropped
+// `rules:` from the front matter only (the body may quote a declaration, e.g. a review finding copied verbatim);
+// one id declared twice with two different changes is a Canvas error.
+var declared = new Dictionary<string, string>();
+foreach (Match m in Regex.Matches(fmText, @"\{\s*id:\s*([A-Z]+-\d+)\s*,\s*change:\s*(add|change|retire|tests)\s*\}"))
+{
+    string id = m.Groups[1].Value, ch = m.Groups[2].Value;
+    if (declared.TryGetValue(id, out var prev) && prev != ch)
+        fails.Add($"{canvasPath}: rule {id} is declared twice in rules: ({prev}, {ch}) - keep one");
+    declared[id] = ch;
+}
+var am = Regex.Match(fmText,
     @"^amendments:[ \t]*(?:(\[[^\]]*\])|(?:#[^\n]*)?((?:\r?\n(?:[ \t]*[-#].*|[ \t]*(?=\r?\n)))+))", RegexOptions.Multiline);
 // Each amendment: {id: ACC-001/C3 | ACC-001, review: <round>}. Anything else in the list is refused.
 var amendUnits = new HashSet<string>();

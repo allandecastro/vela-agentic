@@ -26,7 +26,9 @@ Once the tests are green and the build has no analyzer violation, before the Bui
    when a fix touches the registration, the security context, data access, an outbound call or most of the code.
 
 The review has two axes: **spec** (the diff against the Canvas cases and decisions) and **standards** (analyzer
-intent, Dataverse pitfalls, registration legality, SOLID and DRY).
+intent, Dataverse pitfalls, registration legality, SOLID and DRY). On the spec axis, a test that cannot fail when
+the code is wrong is a Required finding: a boundary tested at one end only, or a role rule's refusal tested while
+nobody holds the role. So is a rule whose text disagrees with one of its cases.
 
 ## What it reads and writes
 
