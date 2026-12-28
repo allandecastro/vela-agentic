@@ -16,6 +16,14 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ## [Unreleased]
 
+### Changed
+
+- Tests that can fail: a boundary, position or length guard is tested at each end (#146); a role or team rule's
+  refusal runs with the role held by someone else, the refused user holding a generated role, each early exit passed
+  and a child business unit, and each caller filter is removed once to see a test fail (#218, #183); a registration
+  edge the story keeps is a case (#183). `vela-plan-review` writes these cases, and a rule's text, `Otherwise`
+  included, agrees with every case (#145); `vela-code-review` flags each gap as Required.
+
 ### Fixed
 
 - `spec-check`: a project one folder below the git root is read from the repository root; it reported "Vela.Plugins

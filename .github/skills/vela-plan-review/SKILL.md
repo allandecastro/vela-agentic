@@ -105,7 +105,9 @@ Announce: `Using vela-plan-review to grill the plan`.
      `WithSecureConfigFrom`, never code.
    - **Acceptance cases:** written as Given / When / Then, the DoD as concrete RED tests - primary behaviour, each edge, each applicable
      gotcha; on Update "column not sent" vs "column cleared"; a `PluginPipeline` case when the step must
-     (not) fire or could re-trigger. **Every behaviour-changing assumption** is also a case.
+     (not) fire or could re-trigger. **Every behaviour-changing assumption** is also a case. A boundary at each end
+     (equal to the limit, one past it); a rule "only X may ..." has "someone else is X, the caller is not" next to
+     "nobody is X". A rule's Given / When / Then and `Otherwise` text agree with every one of its cases.
 3. **Fill the Vela Canvas** (`references/build-report-template.md`): seven sections, `rules:` (add / change /
    retire, with ids), acceptance cases (the rule's case ids), assumptions, open questions - one line per
    section for a simple story; a **small story** (`using-vela`) may keep front matter + cases only. **Write the

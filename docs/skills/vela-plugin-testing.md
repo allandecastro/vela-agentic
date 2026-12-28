@@ -28,7 +28,14 @@ as Dataverse does: filters, images, ranks, cascades and async steps. See [Testin
 A happy-path-only suite blocks the gate. The skill requires a case for the primary behaviour, each edge (empty,
 null, whitespace, boundary), each pitfall that applies (images, filtering columns, relationship scope, bulk
 messages, async steps), and on Update both "column not sent" and "column cleared". A "does nothing" case seeds the
-state a bug would change, and a query test seeds a row the filter must exclude.
+state a bug would change, and a query test seeds a row the filter must exclude. A boundary, position or length check
+is tested at each end. A registration edge the story keeps is tested like a new one.
+
+For a rule that only some users may pass ("only a sales manager may ..."), the refused user holds a generated role,
+and the authorising role is held by someone else: another user, or a team the refused user is not in. A refusal
+where nobody holds the role proves only that nobody qualifies. The tests also cover a user with no role, a user in a
+child business unit, and each early exit of the check. The agent removes each filter that excludes the caller once,
+sees a test fail, and records it in the run trace.
 
 ### Each test cites its case
 

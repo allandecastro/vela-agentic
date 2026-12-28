@@ -27,7 +27,8 @@ One case for each, from the Canvas's acceptance cases:
 - a **transformation** (upper-case, trim...): already in form, fully not, and **mixed** (`abc` / `ABC` /
   `aBc-1`);
 - each **edge** (empty / null / invalid / boundary) - for text, `""`, `null` and whitespace-only are three
-  cases;
+  cases; a boundary, position or length guard at **each end** (a value equal to the limit and one past it; `@x.com`
+  and `user@`; the first and the last character);
 - each **applicable gotcha** (`references/dataverse-gotchas.md`): image, filtering attribute,
   relationship scope, bulk `*Multiple`, async step (failure lands in `AsyncStepFailures`, not thrown);
 - on **Update**: column **not sent** vs **cleared** (sent as null) - different cases. A column that can't
@@ -44,6 +45,12 @@ One case for each, from the Canvas's acceptance cases:
   active) - a start state already equal to the expected one proves nothing;
 - a read of other rows (a lookup, a query) **seeds a non-matching row too** (another account, an inactive
   contact), seeded **first** so a dropped filter would return it - otherwise the filter is untested;
+- an **authorisation** rule ("only X may ..."): the refused caller holds a **generated** role that is not X, and X is
+  held **by someone else** (another user, a team the caller is not in) - a refusal where nobody holds X proves only
+  "nobody qualifies". Also: a caller with no role; each early exit passed (a team path: the caller is in a team
+  without X); a user in a **child business unit** when the check reads roles. Remove each filter that excludes the
+  caller once and see a test fail (record it in the trace);
+- a registration edge the story **keeps** (a deployed filter, a "does not fire") is a case like a new one.
 
 **Runner:** **`PluginPipeline`**, the only harness - it runs the registration as Dataverse does (filters,
 images, ranks, cascades, async); a class with several steps on one trigger is tested on their combined effect. A
@@ -107,6 +114,7 @@ Announce: `Using vela-plugin-testing to <purpose>`.
 
 - Claiming success from `dotnet build` alone, or from a partial/crashed run.
 - The generated "fires" test as the only assertion, or `Does_What_It_Should` left skipped.
+- Every refusal test of a role rule runs with the role held by nobody.
 - A Mono segv (missing `-parallel none`) reported as a test failure.
 
 ## Verification
