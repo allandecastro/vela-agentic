@@ -27,7 +27,8 @@ Vela owns the front matter. The body is the pack's **project context**: what hol
 agent cannot read from the org or the repo, in three sections that appear when a story first needs them.
 
 - **Overview:** purpose, users and the app they work in, scope, integrations, the languages the project supports.
-- **Conventions:** only where the project differs from Vela's naming, or Vela sets none.
+- **Conventions:** only where the project differs from Vela's naming, or Vela sets none, such as where the texts of
+  the messages users see live.
 - **Delivery:** the environment chain, the pipeline, who runs `vela apply`.
 
 [vela-grill](skills/vela-grill.md) writes it with you, in the story's commit (on a new project, once `vela init` has

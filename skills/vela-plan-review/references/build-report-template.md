@@ -323,6 +323,7 @@ a story first needs it, never generated wholesale.
 
 ## Conventions
 <only where the project differs from Vela, or Vela sets none>
+- Message texts: a Dataverse labels table (human, 2026-11-03)
 - Custom API classes: no Plugin suffix (human, 2026-11-03)
 
 ## Delivery
