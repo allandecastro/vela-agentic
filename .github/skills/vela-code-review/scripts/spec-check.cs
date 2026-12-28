@@ -49,11 +49,14 @@ string Arg(string name, string? fallback = null)
 
 string repo = Arg("--repo", "."), baseRef = Arg("--base"), canvasPath = Arg("--canvas");
 var fails = new List<string>();
+string gitDir = repo;   // becomes the repository root below: a project may sit below it
 
 string Git(params string[] a)
 {
-    var psi = new ProcessStartInfo("git") { RedirectStandardOutput = true, RedirectStandardError = true };
-    psi.ArgumentList.Add("-C"); psi.ArgumentList.Add(repo);
+    var psi = new ProcessStartInfo("git") { RedirectStandardOutput = true, RedirectStandardError = true,
+        StandardOutputEncoding = System.Text.Encoding.UTF8, StandardErrorEncoding = System.Text.Encoding.UTF8 };   // git prints UTF-8 (Windows)
+    psi.ArgumentList.Add("-C"); psi.ArgumentList.Add(gitDir);
+    psi.ArgumentList.Add("-c"); psi.ArgumentList.Add("core.quotePath=false");   // paths raw, as --show-prefix prints them
     foreach (var x in a) psi.ArgumentList.Add(x);
     using var p = Process.Start(psi)!;
     string o = p.StandardOutput.ReadToEnd(); p.StandardError.ReadToEnd(); p.WaitForExit();
@@ -69,7 +72,12 @@ if (Git("rev-parse", "--verify", "--quiet", baseRef + "^{commit}") == "")
     Console.WriteLine($"spec-check: base '{baseRef}' is not a commit in {repo} - nothing was checked");
     return 2;
 }
-string[] headFiles = Lines(Git("ls-tree", "-r", "--name-only", "HEAD"));
+// Paths from the repository root (git show <rev>:<path> reads them so), kept to the project's folder.
+string prefix = Git("rev-parse", "--show-prefix").Trim();
+string top = Git("rev-parse", "--show-toplevel").Trim();
+if (top != "") gitDir = top;
+string[] Mine(string s) => Lines(s).Where(f => f.StartsWith(prefix)).ToArray();
+string[] headFiles = Mine(Git("ls-tree", "-r", "--full-tree", "--name-only", "HEAD"));
 if (!headFiles.Any(IsRules))
 {
     Console.WriteLine("spec-check: no docs/rules/ registry in this project - nothing to check");
@@ -86,15 +94,19 @@ if (!File.Exists(Path.Combine(repo, canvasPath)))
 string canvas = File.ReadAllText(Path.Combine(repo, canvasPath));
 var declared = Regex.Matches(canvas, @"\{\s*id:\s*([A-Z]+-\d+)\s*,\s*change:\s*(add|change|retire|tests)\s*\}")
     .ToDictionary(m => m.Groups[1].Value, m => m.Groups[2].Value);
-var am = Regex.Match(canvas, @"^amendments:[ \t]*(\[[^\]]*\]|(\r?\n[ \t]*-.*)+)", RegexOptions.Multiline);   // inline or block list
+// Read in the front matter only (none: no amendments). Inline list, or a block list where a `# comment` may follow
+// the key and comment or blank lines may sit between the items; comments are dropped before the entries are read
+// (a commented-out entry is not an amendment).
+var front = Regex.Match(canvas, @"\A---\r?\n(.*?)\r?\n---", RegexOptions.Singleline);
+var am = Regex.Match(front.Success ? front.Groups[1].Value : "",
+    @"^amendments:[ \t]*(?:(\[[^\]]*\])|(?:#[^\n]*)?((?:\r?\n(?:[ \t]*[-#].*|[ \t]*(?=\r?\n)))+))", RegexOptions.Multiline);
 // Each amendment: {id: ACC-001/C3 | ACC-001, review: <round>}. Anything else in the list is refused.
 var amendUnits = new HashSet<string>();
 if (am.Success)
 {
-    string body = am.Groups[1].Value.Trim();
-    if (body.StartsWith('[')) body = body[1..^1];
+    string body = Regex.Replace(am.Groups[1].Success ? am.Groups[1].Value.Trim()[1..^1] : am.Groups[2].Value, @"#.*", "");
     var entries = Regex.Matches(body, @"\{[^}]*\}").Select(m => m.Value).ToList();
-    string rest = Regex.Replace(Regex.Replace(body, @"\{[^}]*\}", ""), @"#.*", "");
+    string rest = Regex.Replace(body, @"\{[^}]*\}", "");
     if (Regex.IsMatch(rest, @"[A-Za-z0-9]"))
         fails.Add($"{canvasPath}: an `amendments:` entry is not {{id: <RULE>/<case> | <RULE>, review: <round>}} - an amendment " +
                   "is review-driven: name the case or rule it changes and the review round that asked for it");
@@ -156,7 +168,7 @@ HashSet<string> ChangedIds(string before, string after)
     return b.Keys.Union(a.Keys).Where(k => b.GetValueOrDefault(k) != a.GetValueOrDefault(k)).ToHashSet();
 }
 
-string[] changed = Lines(Git("diff", "--name-only", $"{baseRef}...HEAD"));
+string[] changed = Mine(Git("diff", "--name-only", $"{baseRef}...HEAD"));
 
 // 1-2. registry sections
 foreach (var f in changed.Where(IsRules))
@@ -178,7 +190,7 @@ foreach (var f in changed.Where(IsRules))
 bool started = false;
 foreach (var c in Lines(Git("rev-list", "--reverse", $"{baseRef}..HEAD")))
 {
-    var files = Lines(Git("show", "--name-only", "--format=", c));
+    var files = Mine(Git("show", "--name-only", "--format=", c));
     var ids = files.Where(IsRules).SelectMany(x => ChangedUnits(Show(c + "^", x), Show(c, x))).ToHashSet();
     ids.ExceptWith(amendUnits);
     if (started && ids.Count > 0)
@@ -195,7 +207,7 @@ if (plumbing == null)
     return 2;
 }
 var cases = headFiles.Where(IsRules).SelectMany(f => Regex.Matches(Show("HEAD", f), @"\b[A-Z]+-\d+/C\d+\b").Select(m => m.Value)).ToHashSet();
-var forkFiles = Lines(Git("ls-tree", "-r", "--name-only", fork)).ToHashSet();
+var forkFiles = Mine(Git("ls-tree", "-r", "--full-tree", "--name-only", fork)).ToHashSet();
 foreach (var f in changed.Where(x => x.EndsWith(".cs") && Regex.IsMatch(x, @"(^|/)tests/")))
 {
     var before = Tests(forkFiles.Contains(f) ? Show(fork, f) : "");
@@ -226,9 +238,16 @@ foreach (var f in changed.Where(x => x.EndsWith(".cs") && Regex.IsMatch(x, @"(^|
 }
 
 // 6. uncommitted spec / test edits would escape the history-based checks above
-foreach (var l in Git("status", "--porcelain").Split('\n').Where(l => l.Length > 3))
-    if (Regex.IsMatch(l[3..], @"(^|/)(tests|docs/rules)/"))
-        fails.Add($"{l[3..]}: uncommitted change - commit before spec-check (it reads history)");
+// -z: NUL-separated, never quoted (a space in a folder name); a rename or copy is followed by its origin path.
+var st = Git("status", "--porcelain", "-z").Split('\0');
+for (int i = 0; i < st.Length; i++)
+{
+    if (st[i].Length <= 3) continue;
+    var paths = new List<string> { st[i][3..] };
+    if ((st[i][0] is 'R' or 'C' || st[i][1] is 'R' or 'C') && i + 1 < st.Length) paths.Add(st[++i]);   // origin of a rename/copy (index or worktree)
+    foreach (var path in paths.Where(p => p.StartsWith(prefix) && Regex.IsMatch(p, @"(^|/)(tests|docs/rules)/")))
+        fails.Add($"{path}: uncommitted change - commit before spec-check (it reads history)");
+}
 
 // 7. ids unique: twice at HEAD, or added by the story while the tip of <base> already has it (nothing is merged)
 // A duplicate already on the base came from two merged stories: noted, not this story's to fail or fix.
@@ -244,8 +263,8 @@ foreach (var key in head.Keys.Except(atFork.Keys).Order())
 
 // 8. an ADR the story adds or changes carries a valid scope (older ADRs without one are opened every time - not failed)
 string[] areas = ["security", "messages", "data-access", "integrations", "registration", "testing", "deployment"];
-var tables = Lines(Git("ls-tree", "-r", "--name-only", "HEAD")).Where(IsRules).Select(Path.GetFileNameWithoutExtension).OfType<string>()
-    .Concat(Regex.Matches(Git("grep", "-h", "-E", "EntityLogicalName(Value)? *= *\"", "HEAD", "--", "*.cs"), "EntityLogicalName(?:Value)? *= *\"([a-z0-9_]+)\"")
+var tables = headFiles.Where(IsRules).Select(Path.GetFileNameWithoutExtension).OfType<string>()
+    .Concat(Regex.Matches(Git("grep", "-h", "-E", "EntityLogicalName(Value)? *= *\"", "HEAD", "--", ":(glob)" + Regex.Replace(prefix, @"[\[\]*?\\]", @"\$0") + "**/*.cs"), "EntityLogicalName(?:Value)? *= *\"([a-z0-9_]+)\"")
         .Select(m => m.Groups[1].Value))
     .ToHashSet();
 foreach (var f in changed.Where(x => Regex.IsMatch(x, @"(^|/)docs/adr/\d{4}-[^/]*\.md$")))
@@ -283,7 +302,7 @@ return fails.Count > 0 ? 1 : 0;
 Dictionary<string, string> IdsAt(string rev, List<string> dup)
 {
     var seen = new Dictionary<string, string>();
-    foreach (var f in Lines(Git("ls-tree", "-r", "--name-only", rev)))
+    foreach (var f in Mine(Git("ls-tree", "-r", "--full-tree", "--name-only", rev)))
     {
         var adr = Regex.Match(f, @"(^|/)docs/adr/(\d{4})-[^/]*\.md$");
         if (!adr.Success && !IsRules(f)) continue;

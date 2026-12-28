@@ -63,7 +63,8 @@ or package. That is a correct outcome.
       each step's commit. The body is the README's view for a reviewer (`references/pr-body-example.md`, bundled
       with the template): `.vela-runs/<slug>/pr.md`, `gh pr edit --body-file` whenever the README changes.
     - **No repository yet:** write the Canvas to `docs/features/<slug>/README.md` under the working
-      directory (so a stop at the plan gate leaves it there); then `vela init` → `git init` → commit the
+      directory (so a stop at the plan gate leaves it there); then `vela init` → `git init` in the solution folder
+      `vela init` created (`<dir>/<Name>/`, not the working directory) → commit the
       untouched scaffold (review base) → branch → move the folder to `<Solution>/docs/features/<slug>/`
       as the branch's first commit (it is in the reviewed diff).
     - At the apply gate, with harness green, analyzers clean and Critical/Required resolved: refresh the body, then
