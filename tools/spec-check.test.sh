@@ -96,6 +96,26 @@ printf '\n### ACC-002 - New\nCases:\n  - ACC-002/C1 x\n' >> docs/rules/account.m
 echo "class Q {}" > src/P/Q.cs; commit code
 sed -i.b 's/ACC-002\/C1 x/ACC-002\/C1 y/' docs/rules/account.md; rm docs/rules/account.md.b; commit late
 expect 0 "3 block list with a comment after the key and between items (#159)"
+new_repo; printf -- "---\nkind: canvas\nrules: [{id: ACC-002, change: add}]\namendments:   # review-driven only: [{id: ACC-002/C1, review: 1}]\nacceptance_cases: []\n---\n" > docs/features/s/README.md; commit canvas
+printf '\n### ACC-002 - New\nCases:\n  - ACC-002/C1 x\n' >> docs/rules/account.md; commit spec
+echo "class Q {}" > src/P/Q.cs; commit code
+sed -i.b 's/ACC-002\/C1 x/ACC-002\/C1 y/' docs/rules/account.md; rm docs/rules/account.md.b; commit late
+expect 1 "3 the example in the key's comment is not an amendment" "after the build started"
+new_repo; printf -- "---\nkind: canvas\nrules: [{id: ACC-002, change: add}]\namendments:\n  # - {id: ACC-002/C1, review: 1}\n---\n" > docs/features/s/README.md; commit canvas
+printf '\n### ACC-002 - New\nCases:\n  - ACC-002/C1 x\n' >> docs/rules/account.md; commit spec
+echo "class Q {}" > src/P/Q.cs; commit code
+sed -i.b 's/ACC-002\/C1 x/ACC-002\/C1 y/' docs/rules/account.md; rm docs/rules/account.md.b; commit late
+expect 1 "3 a commented-out entry is not an amendment" "after the build started"
+new_repo; printf -- "---\nkind: canvas\nrules: [{id: ACC-002, change: add}]\namendments:\n  - {id: ACC-001/C1, review: 1}   # was {id: ACC-002/C1, review: 1}\n---\n" > docs/features/s/README.md; commit canvas
+printf '\n### ACC-002 - New\nCases:\n  - ACC-002/C1 x\n' >> docs/rules/account.md; commit spec
+echo "class Q {}" > src/P/Q.cs; commit code
+sed -i.b 's/ACC-002\/C1 x/ACC-002\/C1 y/' docs/rules/account.md; rm docs/rules/account.md.b; commit late
+expect 1 "3 braces in an item's comment are not an entry" "ACC-002/C1"
+new_repo; printf -- "---\nkind: canvas\nrules: [{id: ACC-002, change: add}]\namendments:\n  - {id: ACC-002/C1, review: 1}\n---\n# Story\n- note: {see below}\n" > docs/features/s/README.md; commit canvas
+printf '\n### ACC-002 - New\nCases:\n  - ACC-002/C1 x\n' >> docs/rules/account.md; commit spec
+echo "class Q {}" > src/P/Q.cs; commit code
+sed -i.b 's/ACC-002\/C1 x/ACC-002\/C1 y/' docs/rules/account.md; rm docs/rules/account.md.b; commit late
+expect 0 "3 the list ends with the front matter"
 new_repo; canvas "{id: ACC-002, change: add}" "{id: ACC-002/C1, review: 1}"; printf '\n### ACC-002 - New\nCases:\n  - ACC-002/C1 x\n' >> docs/rules/account.md; commit spec
 echo "class Q {}" > src/P/Q.cs; commit code
 printf '  - ACC-002/C2 z\n' >> docs/rules/account.md; commit late
@@ -174,11 +194,19 @@ new_repo; printf -- '---\n%s\n---\n# 0002 - Provider\n' "$OK" > docs/adr/0002-pr
   sed -i.bak 's/2026-10-23/2026-11-16/' docs/adr/0002-provider.md; rm docs/adr/*.bak; echo "Decision changed." >> docs/adr/0002-provider.md; commit edit; expect 0 "8 changed ADR with a new date"
 
 # A project one folder below the git root (#173): same checks, paths read from the root.
-sub_repo() { new_repo; mkdir app; git mv -k docs src tests app/; git commit -qm move; git branch -qf main; cd app; }
+sub_repo() { local d="${1:-app}"; new_repo; mkdir "$d"; git mv -k docs src tests "$d/"; git commit -qm move; git branch -qf main; cd "$d"; }
 sub_repo; canvas "{id: ACC-002, change: add}"; printf '\n### ACC-002 - New\nCases:\n  - ACC-002/C1 x\n' >> docs/rules/account.md; add_test NewTests ACC-002/C1; commit story
 expect 0 "project below the git root: clean (#173)"
 sub_repo; canvas ""; printf '\n### ACC-002 - New\nCases:\n  - ACC-002/C1 x\n' >> docs/rules/account.md; commit story
 expect 1 "project below the git root: undeclared rule (#173)" "app/docs/rules/account.md: rule ACC-002 added"
+sub_repo; canvas ""; sed -i.b 's/Assert.Equal("x"/Assert.Equal("y"/' tests/T/AccountTests.cs; rm tests/T/AccountTests.cs.b; commit story
+expect 1 "project below the git root: modified regression test" "regression test Defaults_description (ACC-001/C1) modified"
+sub_repo "my app"; canvas ""; echo "// x" >> tests/T/AccountTests.cs
+expect 1 "project in a folder with a space: uncommitted test change" "my app/tests/T/AccountTests.cs: uncommitted change"
+sub_repo "projé"; canvas ""; printf '\n### ACC-002 - New\nCases:\n  - ACC-002/C1 x\n' >> docs/rules/account.md; commit story
+expect 1 "project in a non-ASCII folder: undeclared rule" "projé/docs/rules/account.md: rule ACC-002 added"
+sub_repo "app[1]"; canvas "{id: ACC-002, change: add}"; printf '\n### ACC-002 - New\nCases:\n  - ACC-002/C1 x\n' >> docs/rules/account.md; add_test NewTests ACC-002/C1; commit story
+expect 0 "project in a folder with glob characters: clean"
 new_repo; git rm -q -r docs/rules; commit norules; canvas ""; expect 0 "no registry: nothing to check" "nothing to check"
 new_repo; canvas ""; BASE=nope expect 2 "bad base" "not a commit"
 
