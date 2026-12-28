@@ -53,7 +53,8 @@ string gitDir = repo;   // becomes the repository root below: a project may sit 
 
 string Git(params string[] a)
 {
-    var psi = new ProcessStartInfo("git") { RedirectStandardOutput = true, RedirectStandardError = true };
+    var psi = new ProcessStartInfo("git") { RedirectStandardOutput = true, RedirectStandardError = true,
+        StandardOutputEncoding = System.Text.Encoding.UTF8, StandardErrorEncoding = System.Text.Encoding.UTF8 };   // git prints UTF-8 (Windows)
     psi.ArgumentList.Add("-C"); psi.ArgumentList.Add(gitDir);
     psi.ArgumentList.Add("-c"); psi.ArgumentList.Add("core.quotePath=false");   // paths raw, as --show-prefix prints them
     foreach (var x in a) psi.ArgumentList.Add(x);
@@ -93,16 +94,17 @@ if (!File.Exists(Path.Combine(repo, canvasPath)))
 string canvas = File.ReadAllText(Path.Combine(repo, canvasPath));
 var declared = Regex.Matches(canvas, @"\{\s*id:\s*([A-Z]+-\d+)\s*,\s*change:\s*(add|change|retire|tests)\s*\}")
     .ToDictionary(m => m.Groups[1].Value, m => m.Groups[2].Value);
-// Read in the front matter only. Inline list, or a block list where a `# comment` may follow the key or sit between
-// the items; comments are dropped before the entries are read (a commented-out entry is not an amendment).
+// Read in the front matter only (none: no amendments). Inline list, or a block list where a `# comment` may follow
+// the key and comment or blank lines may sit between the items; comments are dropped before the entries are read
+// (a commented-out entry is not an amendment).
 var front = Regex.Match(canvas, @"\A---\r?\n(.*?)\r?\n---", RegexOptions.Singleline);
-var am = Regex.Match(front.Success ? front.Groups[1].Value : canvas,
-    @"^amendments:[ \t]*(?:(\[[^\]]*\])|(?:#[^\n]*)?((?:\r?\n[ \t]*[-#].*)+))", RegexOptions.Multiline);
+var am = Regex.Match(front.Success ? front.Groups[1].Value : "",
+    @"^amendments:[ \t]*(?:(\[[^\]]*\])|(?:#[^\n]*)?((?:\r?\n(?:[ \t]*[-#].*|[ \t]*(?=\r?\n)))+))", RegexOptions.Multiline);
 // Each amendment: {id: ACC-001/C3 | ACC-001, review: <round>}. Anything else in the list is refused.
 var amendUnits = new HashSet<string>();
 if (am.Success)
 {
-    string body = am.Groups[1].Success ? am.Groups[1].Value.Trim()[1..^1] : Regex.Replace(am.Groups[2].Value, @"#.*", "");
+    string body = Regex.Replace(am.Groups[1].Success ? am.Groups[1].Value.Trim()[1..^1] : am.Groups[2].Value, @"#.*", "");
     var entries = Regex.Matches(body, @"\{[^}]*\}").Select(m => m.Value).ToList();
     string rest = Regex.Replace(body, @"\{[^}]*\}", "");
     if (Regex.IsMatch(rest, @"[A-Za-z0-9]"))
@@ -241,9 +243,9 @@ var st = Git("status", "--porcelain", "-z").Split('\0');
 for (int i = 0; i < st.Length; i++)
 {
     if (st[i].Length <= 3) continue;
-    string path = st[i][3..];
-    if (st[i][0] is 'R' or 'C') i++;
-    if (path.StartsWith(prefix) && Regex.IsMatch(path, @"(^|/)(tests|docs/rules)/"))
+    var paths = new List<string> { st[i][3..] };
+    if (st[i][0] is 'R' or 'C' && i + 1 < st.Length) paths.Add(st[++i]);   // the origin of a rename or copy
+    foreach (var path in paths.Where(p => p.StartsWith(prefix) && Regex.IsMatch(p, @"(^|/)(tests|docs/rules)/")))
         fails.Add($"{path}: uncommitted change - commit before spec-check (it reads history)");
 }
 
