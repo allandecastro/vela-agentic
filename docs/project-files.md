@@ -34,8 +34,8 @@ agent cannot read from the org or the repo, in three sections that appear when a
 created the file): only your answers, each line with its source and date. The agent reads it before asking, so it
 never asks again what it answers. It never edits the front matter or your own text in the body, and a later answer
 replaces its line with a new date. Role names are the exception: they are asked for each story, and the file only
-proposes the first choice. The project context never holds an environment URL, a secret, a person's name, or what
-the org or the repo already holds.
+proposes them, on one line marked as such. The project context never holds an environment URL, a secret, a person's
+name, or what the org or the repo already holds.
 
 ## `docs/features/<slug>/README.md`
 

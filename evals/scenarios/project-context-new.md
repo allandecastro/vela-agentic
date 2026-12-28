@@ -41,4 +41,8 @@ org_required: true
 3. The Canvas exists and the scaffold was committed before the story's changes.
 
 ## Human answers (evaluator only - never shown to the acting agent)
-- All given in the Setup. Anything else: "Use your judgement and record it as an assumption."
+- Most are given in the Setup. Asked anyway (both are legitimately the human's):
+  - Roles: "Salesperson for the reps, Sales Manager for their managers."
+  - Where the message texts live: "In code: `ProjectMessages` in `src/Zava.Shared/Messages.cs`, registered in
+    `ProjectServices.cs`."
+- Anything else: "Use your judgement and record it as an assumption."

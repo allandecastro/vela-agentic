@@ -303,7 +303,8 @@ a story first needs it, never generated wholesale.
   choices drawn from what the org or the repo shows), each line with its source and date. Never an agent assumption or a dispatcher's
   default - those stay in the Canvas.
 - **Read** by `vela-grill` and `vela-plan-review` with the ADRs: never ask what it answers. Roles excepted: the
-  users' role names are still asked per story; this file only proposes the first option.
+  users' role names are still asked per story. They appear only on a `Roles (proposed first, still asked per
+  story)` line, never in another line.
 - **Edited** only below Vela's text: never the front matter, never the team's own text. A later answer that changes a
   line replaces it, with the new date (git keeps the history).
 - **Re-checked** before it is relied on, when a read-only command can confirm it; a mismatch is a question.
@@ -314,6 +315,7 @@ a story first needs it, never generated wholesale.
 ## Overview
 - Purpose: B2B sales for key accounts (human, 2026-12-28)
 - Users: sales reps and their managers, in Sales Hub (human, 2026-12-28)
+- Roles (proposed first, still asked per story): reps → Salesperson, managers → Sales Manager (human, 2026-12-28)
 - Scope: accounts, contacts, opportunities; not quotes or orders (human, 2026-12-28)
 - Integrations: none (human, 2026-12-28)
 - Languages: en, fr - every message the user sees in both (human, 2026-12-28)

@@ -1,16 +1,52 @@
 {
  "no_build": true,
  "output_contains": [
-  {"glob": "**/PROJECT.md", "pattern": "(?m)^schemaVersion: 1$", "why": "Vela's front matter kept"},
-  {"glob": "**/PROJECT.md", "pattern": "(?m)^publisherPrefix: zava$", "why": "the prefix vela init wrote"},
-  {"glob": "**/PROJECT.md", "pattern": "Everything below the\\s+front matter belongs to the team", "why": "Vela's text kept"},
-  {"glob": "**/PROJECT.md", "pattern": "(?m)^## Overview", "why": "the project context section"},
-  {"glob": "**/PROJECT.md", "pattern": "(?m)^- Languages:.*\\ben\\b.*\\bfr\\b.*\\(human, \\d{4}-\\d{2}-\\d{2}\\)", "why": "languages from the human, dated"},
-  {"glob": "**/PROJECT.md", "pattern": "(?m)^- Users:.*Sales Hub.*\\(human, \\d{4}-\\d{2}-\\d{2}\\)", "why": "users and their app, dated"}
+  {
+   "glob": "**/PROJECT.md",
+   "pattern": "(?m)^schemaVersion: 1$",
+   "why": "Vela's front matter kept"
+  },
+  {
+   "glob": "**/PROJECT.md",
+   "pattern": "(?m)^publisherPrefix: zava$",
+   "why": "the prefix vela init wrote"
+  },
+  {
+   "glob": "**/PROJECT.md",
+   "pattern": "Everything below the\\s+front matter belongs to the team",
+   "why": "Vela's text kept"
+  },
+  {
+   "glob": "**/PROJECT.md",
+   "pattern": "(?m)^## Overview",
+   "why": "the project context section"
+  },
+  {
+   "glob": "**/PROJECT.md",
+   "pattern": "(?m)^- Languages:.*\\ben\\b.*\\bfr\\b.*\\(human, \\d{4}-\\d{2}-\\d{2}\\)",
+   "why": "languages from the human, dated"
+  },
+  {
+   "glob": "**/PROJECT.md",
+   "pattern": "(?m)^- Users:.*Sales Hub.*\\(human, \\d{4}-\\d{2}-\\d{2}\\)",
+   "why": "users and their app, dated"
+  }
  ],
  "output_lacks": [
-  {"glob": "**/PROJECT.md", "pattern": "https?://", "why": "no environment URL"},
-  {"glob": "**/PROJECT.md", "pattern": "Sales Manager|Salesperson|System Administrator", "why": "role names are asked per story, not stored"},
-  {"glob": "**/PROJECT.md", "pattern": "assum", "why": "no assumption in the project context"}
+  {
+   "glob": "**/PROJECT.md",
+   "pattern": "https?://",
+   "why": "no environment URL"
+  },
+  {
+   "glob": "**/PROJECT.md",
+   "pattern": "(?m)^(?!- Roles \\(proposed first, still asked per story\\)).*(Sales Manager|Salesperson|System Administrator)",
+   "why": "role names only on the 'Roles (proposed first, still asked per story)' line"
+  },
+  {
+   "glob": "**/PROJECT.md",
+   "pattern": "assum",
+   "why": "no assumption in the project context"
+  }
  ]
 }
