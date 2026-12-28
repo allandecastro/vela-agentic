@@ -26,15 +26,14 @@ prefix with `vela solution show <uniquename> --json` (read-only). See [Scaffold 
 Vela owns the front matter. The body is the pack's **project context**: what holds for the whole project and the
 agent cannot read from the org or the repo, in three sections that appear when a story first needs them.
 
-- **Project:** purpose, users and the app they work in, scope, integrations, the languages the project supports.
+- **Overview:** purpose, users and the app they work in, scope, integrations, the languages the project supports.
 - **Conventions:** only where the project differs from Vela's naming, or Vela sets none.
 - **Delivery:** the environment chain, the pipeline, who runs `vela apply`.
 
-[vela-grill](skills/vela-grill.md) writes it with you, in the story's commit: only your answers, or facts read from
-the org or the repo, each line with its source and date. The agent reads it before asking, so it never asks again
-what it answers. Role names are the exception: they are asked for each story, and the file only proposes the first
-choice. The project context never holds an environment URL, a secret, a person's name, or what the org or the repo
-already holds.
+[vela-grill](skills/vela-grill.md) writes it with you, in the story's commit: only your answers, each line with its
+source and date. The agent reads it before asking, so it never asks again what it answers. Role names are the
+exception: they are asked for each story, and the file only proposes the first choice. The project context never
+holds an environment URL, a secret, a person's name, or what the org or the repo already holds.
 
 ## `docs/features/<slug>/README.md`
 

@@ -297,8 +297,8 @@ Vela owns the front matter (the values its commands take as flags); the body is 
 what holds for the whole project and the agent cannot read from the org or the repo. Short; a section appears when
 a story first needs it, never generated wholesale.
 
-- **Written** by `vela-grill`, in the story's commit (the merge approves it): only the human's answer, or a fact read
-  from the org or the repo, each line with its source and date. Never an agent assumption or a dispatcher's
+- **Written** by `vela-grill`, in the story's commit (the merge approves it): only the human's answers (offered as
+  choices drawn from what the org or the repo shows), each line with its source and date. Never an agent assumption or a dispatcher's
   default - those stay in the Canvas.
 - **Read** by `vela-grill` and `vela-plan-review` with the ADRs: never ask what it answers. Roles excepted: the
   users' role names are still asked per story; this file only proposes the first option.
@@ -307,7 +307,7 @@ a story first needs it, never generated wholesale.
   repo already holds (installed apps, provisioned languages, package ids, tables, privileges).
 
 ```markdown
-## Project
+## Overview
 - Purpose: B2B sales for key accounts (human, 2026-12-28)
 - Users: sales reps and their managers, in Sales Hub (human, 2026-12-28)
 - Scope: accounts, contacts, opportunities; not quotes or orders (human, 2026-12-28)
@@ -316,7 +316,7 @@ a story first needs it, never generated wholesale.
 
 ## Conventions
 <only where the project differs from Vela, or Vela sets none>
-- Custom API classes: no Plugin suffix (repo: GlobalCustomApis/, 2026-12-28)
+- Custom API classes: no Plugin suffix (human, 2026-12-28)
 
 ## Delivery
 - Environments: dev → test → prod, deployed by the release pipeline (human, 2026-12-28)
