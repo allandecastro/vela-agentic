@@ -37,7 +37,8 @@ intent, Dataverse pitfalls, registration legality, SOLID and DRY).
 
 - Reach the gate with an unresolved Critical or Required finding.
 - Dismiss a finding on its own: only the reviewer or the human closes one.
-- Fix a rule's wording in `docs/rules/` during the build; that goes to the gate for the human.
+- Change a rule in `docs/rules/` during the build without a review finding. A finding may be fixed as an amendment
+  recorded in the Canvas with its review round, and every amendment goes to the gate for the human to approve.
 - Self-review when a reviewer agent can be dispatched. When none can, the Build Report says so.
 
 Why `spec-check` exists, what each failure means and how to fix it, and how to run it in your own CI:

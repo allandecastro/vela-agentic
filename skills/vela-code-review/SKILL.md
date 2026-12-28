@@ -48,8 +48,10 @@ Announce: `Using vela-code-review to review the change`.
 5. **Gate:** any unresolved **Critical/Required** blocks the apply gate - fix, re-verify
    (`vela-plugin-authoring` / `vela-plugin-testing`), review again. Nits are optional. A finding you think wrong
    is never dismissed by you: answer it with your evidence (rule text, output) in a scoped re-review round, or ask
-   the human; only the reviewer or the human closes it. A finding on a rule's
-   text in `docs/rules/` is not fixed in the build: it goes to the Gate as an open item for the human.
+   the human; only the reviewer or the human closes it. A finding on a rule's text in `docs/rules/` (a missing
+   case, a wrong sentence) may be fixed in the build only as a **review-driven amendment** - listed in the Canvas
+   `amendments:` with its round (`references/build-report-template.md`) - and every amendment is listed at the
+   Gate for the human to approve.
 6. Fill the Build Report's **Code review** section (`references/build-report-template.md`) from `review.md`: the
    last round's verdict, every Critical/Required of every round **as written** with its fix commit, the Canvas
    decisions the reviewer checked, the Nits as suggestions. Copied, never summarised: the PR shows this section, so it

@@ -106,7 +106,7 @@ At the gate the Canvas grows into the Build Report in the same file. It opens wi
 gives the evidence, and ends with the Canvas:
 
 1. the exact `vela apply` command, what it will change, the rollback and its limits;
-2. the decisions the human must still take, the rule fixes to approve, and the assumptions made;
+2. the decisions the human must still take, the rule fixes to approve (the review-driven amendments among them), and the assumptions made;
 3. what was built, and the evidence: build, RED and GREEN test runs, `vela solution show`, the package (path,
    SHA-256, signing state), `vela plan` output and exit code, and the Code review section;
 4. the Sync log, then the Canvas carried forward.

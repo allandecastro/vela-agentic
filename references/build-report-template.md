@@ -156,7 +156,8 @@ real roles, the order among Microsoft steps): <one operation to do, the expected
 without the human is one of them>
 
 ## Rule fixes for the human to approve
-<wording or case fixes to `docs/rules/` found during the build and not amended>
+<each review-driven amendment made in the build (its id, review round and finding), then the wording or case fixes
+found during the build and not amended - none is final until the human approves it>
 
 ## Assumptions taken (FYI)
 <platform facts and low-impact choices made without the human>

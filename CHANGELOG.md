@@ -16,6 +16,12 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ## [Unreleased]
 
+### Fixed
+
+- Review: a finding on a rule's text may be fixed in the build as a review-driven amendment (Canvas `amendments:`
+  with its round), and every amendment is listed at the gate for the human to approve; `vela-code-review` said such a
+  finding was never fixed in the build. (#160)
+
 ## [0.15.0] - 2026-12-28
 
 The project context lives in the body of `PROJECT.md`; the builder reuses the steps a table already has; a project without `PROJECT.md` gets it by hand, never `vela init`.
