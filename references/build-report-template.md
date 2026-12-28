@@ -290,3 +290,35 @@ Plugins read and write as the calling user. SYSTEM only when a story justifies i
 ## Consequences
 Read-denied and write-denied cases are tested. A count may differ from what an admin sees.
 ```
+
+## Project context - the body of `PROJECT.md` (written in English)
+
+Vela owns the front matter (the values its commands take as flags); the body is the pack's **project context**:
+what holds for the whole project and the agent cannot read from the org or the repo. Short; a section appears when
+a story first needs it, never generated wholesale.
+
+- **Written** by `vela-grill`, in the story's commit (the merge approves it): only the human's answer, or a fact read
+  from the org or the repo, each line with its source and date. Never an agent assumption or a dispatcher's
+  default - those stay in the Canvas.
+- **Read** by `vela-grill` and `vela-plan-review` with the ADRs: never ask what it answers. Roles excepted: the
+  users' role names are still asked per story; this file only proposes the first option.
+- **Re-checked** before it is relied on, when a read-only command can confirm it; a mismatch is a question.
+- **Never in it:** an environment URL (per user), a secret, a person's name (write the role), or what the org or the
+  repo already holds (installed apps, provisioned languages, package ids, tables, privileges).
+
+```markdown
+## Project
+- Purpose: B2B sales for key accounts (human, 2026-12-28)
+- Users: sales reps and their managers, in Sales Hub (human, 2026-12-28)
+- Scope: accounts, contacts, opportunities; not quotes or orders (human, 2026-12-28)
+- Integrations: none (human, 2026-12-28)
+- Languages: en, fr - every message the user sees in both (human, 2026-12-28)
+
+## Conventions
+<only where the project differs from Vela, or Vela sets none>
+- Custom API classes: no Plugin suffix (repo: GlobalCustomApis/, 2026-12-28)
+
+## Delivery
+- Environments: dev → test → prod, deployed by the release pipeline (human, 2026-12-28)
+- `vela apply`: the dev lead, on dev only (human, 2026-12-28)
+```

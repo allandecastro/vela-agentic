@@ -23,9 +23,9 @@ Interview the human until no branch of a vague story is unresolved. Interactive 
 
 Announce: `Using vela-grill to resolve the story`.
 
-1. Read the ADRs that touch the story (`docs/adr/`, listed by their frontmatter) and the `docs/rules/` files of
-   the tables involved: never ask what an ADR or a rule already
-   answers. Restate the story and name the entity/message you think it implies.
+1. Read the ADRs that touch the story (`docs/adr/`, listed by their frontmatter), the `docs/rules/` files of
+   the tables involved and the project context (the body of `PROJECT.md`): never ask what they already
+   answer. Restate the story and name the entity/message you think it implies.
 2. Ask **one focused question per decision**, always **as a choice**; independent decisions may share a turn,
    numbered, each answerable on its own. Options: your proposal first, marked recommended, then the alternatives -
    a drafted text (a message, in every language asked) written out in full, a name proposed from what you read (the
@@ -52,7 +52,7 @@ Announce: `Using vela-grill to resolve the story`.
      default and list your recommendation as an open question at the gate.
    - Roles, when the behaviour depends on the user's rights (read as the user included): which security roles
      do those users hold - exact names (the tests use the generated `Roles`, `vela models --roles`). Never
-     assumed; no default covers it, and a "defaults for the rest" answer does not answer a question not yet asked.
+     assumed, even from the project context (it only proposes the first option); no default covers it, and a "defaults for the rest" answer does not answer a question not yet asked.
      And who writes these rows with no person behind it (integrations, imports, application users, flows): same
      rule, or exempt?
    - A message the user sees: which languages, where the texts live (project convention), and the exact text in
@@ -64,7 +64,9 @@ Announce: `Using vela-grill to resolve the story`.
    Stop once every branch that changes the registration or the acceptance cases is resolved.
 3. Record answers in the Vela Canvas (`references/build-report-template.md`) as the human's decisions;
    platform facts (`references/registration-rules.md`, `references/dataverse-gotchas.md`) go under
-   `assumptions:`.
+   `assumptions:`. An answer that holds for the whole project (purpose, users, app, scope, integrations,
+   languages, a naming convention, delivery) also goes in the project context, with its source and date
+   (template: `references/build-report-template.md`) - the human's answers only.
 4. Hand back to `vela-plan-review` to finish the Canvas, then continue (`vela-scaffold`).
 
 ## Rationalizations (excuse → rebuttal)
