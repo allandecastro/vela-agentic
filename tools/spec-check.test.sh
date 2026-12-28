@@ -53,7 +53,7 @@ expect() {  # expect <exit> <name> [grep]
 }
 add_test() {  # add_test <file> <case-or-empty>
     local trait=""; [ -n "$2" ] && trait="[Trait(\"Case\", \"$2\")]"
-    printf 'using Xunit;\nnamespace T { public class %s { [Fact] %s public void It() { Assert.True(true); } } }\n' "$1" "$trait" > "tests/T/$1.cs"
+    mkdir -p tests/T; printf 'using Xunit;\nnamespace T { public class %s { [Fact] %s public void It() { Assert.True(true); } } }\n' "$1" "$trait" > "tests/T/$1.cs"
 }
 
 # clean: a declared new rule with its test
@@ -91,6 +91,11 @@ printf '\n### ACC-002 - New\nCases:\n  - ACC-002/C1 x\n' >> docs/rules/account.m
 echo "class Q {}" > src/P/Q.cs; commit code
 sed -i.b 's/ACC-002\/C1 x/ACC-002\/C1 y/' docs/rules/account.md; rm docs/rules/account.md.b; commit late
 expect 0 "3 amendment as a block list"
+new_repo; printf -- "---\nkind: canvas\nrules: [{id: ACC-002, change: add}]\namendments:   # rules amended in the build\n  # round 1\n  - {id: ACC-002/C1, review: 1}   # review finding\n---\n" > docs/features/s/README.md; commit canvas
+printf '\n### ACC-002 - New\nCases:\n  - ACC-002/C1 x\n' >> docs/rules/account.md; commit spec
+echo "class Q {}" > src/P/Q.cs; commit code
+sed -i.b 's/ACC-002\/C1 x/ACC-002\/C1 y/' docs/rules/account.md; rm docs/rules/account.md.b; commit late
+expect 0 "3 block list with a comment after the key and between items (#159)"
 new_repo; canvas "{id: ACC-002, change: add}" "{id: ACC-002/C1, review: 1}"; printf '\n### ACC-002 - New\nCases:\n  - ACC-002/C1 x\n' >> docs/rules/account.md; commit spec
 echo "class Q {}" > src/P/Q.cs; commit code
 printf '  - ACC-002/C2 z\n' >> docs/rules/account.md; commit late

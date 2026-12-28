@@ -86,7 +86,8 @@ if (!File.Exists(Path.Combine(repo, canvasPath)))
 string canvas = File.ReadAllText(Path.Combine(repo, canvasPath));
 var declared = Regex.Matches(canvas, @"\{\s*id:\s*([A-Z]+-\d+)\s*,\s*change:\s*(add|change|retire|tests)\s*\}")
     .ToDictionary(m => m.Groups[1].Value, m => m.Groups[2].Value);
-var am = Regex.Match(canvas, @"^amendments:[ \t]*(\[[^\]]*\]|(\r?\n[ \t]*-.*)+)", RegexOptions.Multiline);   // inline or block list
+// Inline or block list; a `# comment` may follow the key or sit between the items.
+var am = Regex.Match(canvas, @"^amendments:[ \t]*(?:#[^\n]*)?(\[[^\]]*\]|(\r?\n[ \t]*[-#].*)+)", RegexOptions.Multiline);
 // Each amendment: {id: ACC-001/C3 | ACC-001, review: <round>}. Anything else in the list is refused.
 var amendUnits = new HashSet<string>();
 if (am.Success)
