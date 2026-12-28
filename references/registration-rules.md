@@ -80,7 +80,8 @@ only on Associate/Disassociate); analyzers catch the rest (VELA020, VELA023, VEL
     definition in two places). Never copy another feature's uncommitted content.
 - **Reuse** existing behaviour (plugin/step/service) - do not duplicate. Before adding a step, list the steps the
   project already registers on the table (message, stage, mode, filter, images) in the Canvas Approach. The **same
-  behaviour** needing one more trigger column → add the column to that step's `FilterOn`, no new step. Another
+  behaviour** needing one more trigger column on the same message, stage and mode → add the column to that step's
+  `FilterOn`, no new step (the same behaviour on another message - Create and Update - keeps its own step). Another
   behaviour on the same table + message + stage → its own step and handler (one handler per step), with
   `WithExecutionOrder(n)` when one reads or writes what the other does.
 - **Logic outside the project** - another assembly's steps, cloud flows, classic workflows, business rules on the

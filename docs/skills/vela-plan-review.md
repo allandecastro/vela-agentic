@@ -22,7 +22,8 @@ It interrogates the plan until every branch is resolved, recorded as an assumpti
   recursion; bulk messages; association.
 - **The approach:** Sync or Async, reuse an existing plugin or add a new one, a service or not, an outbound call in
   the Integrations project. It first lists the steps the project already registers on the table: when the story
-  extends the same behaviour, it adds a trigger column to that step instead of adding a step. Logic outside the
+  extends the same behaviour on the same message, stage and mode, it adds a trigger column to that step instead of
+  adding a step. Logic outside the
   project (another assembly's steps, cloud flows, classic workflows, business rules) cannot be listed with the
   `vela` CLI yet, so it is an open question at the gate.
 - **Platform services:** localized messages, environment variables, cache, security context. See

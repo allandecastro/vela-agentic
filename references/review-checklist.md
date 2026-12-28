@@ -46,8 +46,8 @@ When a finding is both drift and "misbehaves on a live org", the higher wins: **
 - Message / stage / mode match the Canvas (Create vs Update vs *Multiple; Pre vs Post); for a Custom API:
   global/bound, Action/Function, parameters, error cases.
 - **Approach honoured:** Sync vs Async fits (Async only for non-blocking work, never validation);
-  reuse vs new respected (`vela add step` where it fit; a step of the same behaviour widened, not
-  duplicated; no hand-created class).
+  reuse vs new respected (`vela add step` where it fit; no second step with the same behaviour, message, stage and
+  mode where one more `FilterOn` column fit; no hand-created class).
 - Edge cases from the spec (empty / null / whitespace / boundary) handled, not just the happy path; a read
   of other rows tested without a non-matching row seeded - **Required** (a dropped filter stays green).
 - **Simulating the platform:** a plugin class in the test project that imitates platform behaviour, a hand-set

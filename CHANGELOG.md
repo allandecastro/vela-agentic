@@ -19,7 +19,7 @@ All notable changes to Vela Agentic are documented here. The format is based on
 ### Changed
 
 - Plan: before adding a step, the builder lists the steps the project already registers on the table and widens the
-  `FilterOn` of the step that already has the same behaviour instead of adding one. Logic outside the project (another
+  `FilterOn` of the step that already has the same behaviour on the same message, stage and mode instead of adding one. Logic outside the project (another
   assembly's steps, cloud flows, classic workflows, business rules) is an open question at the gate: no `vela`
   command lists it yet (allandecastro/vela#773). (#235)
 
