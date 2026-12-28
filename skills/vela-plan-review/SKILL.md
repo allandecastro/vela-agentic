@@ -53,7 +53,11 @@ Announce: `Using vela-plan-review to grill the plan`.
    - **Approach - Sync vs Async:** default Sync; justify Async. If the story is silent and the choice
      changes what the user sees (blocking, rollback together), it is a `vela-grill` Timing question.
    - **Approach - reuse vs new:** no class → `vela add plugin`; table already has a plugin → prefer
-     `vela add step`. Reuse, never duplicate, never hand-create a class.
+     `vela add step`. Reuse, never duplicate, never hand-create a class. First list the steps the project already
+     registers on the table: the same behaviour with one more trigger column on the same message, stage and mode → widen
+     that step's `FilterOn`. Logic
+     outside the project (other assemblies, flows, workflows, business rules) → an open question at the Gate
+     (registration-rules "Reuse vs new").
    - **Structure - service?** Check the triggers (registration-rules "Service needed vs inline"): a
      second consumer (search the code for the same logic first), data access plus decisions, a handler
      outgrowing itself, an outbound call → `vela add service` (or reuse one), and say which trigger. None

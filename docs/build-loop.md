@@ -71,7 +71,7 @@ cases, the decisions and who made them, the assumptions and open questions) and 
 | --- | --- |
 | R - Requirements | The story and the acceptance cases as the definition of done. |
 | E - Entities | Tables and columns read and written. |
-| A - Approach | Stage, Sync or Async, reuse or new, and why. |
+| A - Approach | Stage, Sync or Async, the steps already on the table, reuse or new, and why. |
 | S - Structure | Project, `vela add plugin` or `vela add step`, services. |
 | O - Operations | The registration, the handler outline, the test cases. |
 | N - Norms | Naming and code conventions. |

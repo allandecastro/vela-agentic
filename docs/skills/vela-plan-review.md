@@ -21,7 +21,11 @@ It interrogates the plan until every branch is resolved, recorded as an assumpti
 - **The registration:** plugin step or Custom API; message, stage and mode; filtering columns and images;
   recursion; bulk messages; association.
 - **The approach:** Sync or Async, reuse an existing plugin or add a new one, a service or not, an outbound call in
-  the Integrations project.
+  the Integrations project. It first lists the steps the project already registers on the table: when the story
+  extends the same behaviour on the same message, stage and mode, it adds a trigger column to that step instead of
+  adding a step. Logic outside the
+  project (another assembly's steps, cloud flows, classic workflows, business rules) cannot be listed with the
+  `vela` CLI yet, so it is an open question at the gate.
 - **Platform services:** localized messages, environment variables, cache, security context. See
   [Write a plugin](../../guides/plugins.md).
 - **The acceptance cases:** written as Given / When / Then, including each edge and each pitfall that applies.
