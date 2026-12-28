@@ -51,8 +51,9 @@ When a finding is both drift and "misbehaves on a live org", the higher wins: **
   reuse vs new respected (`vela add step` where it fit; no second step with the same behaviour, message, stage and
   mode where one more `FilterOn` column fit; no hand-created class).
 - Edge cases from the spec (empty / null / whitespace / boundary) handled, not just the happy path; a read
-  of other rows tested without a non-matching row seeded, or a boundary, position or length guard tested at one end
-  only - **Required** (a dropped filter or a flipped comparison stays green).
+  of other rows tested without a non-matching row seeded, a boundary, position or length guard tested at one end
+  only, or a comparison (with the previous value too) with no equal case that reaches it - **Required** (a dropped
+  filter or a flipped comparison stays green).
 - A rule whose Given / When / Then or `Otherwise` text disagrees with one of its cases, or a clause no case tests -
   **Required** (back to design: the human decides which is right). The review lists this check with the Canvas
   decisions it checked.

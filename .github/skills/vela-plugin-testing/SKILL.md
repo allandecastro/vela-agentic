@@ -28,7 +28,9 @@ One case for each, from the Canvas's acceptance cases:
   `aBc-1`);
 - each **edge** (empty / null / invalid / boundary) - for text, `""`, `null` and whitespace-only are three
   cases; a boundary, position, length or match guard at **each end**: a value equal to the limit and one past it,
-  on **every branch that compares** (a comparison with the previous value too: raised, equal, lowered); `@x.com` and
+  on **every branch that compares** (a comparison with the previous value too: raised, equal, lowered), each case
+  reaching that comparison past the earlier guards (a derived value: equal reached from other inputs, e.g. another
+  amount in another currency); `@x.com` and
   `user@`; text before and after an exact match;
 - each **applicable gotcha** (`references/dataverse-gotchas.md`): image, filtering attribute,
   relationship scope, bulk `*Multiple`, async step (failure lands in `AsyncStepFailures`, not thrown);
@@ -79,8 +81,8 @@ Announce: `Using vela-plugin-testing to <purpose>`.
 4. **RED first (mandatory):** behaviour cases **fail** for the right reason before any logic; a no-op case
    that passes at RED asserts the handler ran (`HandlerInvoked`) or is backed by a mutation check (guard/no-op
    cases may pass - list them). **Commit the RED tests alone** (provable in git), then hand off.
-5. **After GREEN - mutation checks:** commit the code first, then for each guarded no-op case and each filter that
-   excludes the caller: edit the file in place, run, see a test fail, `git checkout -- <file>` - never a copy outside
+5. **After GREEN - mutation checks:** commit the code first, then for each guarded no-op case, each filter that
+   excludes the caller and each comparison flipped to its twin (`>` ↔ `>=`): edit the file in place, run, see a test fail, `git checkout -- <file>` - never a copy outside
    the project. One trace row per check, with the failing tests' names.
 6. Run with the **OS-correct runner** (`references/harness-api.md`): Windows `dotnet test`; macOS/Linux
    Mono + xunit console with `-parallel none`. Run every test assembly (`<P>.Integrations.Tests` too).
