@@ -312,18 +312,18 @@ a story first needs it, never generated wholesale.
 
 ```markdown
 ## Overview
-- Purpose: B2B sales for key accounts (human, 2026-12-28)
-- Users: sales reps and their managers, in Sales Hub (human, 2026-12-28)
-- Roles (proposed first, still asked per story): reps → Salesperson, managers → Sales Manager (human, 2026-12-28)
-- Scope: accounts, contacts, opportunities; not quotes or orders (human, 2026-12-28)
-- Integrations: none (human, 2026-12-28)
-- Languages: en, fr - every message the user sees in both (human, 2026-12-28)
+- Purpose: field service for a utility's installers (human, 2026-11-03)
+- Users: dispatchers and field technicians, in Field Service (human, 2026-11-03)
+- Roles (proposed first, still asked per story): dispatchers → Field Service - Dispatcher (human, 2026-11-03)
+- Scope: work orders and bookings; not billing (human, 2026-11-03)
+- Integrations: the ERP, for parts stock (human, 2026-11-03)
+- Languages: en, de - every message the user sees in both (human, 2026-11-03)
 
 ## Conventions
 <only where the project differs from Vela, or Vela sets none>
-- Custom API classes: no Plugin suffix (human, 2026-12-28)
+- Custom API classes: no Plugin suffix (human, 2026-11-03)
 
 ## Delivery
-- Environments: dev → test → prod, deployed by the release pipeline (human, 2026-12-28)
-- `vela apply`: the dev lead, on dev only (human, 2026-12-28)
+- Environments: dev → test → prod, deployed by the release pipeline (human, 2026-11-03)
+- `vela apply`: the dev lead, on dev only (human, 2026-11-03)
 ```
