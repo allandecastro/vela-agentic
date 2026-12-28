@@ -120,7 +120,7 @@ Announce: `Using vela-plan-review to grill the plan`.
    design - when a computed column is filled, what an image holds - and that neither Microsoft Learn nor Vela's docs
    state is an open question or a live check, not an assumption); a story that depends on a role
    says in `decisions:` why privileges cannot express it; a rule that refuses a value on Update records the
-   unchanged / lowered decision; a regression found at the start is a `decisions:` entry citing the rule it breaks
+   unchanged / lowered decision; a regression found at the start is a `decisions:` entry citing the rule it keeps
    (`{by: rule, what: "ACC-001 unchanged: the regression is fixed in the code"}`). Commit the Canvas + registry
    before any code or test commit (a fix to a regression found at the start included): that commit is the frozen
    spec the build is checked against.

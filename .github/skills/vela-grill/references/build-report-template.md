@@ -79,7 +79,7 @@ acceptance_cases:         # the rule's cases, by id - each becomes a test carryi
   - "ACC-001/C1 Given an account with no Description, When it is created, Then Description = 'Created via Vela plugin'"
   - "ACC-001/C2 Given a whitespace-only Description, When it is created, Then it is defaulted"
   - "ACC-001/C3 Given a non-empty Description, When it is created, Then it is left untouched"
-decisions:                # business decisions and who made them (vela-grill answers)
+decisions:                # business decisions and who or what made them (vela-grill answers)
   - {by: human, what: "'empty' means null or whitespace"}   # by: human | adr | rule (a registry rule it keeps)
 assumptions:              # platform facts relied on, not decided by the human
   - "Create PreOperation edits of ctx.Request.Target are persisted with the record."

@@ -135,9 +135,10 @@ if the pasted build output is clean they hold - don't re-litigate; a suppressed 
   user included - with no `WithSecurity` test - **Required** (the harness faults a denied read:
   `harness-api.md`); a role name, role GUID or privilege list written by hand (tests or code) instead of the
   generated `Roles` - **Required**; a role check on `systemuserroles.roleid` instead of `parentrootroleid` /
-  `roletemplateid` - **Required** (fails outside the root business unit); the refusal tests of a role or team rule
-  run with the role held by nobody, the refused user holds no generated role, no case has a caller with no role of
-  their own, no trace row per caller filter removed (with the failing tests), or
+  `roletemplateid` - **Required** (fails outside the root business unit); a role or team rule where every refusal
+  test runs with the role held by nobody, the refused user holds no generated role, no case has a caller with no role
+  of their own, no child business unit case, an early exit never passed, no trace row per caller filter removed
+  (with the failing tests), or
   a team path is never passed (no member of a team without the role) - **Required** (removing the caller filter
   stays green).
 - **Secrets:** a secret in code or unsecure config (`WithUnsecureConfig`) - **Critical**; use

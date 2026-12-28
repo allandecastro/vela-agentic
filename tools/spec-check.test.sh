@@ -132,6 +132,9 @@ expect 0 "rules: read from the front matter (a declaration quoted in the body)"
 new_repo; printf -- "---\nkind: canvas\nrules: [{id: ACC-002, change: add}, {id: ACC-002, change: change}]\namendments: []\n---\n" > docs/features/s/README.md; commit canvas
 printf '\n### ACC-002 - New\nCases:\n  - ACC-002/C1 x\n' >> docs/rules/account.md; add_test NewTests ACC-002/C1; commit story
 expect 1 "a rule declared twice with two changes" "declared twice"
+new_repo; printf -- "---\nkind: canvas\nrules: []\n# - {id: ACC-002, change: add}\namendments: []\n---\n" > docs/features/s/README.md; commit canvas
+printf '\n### ACC-002 - New\nCases:\n  - ACC-002/C1 x\n' >> docs/rules/account.md; add_test NewTests ACC-002/C1; commit story
+expect 1 "a commented-out declaration is not declared" "rule ACC-002 added but is not declared"
 new_repo; canvas "{id: ACC-002, change: add}" "{id: ACC-002/C1, review: 1}"; printf '\n### ACC-002 - New\nCases:\n  - ACC-002/C1 x\n' >> docs/rules/account.md; commit spec
 echo "class Q {}" > src/P/Q.cs; commit code
 printf '  - ACC-002/C2 z\n' >> docs/rules/account.md; commit late

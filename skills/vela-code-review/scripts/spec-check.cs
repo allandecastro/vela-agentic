@@ -96,7 +96,7 @@ string canvas = File.ReadAllText(Path.Combine(repo, canvasPath));
 // the key and comment or blank lines may sit between the items; comments are dropped before the entries are read
 // (a commented-out entry is not an amendment).
 var front = Regex.Match(canvas, @"\A---\r?\n(.*?)\r?\n---", RegexOptions.Singleline);
-string fmText = front.Success ? front.Groups[1].Value : "";
+string fmText = front.Success ? Regex.Replace(front.Groups[1].Value, @"(?m)(^|[ \t])#.*$", "") : "";   // comments dropped
 // `rules:` from the front matter only (the body may quote a declaration, e.g. a review finding copied verbatim);
 // one id declared twice with two different changes is a Canvas error.
 var declared = new Dictionary<string, string>();

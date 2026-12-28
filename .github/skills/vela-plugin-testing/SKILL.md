@@ -48,12 +48,11 @@ One case for each, from the Canvas's acceptance cases:
   contact), seeded **first** so a dropped filter would return it - otherwise the filter is untested;
 - an **authorisation** rule ("only X may ..."): the refused caller holds a **generated** role that is not X, and X is
   held **by someone else** (another user, a team the caller is not in) - a refusal where nobody holds X proves only
-  "nobody qualifies". Also: a caller with **no role of their own** (rights only through a team without X - a caller
-  with no rights at all is stopped by the platform before the rule, so that test proves nothing), refused with the
+  "nobody qualifies". Also: a caller with **no role of their own** (rights only through a team without X - in a PreOperation or
+  PostOperation step, a caller with no rights at all is refused by the platform first, so that test proves nothing), refused with the
   rule's message; each early exit passed (a team path: the caller is in a team without X); a user in a **child
-  business unit** when the check reads roles. Remove each filter that excludes the caller once - on every query that
-  reads the caller (a team path has two: membership and team roles) - and see a test fail: one trace row per filter,
-  with the failing tests' names;
+  business unit** when the check reads roles; each filter that excludes the caller - on every query that reads the
+  caller (a team path has two: membership and team roles) - is proven by a mutation check (step 5);
 - a registration edge the story **keeps** (a deployed filter, a "does not fire") is a case like a new one.
 
 **Runner:** **`PluginPipeline`**, the only harness - it runs the registration as Dataverse does (filters,
@@ -79,9 +78,11 @@ Announce: `Using vela-plugin-testing to <purpose>`.
 3. Write the full **Coverage** set.
 4. **RED first (mandatory):** behaviour cases **fail** for the right reason before any logic; a no-op case
    that passes at RED asserts the handler ran (`HandlerInvoked`) or is backed by a mutation check (guard/no-op
-   cases may pass - list them). A mutation check edits the file in place, runs the tests, then
-   `git checkout -- <file>` - never a copy outside the project. **Commit the RED tests alone** (provable in git), then hand off.
-5. Run with the **OS-correct runner** (`references/harness-api.md`): Windows `dotnet test`; macOS/Linux
+   cases may pass - list them). **Commit the RED tests alone** (provable in git), then hand off.
+5. **After GREEN - mutation checks:** commit the code first, then for each guarded no-op case and each filter that
+   excludes the caller: edit the file in place, run, see a test fail, `git checkout -- <file>` - never a copy outside
+   the project. One trace row per check, with the failing tests' names.
+6. Run with the **OS-correct runner** (`references/harness-api.md`): Windows `dotnet test`; macOS/Linux
    Mono + xunit console with `-parallel none`. Run every test assembly (`<P>.Integrations.Tests` too).
 
 ## Tests carry their functional case
@@ -119,7 +120,6 @@ Announce: `Using vela-plugin-testing to <purpose>`.
 
 - Claiming success from `dotnet build` alone, or from a partial/crashed run.
 - The generated "fires" test as the only assertion, or `Does_What_It_Should` left skipped.
-- Every refusal test of a role rule runs with the role held by nobody.
 - A Mono segv (missing `-parallel none`) reported as a test failure.
 
 ## Verification
