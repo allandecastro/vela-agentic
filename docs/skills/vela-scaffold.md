@@ -17,7 +17,8 @@ When a new Vela solution is needed, or a plugin, step, Custom API, service or te
 2. Finds the target solution and publisher prefix: from `PROJECT.md` in an existing project, or with
    `vela solution show <uniquename> --json` (read-only) for a new one. An unknown solution is asked of the human.
    An existing project without `PROJECT.md` gets the file written by hand in Vela's format, with the solution you
-   name and the prefix read from the org, never with `vela init` over the project.
+   name and the prefix read from the org, never with `vela init` over the project. With no human to ask, it writes
+   nothing and stops with the question.
 3. For a new solution, runs `vela init` with `--prefix`, `--publisher-prefix` and `--solution`. It adds
    `--integrations` when the Canvas records an outbound call. It then adds the project-wide answers from the Canvas
    to the body of `PROJECT.md` (the [project context](../project-files.md)), never to its front matter. See

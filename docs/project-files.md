@@ -25,7 +25,8 @@ prefix with `vela solution show <uniquename> --json` (read-only). See [Scaffold 
 
 An existing project without `PROJECT.md`, set up before `vela init` wrote it or by hand, gets it written in Vela's
 format: one line per plugin package under `packages`, and the prefix read from the org. The agent asks you for the
-solution, commits the file on its own before the story, and never runs `vela init` over the project.
+solution, commits the file on its own before the story, and never runs `vela init` over the project. With no human
+to ask, it writes nothing, stops and hands back the question; apply stays blocked.
 
 Vela owns the front matter. The body is the pack's **project context**: what holds for the whole project and the
 agent cannot read from the org or the repo, in three sections that appear when a story first needs them.

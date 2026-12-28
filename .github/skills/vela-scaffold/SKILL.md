@@ -50,7 +50,8 @@ Announce: `Using vela-scaffold to <purpose>`. Exact flags: `vela init --help` / 
    One `packages:` line per plugin package; its id is the project's `<PackageId>`, or the `.nupkg` name in
    `artifacts/` without `.<version>.nupkg` (`zava_Zava.Plugins`). The solution is asked like an unknown name
    above - a name found in the repo or its history is a proposal, never the answer; commit the file on its own,
-   before the story. No human reachable: don't write it - an open question, apply blocked.
+   before the story. No human reachable: don't write it - **stop after this step** and hand back the question
+   (without the file the hooks can't find the project); apply blocked.
 3. **New solution?** `vela init <Name> --prefix <Prefix> --publisher-prefix <publisherPrefix> --solution <uniquename> -o <dir>` -
    lands in `<dir>/<Name>/`, minimal (Shared, Plugins, Plugins.Tests; no demos, no models), with `PROJECT.md` (the
    prefix and the package → solution map; Vela never rewrites it), `ProjectServices.cs`, `.editorconfig`.

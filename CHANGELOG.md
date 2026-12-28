@@ -24,7 +24,7 @@ All notable changes to Vela Agentic are documented here. The format is based on
   before asking. Roles are still asked for each story. (#238)
 - An existing project without `PROJECT.md`: `vela-scaffold` writes it by hand in Vela's format (allandecastro/vela#780),
   the solution asked of the human and the prefix read with `vela solution show`; never `vela init` over the
-  project. (#162)
+  project. With no human to ask, nothing is written and the build stops with the question. (#162)
 - Messages: the keys always live in `Messages.cs`; where the texts live (in-code dictionary, labels table, RESX web
   resources) is asked once per project and kept in the project context's `Conventions` (it read as fixed to the
   in-code dictionary).
