@@ -53,4 +53,4 @@ refuses a value on Update says whether a value re-sent unchanged or lowered is r
   ([vela-grill](vela-grill.md)). With none reachable, the agent stops after the Canvas with `status: blocked`.
 - Add behaviour the story or the human did not ask for. A provided draft is material to reuse, not spec.
 
-Source: [`skills/vela-plan-review/SKILL.md`](https://github.com/allandecastro/vela-agentic/blob/v0.15.0/skills/vela-plan-review/SKILL.md).
+Source: [`skills/vela-plan-review/SKILL.md`](https://github.com/allandecastro/vela-agentic/blob/v0.16.0/skills/vela-plan-review/SKILL.md).
