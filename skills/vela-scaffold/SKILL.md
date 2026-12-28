@@ -37,6 +37,12 @@ Announce: `Using vela-scaffold to <purpose>`. Exact flags: `vela init --help` / 
    (one question) before `vela init`. Only with **no human reachable**: record the command + exit code, scaffold
    with the obvious placeholder `--publisher-prefix tbd`, list it as an open question; apply stays blocked until
    it is confirmed.
+   An existing project **without `PROJECT.md`** (a solution with plugin projects, no file): never `vela init` over
+   it. Write the file by hand in Vela's format (its scaffold guide): `schemaVersion: 1`, under `packages:` each
+   plugin package id (the project's `<PackageId>`, or the `.nupkg` name in `artifacts/`) → its solution, and
+   `publisherPrefix` from `vela solution show <uniquename> --json`. The solution is asked like an unknown name
+   above, never guessed; commit the file on its own, before the story. No human reachable: don't write it - an
+   open question, apply blocked.
 3. **New solution?** `vela init <Name> --prefix <Prefix> --publisher-prefix <publisherPrefix> --solution <uniquename> -o <dir>` -
    lands in `<dir>/<Name>/`, minimal (Shared, Plugins, Plugins.Tests; no demos, no models), with `PROJECT.md` (the
    prefix and the package → solution map; Vela never rewrites it), `ProjectServices.cs`, `.editorconfig`.
