@@ -243,8 +243,10 @@ public sealed class RecalcAccountRequest : CustomApiRequest
 ## One registration point per assembly - `ProjectServices`
 `vela init` generates it in the Plugins project (the runtime reads the registrar from the plugin's own assembly);
 services and message sources are registered there once for the whole assembly, not in each plugin. Localized
-messages, when the project needs them, live in `src/<P>.Shared/Messages.cs`: class `ProjectMessages` holding a
-`DictionaryMessageSource` (`Vela.Localization`, package `Vela.Messages`). `vela init` writes neither the file nor the
+messages, when the project needs them, live in `src/<P>.Shared/Messages.cs`: class `ProjectMessages`, always - the
+keys as constants, and the project's source (its `Conventions` in `PROJECT.md`; with none recorded, asked once):
+a `DictionaryMessageSource` (`Vela.Localization`, package `Vela.Messages`) for texts in code, or a labels-table or
+String (RESX) web resource source. `vela init` writes neither the file nor the
 registration: create `Messages.cs` and uncomment the `AddSource` line of `ProjectServices.cs` (with
 `using Vela.Localization;` and the Shared namespace):
 ```csharp
@@ -271,7 +273,7 @@ public sealed class ProjectServices : IServiceRegistrar   // runs before every p
 
 | Need | Use | Guide |
 | --- | --- | --- |
-| A message the user sees (business error) | a localized key: `throw ctx.BusinessError("KEY", args)` / `ctx.GetMessage`; the source (in-code dictionary, a Dataverse labels table, String (RESX) web resources) is the project's convention - ask the human. Messages live in **one place per assembly**: the keys as constants in a shared class, the source registered once by the assembly's `IServiceRegistrar` (`[assembly: VelaServiceRegistrar(typeof(...))]`, run before every plugin's `ConfigureServices`) - never texts or a source inside a plugin | [localization](https://allandecastro.github.io/vela/guides/localization) |
+| A message the user sees (business error) | a localized key: `throw ctx.BusinessError("KEY", args)` / `ctx.GetMessage`; the source (in-code dictionary, a Dataverse labels table, String (RESX) web resources) is the project's convention - `PROJECT.md` `Conventions`; with none recorded, ask the human once. Messages live in **one place per assembly**: the keys as constants in a shared class, the source registered once by the assembly's `IServiceRegistrar` (`[assembly: VelaServiceRegistrar(typeof(...))]`, run before every plugin's `ConfigureServices`) - never texts or a source inside a plugin | [localization](https://allandecastro.github.io/vela/guides/localization) |
 | A value that differs per environment (URL, threshold, id, feature flag) | an environment variable: `ctx.GetEnvironmentVariable("pfx_Name")` / `GetEnvironmentVariableAs<T>` (secrets stay in secure config) | [environment variables](https://allandecastro.github.io/vela/guides/environment-variables) |
 | Reference data read on every execution | `IPluginCacheService` (per-organization, with a TTL the human accepted - a change shows only after it - recorded in the Canvas); never cache data read as the calling user across users | [caching](https://allandecastro.github.io/vela/guides/caching) |
 | Operational logs (Application Insights + trace log) | `ctx.LogInformation` / `LogWarning` / `LogError`; `ctx.Trace` stays for debug detail | [telemetry](https://allandecastro.github.io/vela/guides/telemetry) |

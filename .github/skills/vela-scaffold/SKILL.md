@@ -47,6 +47,9 @@ Announce: `Using vela-scaffold to <purpose>`. Exact flags: `vela init --help` / 
      own package - outbound code goes there. **Never `--samples`** (demos + ConsoleApp) and **never
      `--no-tests`** (tests are the acceptance criteria).
    - The scaffold's `AGENTS.md` is context; where it differs, **this pack governs**.
+   - Then add the Canvas's project-wide decisions to the body of `PROJECT.md` (the project context,
+     `references/build-report-template.md`), in the story's first commit after `vela init`; never edit its front
+     matter.
 4. **Generate the models before the first plugin** (`vela-models`): without them a plugin on `Account`
    fails with `CS0234` ("... 'Shared' does not exist") / `CS0118`.
    `vela models --entities <tables> --project src/<Prefix>.Shared/<Prefix>.Shared.csproj <connection>`.

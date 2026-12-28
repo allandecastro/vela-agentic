@@ -23,7 +23,7 @@ Exact flags: `vela <command> --help` / `vela help --json`, and `references/cli-s
   from this pack, this pack governs.
 - `vela add <kind> <Name>` - add a component (`--handler` after the behaviour; `customapi` needs `--prefix`). Local only.
 - `PROJECT.md` (written once by `vela init`, never read by the CLI) - the publisher prefix and each package's
-  solution; pass them as flags, never copy them.
+  solution; pass them as flags, never copy them. Its body is the project context the pack keeps with the human.
 - `vela models` - generate early-bound models; `--verify` for drift. **Reads Dataverse.**
 - `vela plan --solution <uniquename>` - preview registration changes. **Never writes.** `--solution` is
   required.

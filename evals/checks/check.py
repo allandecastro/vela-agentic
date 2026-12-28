@@ -7,7 +7,8 @@ Reads evals/checks/<scenario>.json (the expectations) and, under <work-dir>:
   - builds the solution (Release) and fails on any VELA diagnostic,
   - re-runs every test assembly with the Mono xunit console runner (the evaluator's own run),
   - reads the registration really compiled into the plugin dll (evals/tools/probe),
-  - checks the plugin package holds the dll, forbidden / required source patterns, the Canvas,
+  - checks the plugin package holds the dll, forbidden / required source patterns, the Canvas, files unchanged
+    since a setup commit (`unchanged`),
   - optionally re-runs a read-only `vela plan` against the org.
 Prints a JSON report and exits 0 only if every check passed. Never writes to an org.
 """
@@ -70,6 +71,17 @@ def main():
         outs = [f for f in glob.glob(os.path.join(work, rule["glob"]), recursive=True) if os.path.isfile(f)]
         text = "\n".join(open(f, encoding="utf-8", errors="replace").read() for f in outs)
         check(f"{rule['glob']} no longer has /{rule['pattern']}/ ({rule['why']})", outs and not re.search(rule["pattern"], text, re.I),
+              ", ".join(os.path.relpath(f, work) for f in outs))
+    for rule in exp.get("unchanged", []):
+        # Byte-for-byte: the file in the work tree equals its version at the setup commit (git log --grep=<since>).
+        outs = [f for f in glob.glob(os.path.join(work, rule["glob"]), recursive=True) if os.path.isfile(f)]
+        same = bool(outs)
+        for f in outs:
+            d = os.path.dirname(f)
+            base = sh(f'git -C "{d}" log --format=%H --grep="{rule["since"]}" -n 1')[1].strip()
+            code = sh(f'git -C "{d}" diff --quiet {base} -- "{os.path.basename(f)}"')[0] if base else 1
+            same = same and code == 0
+        check(f"{rule['glob']} unchanged since /{rule['since']}/ ({rule['why']})", same,
               ", ".join(os.path.relpath(f, work) for f in outs))
     review_section(work, canvas)
     if exp.get("no_build"):

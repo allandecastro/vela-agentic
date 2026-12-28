@@ -290,3 +290,41 @@ Plugins read and write as the calling user. SYSTEM only when a story justifies i
 ## Consequences
 Read-denied and write-denied cases are tested. A count may differ from what an admin sees.
 ```
+
+## Project context - the body of `PROJECT.md` (written in English)
+
+Vela owns the front matter (the values its commands take as flags); the body is the pack's **project context**:
+what holds for the whole project and the agent cannot read from the org or the repo. Short; a section appears when
+a story first needs it, never generated wholesale.
+
+- **Written** by `vela-grill`, in the story's commit (the merge approves it): only the human's answers (offered as
+  choices drawn from what the org or the repo shows), each line with its source and date. Never an agent assumption or a dispatcher's
+  default - those stay in the Canvas.
+- **Read** by `vela-grill` and `vela-plan-review` with the ADRs: never ask what it answers. Roles excepted: the
+  users' role names are still asked per story. They appear only on a `Roles (proposed first, still asked per
+  story)` line, never in another line.
+- **Edited** only below Vela's text: never the front matter, never the team's own text. A later answer that changes a
+  line replaces it, with the new date (git keeps the history).
+- **Re-checked** before it is relied on, when a read-only command can confirm it; a mismatch is a question.
+- **Never in it:** an environment URL (per user), a secret, a person's name (write the role), what the org or the
+  repo already holds (installed apps, provisioned languages, package ids, tables, privileges), or a decision an ADR
+  records (the ADR is its home).
+
+```markdown
+## Overview
+- Purpose: field service for a utility's installers (human, 2026-11-03)
+- Users: dispatchers and field technicians, in Field Service (human, 2026-11-03)
+- Roles (proposed first, still asked per story): dispatchers → Field Service - Dispatcher (human, 2026-11-03)
+- Scope: work orders and bookings; not billing (human, 2026-11-03)
+- Integrations: the ERP, for parts stock (human, 2026-11-03)
+- Languages: en, de - every message the user sees in both (human, 2026-11-03)
+
+## Conventions
+<only where the project differs from Vela, or Vela sets none>
+- Message texts: a Dataverse labels table (human, 2026-11-03)
+- Custom API classes: no Plugin suffix (human, 2026-11-03)
+
+## Delivery
+- Environments: dev → test → prod, deployed by the release pipeline (human, 2026-11-03)
+- `vela apply`: the dev lead, on dev only (human, 2026-11-03)
+```

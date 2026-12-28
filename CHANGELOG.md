@@ -16,6 +16,16 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ## [Unreleased]
 
+### Added
+
+- Project context: the body of `PROJECT.md` (Vela owns its front matter, allandecastro/vela#774) holds what is true
+  for the whole project and the agent cannot read elsewhere: Overview, Conventions, Delivery. `vela-grill` writes it
+  with the human (`vela-scaffold` once `vela init` created the file on a new project), one section at a time, each line with its source and date. It and `vela-plan-review` read it
+  before asking. Roles are still asked for each story. (#238)
+- Messages: the keys always live in `Messages.cs`; where the texts live (in-code dictionary, labels table, RESX web
+  resources) is asked once per project and kept in the project context's `Conventions` (it read as fixed to the
+  in-code dictionary).
+
 ### Changed
 
 - Plan: before adding a step, the builder lists the steps the project already registers on the table and widens the

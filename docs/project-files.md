@@ -10,7 +10,7 @@ It is for developers and reviewers who work in a project an agent has built. The
 
 | Path | Written by | Committed | Holds |
 | --- | --- | --- | --- |
-| `PROJECT.md` | `vela init`, once | Yes | The publisher prefix and each package's solution. |
+| `PROJECT.md` | `vela init` (front matter); the agent with the human (body) | Yes | The publisher prefix and each package's solution; the project context. |
 | `docs/features/<slug>/README.md` | The agent, per story | Yes | The Vela Canvas, grown into the Build Report. |
 | `docs/rules/<table>.md` | The agent with the human, at design | Yes | The business rules of a table and their cases. |
 | `docs/adr/NNNN-<title>.md` | The agent with the human, at design | Yes | One architecture decision per file. |
@@ -22,6 +22,21 @@ It is for developers and reviewers who work in a project an agent has built. The
 solution. The CLI never reads it. The agent reads it and passes the values as flags, for example
 `vela plan --solution <uniquename>`, and never copies them into other files. For a new project the agent reads the
 prefix with `vela solution show <uniquename> --json` (read-only). See [Scaffold a solution](../guides/scaffold.md).
+
+Vela owns the front matter. The body is the pack's **project context**: what holds for the whole project and the
+agent cannot read from the org or the repo, in three sections that appear when a story first needs them.
+
+- **Overview:** purpose, users and the app they work in, scope, integrations, the languages the project supports.
+- **Conventions:** only where the project differs from Vela's naming, or Vela sets none, such as where the texts of
+  the messages users see live.
+- **Delivery:** the environment chain, the pipeline, who runs `vela apply`.
+
+[vela-grill](skills/vela-grill.md) writes it with you, in the story's commit (on a new project, once `vela init` has
+created the file): only your answers, each line with its source and date. The agent reads it before asking, so it
+never asks again what it answers. It never edits the front matter or your own text in the body, and a later answer
+replaces its line with a new date. Role names are the exception: they are asked for each story, and the file only
+proposes them, on one line marked as such. The project context never holds an environment URL, a secret, a person's
+name, or what the org or the repo already holds.
 
 ## `docs/features/<slug>/README.md`
 
