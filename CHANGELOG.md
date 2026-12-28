@@ -16,6 +16,10 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-28
+
+The project context lives in the body of `PROJECT.md`; the builder reuses the steps a table already has; a project without `PROJECT.md` gets it by hand, never `vela init`.
+
 ### Added
 
 - Project context: the body of `PROJECT.md` (Vela owns its front matter, allandecastro/vela#774) holds what is true
