@@ -96,7 +96,7 @@ skills: [vela-plan-review, vela-scaffold, vela-models, vela-plugin-authoring, ve
 <entities and attributes read/written, e.g. account.description (read + write)>
 
 ### A - Approach
-<stage, Sync vs Async and WHY (registration-rules); reuse vs new and WHY>
+<stage, Sync vs Async and WHY (registration-rules); the steps already on the table; reuse vs new and WHY>
 
 ### S - Structure
 <project, `vela add plugin` vs `vela add step`, new or reused service>

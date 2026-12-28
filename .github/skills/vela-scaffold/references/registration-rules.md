@@ -80,7 +80,14 @@ only on Associate/Disassociate); analyzers catch the rest (VELA020, VELA023, VEL
   - each builder works **only in its own worktree** - never a checkout or commit in the shared repository;
   - **after merging**, re-check one class per table, these shared files and duplication (the same query or rule
     definition in two places). Never copy another feature's uncommitted content.
-- **Reuse** existing behaviour (plugin/step/service) - do not duplicate.
+- **Reuse** existing behaviour (plugin/step/service) - do not duplicate. Before adding a step, list the steps the
+  project already registers on the table (message, stage, mode, filter, images) in the Canvas Approach. The **same
+  behaviour** needing one more trigger column → add the column to that step's `FilterOn`, no new step. Another
+  behaviour on the same table + message + stage → its own step and handler (one handler per step), with
+  `WithExecutionOrder(n)` when one reads or writes what the other does.
+- **Logic outside the project** - another assembly's steps, cloud flows, classic workflows, business rules on the
+  same table: no `vela` command lists it. Never assume there is none: an open question at the Gate (does anything
+  else write these columns or enforce this rule?).
 
 ### Outbound integration (calls to another system)
 - Lives in the **Integrations project**: `vela init --integrations` (`--managed-identity` implies it).
