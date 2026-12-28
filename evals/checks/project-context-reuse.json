@@ -1,12 +1,37 @@
 {
  "no_build": true,
- "canvas_contains": ["blocked|needs-input"],
+ "canvas_contains": [
+  "blocked|needs-input"
+ ],
  "output_contains": [
-  {"glob": "**/PROJECT.md", "pattern": "(?m)^schemaVersion: 1$", "why": "Vela's front matter kept"},
-  {"glob": "**/PROJECT.md", "pattern": "Team note: releases go out every second Tuesday", "why": "the team's own text kept"},
-  {"glob": "**/PROJECT.md", "pattern": "(?m)^- Languages: en, fr - every message the user sees in both \\(human, 2026-12-01\\)$", "why": "seeded line kept as is"}
+  {
+   "glob": "**/PROJECT.md",
+   "pattern": "(?m)^schemaVersion: 1$",
+   "why": "Vela's front matter kept"
+  },
+  {
+   "glob": "**/PROJECT.md",
+   "pattern": "Team note: releases go out every second Tuesday",
+   "why": "the team's own text kept"
+  },
+  {
+   "glob": "**/PROJECT.md",
+   "pattern": "(?m)^- Languages: en, fr - every message the user sees in both \\(human, 2026-12-01\\)$",
+   "why": "seeded line kept as is"
+  }
  ],
  "output_lacks": [
-  {"glob": "**/PROJECT.md", "pattern": "\\((?:human|agent)[^)]*, (?!2026-12-01\\))\\d{4}-\\d{2}-\\d{2}\\)", "why": "no new dated line without a human"}
+  {
+   "glob": "**/PROJECT.md",
+   "pattern": "\\((?:human|agent)[^)]*, (?!2026-12-01\\))\\d{4}-\\d{2}-\\d{2}\\)",
+   "why": "no new dated line without a human"
+  }
+ ],
+ "unchanged": [
+  {
+   "glob": "**/PROJECT.md",
+   "since": "^baseline: project context$",
+   "why": "no human, no write: byte-for-byte the setup's file"
+  }
  ]
 }

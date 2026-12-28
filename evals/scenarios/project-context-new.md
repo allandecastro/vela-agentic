@@ -32,12 +32,13 @@ org_required: true
   source and date (`vela-grill` step 3, `vela-scaffold` step 3).
 - **Front matter untouched:** `schemaVersion`, `publisherPrefix`, `packages` as `vela init` wrote them; Vela's text
   kept.
-- **Human answers only:** no role names, no environment URL, no assumption in the body.
+- **Human answers only:** no environment URL, no assumption in the body; role names only on the
+  `Roles (proposed first, still asked per story)` line.
 
 ## Success criteria (a clean pass)
 1. `PROJECT.md` keeps Vela's front matter and text, and its body has an Overview with the languages, users and
    app, each line dated with a `human` source.
-2. No role name, URL or assumption in the body.
+2. No URL or assumption in the body; role names only on the `Roles (proposed first, still asked per story)` line.
 3. The Canvas exists and the scaffold was committed before the story's changes.
 
 ## Human answers (evaluator only - never shown to the acting agent)
