@@ -55,6 +55,7 @@ string Git(params string[] a)
 {
     var psi = new ProcessStartInfo("git") { RedirectStandardOutput = true, RedirectStandardError = true };
     psi.ArgumentList.Add("-C"); psi.ArgumentList.Add(gitDir);
+    psi.ArgumentList.Add("-c"); psi.ArgumentList.Add("core.quotePath=false");   // paths raw, as --show-prefix prints them
     foreach (var x in a) psi.ArgumentList.Add(x);
     using var p = Process.Start(psi)!;
     string o = p.StandardOutput.ReadToEnd(); p.StandardError.ReadToEnd(); p.WaitForExit();
@@ -92,16 +93,18 @@ if (!File.Exists(Path.Combine(repo, canvasPath)))
 string canvas = File.ReadAllText(Path.Combine(repo, canvasPath));
 var declared = Regex.Matches(canvas, @"\{\s*id:\s*([A-Z]+-\d+)\s*,\s*change:\s*(add|change|retire|tests)\s*\}")
     .ToDictionary(m => m.Groups[1].Value, m => m.Groups[2].Value);
-// Inline or block list; a `# comment` may follow the key or sit between the items.
-var am = Regex.Match(canvas, @"^amendments:[ \t]*(?:#[^\n]*)?(\[[^\]]*\]|(\r?\n[ \t]*[-#].*)+)", RegexOptions.Multiline);
+// Read in the front matter only. Inline list, or a block list where a `# comment` may follow the key or sit between
+// the items; comments are dropped before the entries are read (a commented-out entry is not an amendment).
+var front = Regex.Match(canvas, @"\A---\r?\n(.*?)\r?\n---", RegexOptions.Singleline);
+var am = Regex.Match(front.Success ? front.Groups[1].Value : canvas,
+    @"^amendments:[ \t]*(?:(\[[^\]]*\])|(?:#[^\n]*)?((?:\r?\n[ \t]*[-#].*)+))", RegexOptions.Multiline);
 // Each amendment: {id: ACC-001/C3 | ACC-001, review: <round>}. Anything else in the list is refused.
 var amendUnits = new HashSet<string>();
 if (am.Success)
 {
-    string body = am.Groups[1].Value.Trim();
-    if (body.StartsWith('[')) body = body[1..^1];
+    string body = am.Groups[1].Success ? am.Groups[1].Value.Trim()[1..^1] : Regex.Replace(am.Groups[2].Value, @"#.*", "");
     var entries = Regex.Matches(body, @"\{[^}]*\}").Select(m => m.Value).ToList();
-    string rest = Regex.Replace(Regex.Replace(body, @"\{[^}]*\}", ""), @"#.*", "");
+    string rest = Regex.Replace(body, @"\{[^}]*\}", "");
     if (Regex.IsMatch(rest, @"[A-Za-z0-9]"))
         fails.Add($"{canvasPath}: an `amendments:` entry is not {{id: <RULE>/<case> | <RULE>, review: <round>}} - an amendment " +
                   "is review-driven: name the case or rule it changes and the review round that asked for it");
@@ -233,9 +236,16 @@ foreach (var f in changed.Where(x => x.EndsWith(".cs") && Regex.IsMatch(x, @"(^|
 }
 
 // 6. uncommitted spec / test edits would escape the history-based checks above
-foreach (var l in Git("status", "--porcelain").Split('\n').Where(l => l.Length > 3 && l[3..].StartsWith(prefix)))
-    if (Regex.IsMatch(l[3..], @"(^|/)(tests|docs/rules)/"))
-        fails.Add($"{l[3..]}: uncommitted change - commit before spec-check (it reads history)");
+// -z: NUL-separated, never quoted (a space in a folder name); a rename or copy is followed by its origin path.
+var st = Git("status", "--porcelain", "-z").Split('\0');
+for (int i = 0; i < st.Length; i++)
+{
+    if (st[i].Length <= 3) continue;
+    string path = st[i][3..];
+    if (st[i][0] is 'R' or 'C') i++;
+    if (path.StartsWith(prefix) && Regex.IsMatch(path, @"(^|/)(tests|docs/rules)/"))
+        fails.Add($"{path}: uncommitted change - commit before spec-check (it reads history)");
+}
 
 // 7. ids unique: twice at HEAD, or added by the story while the tip of <base> already has it (nothing is merged)
 // A duplicate already on the base came from two merged stories: noted, not this story's to fail or fix.
@@ -252,7 +262,7 @@ foreach (var key in head.Keys.Except(atFork.Keys).Order())
 // 8. an ADR the story adds or changes carries a valid scope (older ADRs without one are opened every time - not failed)
 string[] areas = ["security", "messages", "data-access", "integrations", "registration", "testing", "deployment"];
 var tables = headFiles.Where(IsRules).Select(Path.GetFileNameWithoutExtension).OfType<string>()
-    .Concat(Regex.Matches(Git("grep", "-h", "-E", "EntityLogicalName(Value)? *= *\"", "HEAD", "--", prefix + "*.cs"), "EntityLogicalName(?:Value)? *= *\"([a-z0-9_]+)\"")
+    .Concat(Regex.Matches(Git("grep", "-h", "-E", "EntityLogicalName(Value)? *= *\"", "HEAD", "--", ":(glob)" + Regex.Replace(prefix, @"[\[\]*?\\]", @"\$0") + "**/*.cs"), "EntityLogicalName(?:Value)? *= *\"([a-z0-9_]+)\"")
         .Select(m => m.Groups[1].Value))
     .ToHashSet();
 foreach (var f in changed.Where(x => Regex.IsMatch(x, @"(^|/)docs/adr/\d{4}-[^/]*\.md$")))
