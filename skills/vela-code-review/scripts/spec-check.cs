@@ -244,7 +244,7 @@ for (int i = 0; i < st.Length; i++)
 {
     if (st[i].Length <= 3) continue;
     var paths = new List<string> { st[i][3..] };
-    if (st[i][0] is 'R' or 'C' && i + 1 < st.Length) paths.Add(st[++i]);   // the origin of a rename or copy
+    if ((st[i][0] is 'R' or 'C' || st[i][1] is 'R' or 'C') && i + 1 < st.Length) paths.Add(st[++i]);   // origin of a rename/copy (index or worktree)
     foreach (var path in paths.Where(p => p.StartsWith(prefix) && Regex.IsMatch(p, @"(^|/)(tests|docs/rules)/")))
         fails.Add($"{path}: uncommitted change - commit before spec-check (it reads history)");
 }

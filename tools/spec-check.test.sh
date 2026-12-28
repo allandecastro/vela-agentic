@@ -220,6 +220,8 @@ canvas ""; adr "$(printf 'date: 2026-10-23\ndecision-makers: [human]\napplies-to
 expect 0 "project in a folder with glob characters: its generated models are read"
 sub_repo; canvas ""; git mv tests/T/AccountTests.cs src/P/AccountTests.cs
 expect 1 "project below the git root: uncommitted rename out of tests/" "app/tests/T/AccountTests.cs: uncommitted change"
+new_repo; canvas ""; mv tests/T/AccountTests.cs src/P/; git add -N src/P/AccountTests.cs
+expect 1 "worktree rename out of tests/ (intent-to-add)" "tests/T/AccountTests.cs: uncommitted change"
 new_repo; git rm -q -r docs/rules; commit norules; canvas ""; expect 0 "no registry: nothing to check" "nothing to check"
 new_repo; canvas ""; BASE=nope expect 2 "bad base" "not a commit"
 
