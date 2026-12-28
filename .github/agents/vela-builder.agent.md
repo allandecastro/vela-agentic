@@ -53,7 +53,8 @@ No skill is preloaded here. Load `using-vela` first with your **`skill` tool**, 
 7. **Implement** - `vela-plugin-authoring` (Custom API: `vela-custom-api`): generated models, `ctx.Service`
    (the step's user) to write - `ctx.SystemService` / `ctx.AsUser(id)` only when the Canvas says so;
    code to **green**.
-8. **Verify** - full suite green (OS-correct runner) **and** no analyzer (VELA00x) violations.
+8. **Verify** - full suite green (OS-correct runner) **and** no analyzer (VELA00x) violations; then the
+   `vela-plugin-testing` mutation checks (its step 6), one trace row each.
 9. **Review** - commit, then `vela-code-review` (dispatches `vela-reviewer`); append each round to
    `.vela-runs/<slug>/review.md` **whole**, every line from `Verdict:` to `End of vela-reviewer output.` - never
    abridged, shortened or "(full text in the session)": the session does not survive, this file and the Build

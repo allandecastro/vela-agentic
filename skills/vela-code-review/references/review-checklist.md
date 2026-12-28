@@ -140,7 +140,7 @@ if the pasted build output is clean they hold - don't re-litigate; a suppressed 
   generated `Roles` - **Required**; a role check on `systemuserroles.roleid` instead of `parentrootroleid` /
   `roletemplateid` - **Required** (fails outside the root business unit); a role or team rule where every refusal
   test runs with the role held by nobody, the refused user holds no generated role, no case has a caller with no role
-  of their own, no child business unit case, an early exit never passed, no trace row per caller filter removed
+  of their own, no child business unit case (when the check reads roles), an early exit never passed, no trace row per caller filter removed
   (with the failing tests), or
   a team path is never passed (no member of a team without the role) - **Required** (removing the caller filter
   stays green).

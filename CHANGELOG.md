@@ -23,8 +23,9 @@ All notable changes to Vela Agentic are documented here. The format is based on
   its own case (#145); a role or team rule's
   refusal runs with the role held by someone else, the refused user holding a generated role, each early exit passed
   and a child business unit, and each caller filter is removed once to see a test fail (#218, #183); a registration
-  edge the story keeps is a case (#183); after green, a mutation check per caller filter, on committed code,
-  restored with git. `vela-plan-review`
+  edge the story keeps is a case (#183); an equal case reaches each comparison past the earlier guards; after
+  green, on committed code, mutation checks (each guarded no-op, each caller filter, each comparison flipped),
+  restored with git, one trace row each. `vela-plan-review`
   writes these cases (a caller with no role of their own among them), and a rule's text, `Otherwise` included, agrees
   with every case and has a case per clause (#145); a regression found at the start is a Canvas decision citing the
   rule it keeps; `vela-code-review` flags each gap as Required. An ADR that limits what any story may do (SYSTEM,
@@ -32,6 +33,8 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ### Fixed
 
+- `spec-check` reads the Canvas `rules:` from its front matter only, comments dropped: a review finding that
+  quoted a declaration in the body crashed it. A rule declared twice with two different changes fails.
 - `spec-check`: a project one folder below the git root is read from the repository root; it reported "Vela.Plugins
   not found - restore first" and checked nothing. (#173)
 - `spec-check`: a `# comment` after `amendments:` or between its items no longer hides the list (the Canvas

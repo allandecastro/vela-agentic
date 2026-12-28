@@ -54,7 +54,7 @@ One case for each, from the Canvas's acceptance cases:
   PostOperation step, a caller with no rights at all is refused by the platform first, so that test proves nothing), refused with the
   rule's message; each early exit passed (a team path: the caller is in a team without X); a user in a **child
   business unit** when the check reads roles; each filter that excludes the caller - on every query that reads the
-  caller (a team path has two: membership and team roles) - is proven by a mutation check (step 5);
+  caller (a team path has two: membership and team roles) - is proven by a mutation check (step 6);
 - a registration edge the story **keeps** (a deployed filter, a "does not fire") is a case like a new one.
 
 **Runner:** **`PluginPipeline`**, the only harness - it runs the registration as Dataverse does (filters,
@@ -80,12 +80,14 @@ Announce: `Using vela-plugin-testing to <purpose>`.
 3. Write the full **Coverage** set.
 4. **RED first (mandatory):** behaviour cases **fail** for the right reason before any logic; a no-op case
    that passes at RED asserts the handler ran (`HandlerInvoked`) or is backed by a mutation check (guard/no-op
-   cases may pass - list them). **Commit the RED tests alone** (provable in git), then hand off.
-5. **After GREEN - mutation checks:** commit the code first, then for each guarded no-op case, each filter that
-   excludes the caller and each comparison flipped to its twin (`>` ↔ `>=`): edit the file in place, run, see a test fail, `git checkout -- <file>` - never a copy outside
-   the project. One trace row per check, with the failing tests' names.
-6. Run with the **OS-correct runner** (`references/harness-api.md`): Windows `dotnet test`; macOS/Linux
+   cases may pass - list them). **Commit the RED tests alone** (provable in git), then hand off; come back for
+   step 6 once green.
+5. Run with the **OS-correct runner** (`references/harness-api.md`): Windows `dotnet test`; macOS/Linux
    Mono + xunit console with `-parallel none`. Run every test assembly (`<P>.Integrations.Tests` too).
+6. **After GREEN - mutation checks:** commit the code first, then for each guarded no-op case, each filter that
+   excludes the caller and each comparison flipped to its twin (`>` ↔ `>=`): edit the file in place, run, see a
+   test fail, `git checkout -- <file>` - never a copy outside the project. One trace row per check, with the
+   failing tests' names.
 
 ## Tests carry their functional case
 
