@@ -24,8 +24,10 @@ All notable changes to Vela Agentic are documented here. The format is based on
   refusal runs with the role held by someone else, the refused user holding a generated role, each early exit passed
   and a child business unit, and each caller filter is removed once to see a test fail (#218, #183); a registration
   edge the story keeps is a case (#183); a mutation check edits in place and restores with git. `vela-plan-review`
-  writes these cases (a caller with no role among them), and a rule's text, `Otherwise` included, agrees with every
-  case and has a case per clause (#145); `vela-code-review` flags each gap as Required.
+  writes these cases (a caller with no role of their own among them), and a rule's text, `Otherwise` included, agrees
+  with every case and has a case per clause (#145); a regression found at the start is a Canvas decision citing the
+  rule it keeps; `vela-code-review` flags each gap as Required. An ADR that limits what any story may do (SYSTEM,
+  impersonation, an outbound call) is `applies-to: all`.
 
 ### Fixed
 

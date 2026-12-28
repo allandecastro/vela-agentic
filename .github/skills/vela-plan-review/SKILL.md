@@ -104,10 +104,10 @@ Announce: `Using vela-plan-review to grill the plan`.
      (registration-rules); the code documentation convention (plugin-authoring-api); SOLID/DRY; secrets →
      `WithSecureConfigFrom`, never code.
    - **Acceptance cases:** written as Given / When / Then, the DoD as concrete RED tests - primary behaviour, each edge, each applicable
-     gotcha; on Update "column not sent" vs "column cleared"; a `PluginPipeline` case when the step must
+     gotcha; on Update "column not sent" vs "column cleared" vs "re-sent empty while already empty"; a `PluginPipeline` case when the step must
      (not) fire or could re-trigger. **Every behaviour-changing assumption** is also a case. A boundary at each end
      (equal to the limit, one past it - a comparison with the previous value too); a rule "only X may ..." has
-     "someone else is X, the caller is not", "the caller has no role" and "nobody is X". A rule's Given / When / Then
+     "someone else is X, the caller is not", "the caller has no role of their own" and "nobody is X". A rule's Given / When / Then
      and `Otherwise` text agree with every one of its cases, and each clause has a case that fails without it.
 3. **Fill the Vela Canvas** (`references/build-report-template.md`): seven sections, `rules:` (add / change /
    retire, with ids), acceptance cases (the rule's case ids), assumptions, open questions - one line per
@@ -120,7 +120,8 @@ Announce: `Using vela-plan-review to grill the plan`.
    design - when a computed column is filled, what an image holds - and that neither Microsoft Learn nor Vela's docs
    state is an open question or a live check, not an assumption); a story that depends on a role
    says in `decisions:` why privileges cannot express it; a rule that refuses a value on Update records the
-   unchanged / lowered decision. Commit the Canvas + registry
+   unchanged / lowered decision; a regression found at the start is a `decisions:` entry citing the rule it breaks
+   (`{by: rule, what: "ACC-001 unchanged: the regression is fixed in the code"}`). Commit the Canvas + registry
    before any code or test commit (a fix to a regression found at the start included): that commit is the frozen
    spec the build is checked against.
 4. Flag the assumptions in one line and **continue** to `vela-scaffold` - unless a branch is a **business

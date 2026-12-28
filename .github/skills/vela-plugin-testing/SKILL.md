@@ -48,9 +48,12 @@ One case for each, from the Canvas's acceptance cases:
   contact), seeded **first** so a dropped filter would return it - otherwise the filter is untested;
 - an **authorisation** rule ("only X may ..."): the refused caller holds a **generated** role that is not X, and X is
   held **by someone else** (another user, a team the caller is not in) - a refusal where nobody holds X proves only
-  "nobody qualifies". Also: a caller with no role; each early exit passed (a team path: the caller is in a team
-  without X); a user in a **child business unit** when the check reads roles. Remove each filter that excludes the
-  caller once and see a test fail (record it in the trace);
+  "nobody qualifies". Also: a caller with **no role of their own** (rights only through a team without X - a caller
+  with no rights at all is stopped by the platform before the rule, so that test proves nothing), refused with the
+  rule's message; each early exit passed (a team path: the caller is in a team without X); a user in a **child
+  business unit** when the check reads roles. Remove each filter that excludes the caller once - on every query that
+  reads the caller (a team path has two: membership and team roles) - and see a test fail: one trace row per filter,
+  with the failing tests' names;
 - a registration edge the story **keeps** (a deployed filter, a "does not fire") is a case like a new one.
 
 **Runner:** **`PluginPipeline`**, the only harness - it runs the registration as Dataverse does (filters,

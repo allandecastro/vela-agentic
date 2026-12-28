@@ -80,7 +80,7 @@ acceptance_cases:         # the rule's cases, by id - each becomes a test carryi
   - "ACC-001/C2 Given a whitespace-only Description, When it is created, Then it is defaulted"
   - "ACC-001/C3 Given a non-empty Description, When it is created, Then it is left untouched"
 decisions:                # business decisions and who made them (vela-grill answers)
-  - {by: human, what: "'empty' means null or whitespace"}
+  - {by: human, what: "'empty' means null or whitespace"}   # by: human | adr | rule (a registry rule it keeps)
 assumptions:              # platform facts relied on, not decided by the human
   - "Create PreOperation edits of ctx.Request.Target are persisted with the record."
 open_questions: []
@@ -267,7 +267,8 @@ A changed decision is edited in place (or the ADR deleted); git keeps the histor
 [MADR](https://adr.github.io/madr/)'s, without `status` (acceptance = the merge, in git) plus the scope:
 `date` (last updated - a story that changes the ADR changes it), `decision-makers` (who decided: `human`, or
 `agent (<story slug>)`), `applies-to: all` (every story) or `scoped` with `tables` (logical names) and `areas`
-(`security`, `messages`, `data-access`, `integrations`, `registration`, `testing`, `deployment`). Agents open only
+(`security`, `messages`, `data-access`, `integrations`, `registration`, `testing`, `deployment`). A decision that
+limits what any story may do (running as SYSTEM, impersonation, an outbound call) is `all`. Agents open only
 the ADRs that touch the story, so the list stays cheap as it grows. `spec-check` validates the frontmatter of an
 ADR a story adds or changes.
 
