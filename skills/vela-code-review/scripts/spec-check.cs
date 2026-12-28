@@ -49,11 +49,12 @@ string Arg(string name, string? fallback = null)
 
 string repo = Arg("--repo", "."), baseRef = Arg("--base"), canvasPath = Arg("--canvas");
 var fails = new List<string>();
+string gitDir = repo;   // becomes the repository root below: a project may sit below it
 
 string Git(params string[] a)
 {
     var psi = new ProcessStartInfo("git") { RedirectStandardOutput = true, RedirectStandardError = true };
-    psi.ArgumentList.Add("-C"); psi.ArgumentList.Add(repo);
+    psi.ArgumentList.Add("-C"); psi.ArgumentList.Add(gitDir);
     foreach (var x in a) psi.ArgumentList.Add(x);
     using var p = Process.Start(psi)!;
     string o = p.StandardOutput.ReadToEnd(); p.StandardError.ReadToEnd(); p.WaitForExit();
@@ -69,7 +70,12 @@ if (Git("rev-parse", "--verify", "--quiet", baseRef + "^{commit}") == "")
     Console.WriteLine($"spec-check: base '{baseRef}' is not a commit in {repo} - nothing was checked");
     return 2;
 }
-string[] headFiles = Lines(Git("ls-tree", "-r", "--name-only", "HEAD"));
+// Paths from the repository root (git show <rev>:<path> reads them so), kept to the project's folder.
+string prefix = Git("rev-parse", "--show-prefix").Trim();
+string top = Git("rev-parse", "--show-toplevel").Trim();
+if (top != "") gitDir = top;
+string[] Mine(string s) => Lines(s).Where(f => f.StartsWith(prefix)).ToArray();
+string[] headFiles = Mine(Git("ls-tree", "-r", "--full-tree", "--name-only", "HEAD"));
 if (!headFiles.Any(IsRules))
 {
     Console.WriteLine("spec-check: no docs/rules/ registry in this project - nothing to check");
@@ -157,7 +163,7 @@ HashSet<string> ChangedIds(string before, string after)
     return b.Keys.Union(a.Keys).Where(k => b.GetValueOrDefault(k) != a.GetValueOrDefault(k)).ToHashSet();
 }
 
-string[] changed = Lines(Git("diff", "--name-only", $"{baseRef}...HEAD"));
+string[] changed = Mine(Git("diff", "--name-only", $"{baseRef}...HEAD"));
 
 // 1-2. registry sections
 foreach (var f in changed.Where(IsRules))
@@ -179,7 +185,7 @@ foreach (var f in changed.Where(IsRules))
 bool started = false;
 foreach (var c in Lines(Git("rev-list", "--reverse", $"{baseRef}..HEAD")))
 {
-    var files = Lines(Git("show", "--name-only", "--format=", c));
+    var files = Mine(Git("show", "--name-only", "--format=", c));
     var ids = files.Where(IsRules).SelectMany(x => ChangedUnits(Show(c + "^", x), Show(c, x))).ToHashSet();
     ids.ExceptWith(amendUnits);
     if (started && ids.Count > 0)
@@ -196,7 +202,7 @@ if (plumbing == null)
     return 2;
 }
 var cases = headFiles.Where(IsRules).SelectMany(f => Regex.Matches(Show("HEAD", f), @"\b[A-Z]+-\d+/C\d+\b").Select(m => m.Value)).ToHashSet();
-var forkFiles = Lines(Git("ls-tree", "-r", "--name-only", fork)).ToHashSet();
+var forkFiles = Mine(Git("ls-tree", "-r", "--full-tree", "--name-only", fork)).ToHashSet();
 foreach (var f in changed.Where(x => x.EndsWith(".cs") && Regex.IsMatch(x, @"(^|/)tests/")))
 {
     var before = Tests(forkFiles.Contains(f) ? Show(fork, f) : "");
@@ -227,7 +233,7 @@ foreach (var f in changed.Where(x => x.EndsWith(".cs") && Regex.IsMatch(x, @"(^|
 }
 
 // 6. uncommitted spec / test edits would escape the history-based checks above
-foreach (var l in Git("status", "--porcelain").Split('\n').Where(l => l.Length > 3))
+foreach (var l in Git("status", "--porcelain").Split('\n').Where(l => l.Length > 3 && l[3..].StartsWith(prefix)))
     if (Regex.IsMatch(l[3..], @"(^|/)(tests|docs/rules)/"))
         fails.Add($"{l[3..]}: uncommitted change - commit before spec-check (it reads history)");
 
@@ -245,8 +251,8 @@ foreach (var key in head.Keys.Except(atFork.Keys).Order())
 
 // 8. an ADR the story adds or changes carries a valid scope (older ADRs without one are opened every time - not failed)
 string[] areas = ["security", "messages", "data-access", "integrations", "registration", "testing", "deployment"];
-var tables = Lines(Git("ls-tree", "-r", "--name-only", "HEAD")).Where(IsRules).Select(Path.GetFileNameWithoutExtension).OfType<string>()
-    .Concat(Regex.Matches(Git("grep", "-h", "-E", "EntityLogicalName(Value)? *= *\"", "HEAD", "--", "*.cs"), "EntityLogicalName(?:Value)? *= *\"([a-z0-9_]+)\"")
+var tables = headFiles.Where(IsRules).Select(Path.GetFileNameWithoutExtension).OfType<string>()
+    .Concat(Regex.Matches(Git("grep", "-h", "-E", "EntityLogicalName(Value)? *= *\"", "HEAD", "--", prefix + "*.cs"), "EntityLogicalName(?:Value)? *= *\"([a-z0-9_]+)\"")
         .Select(m => m.Groups[1].Value))
     .ToHashSet();
 foreach (var f in changed.Where(x => Regex.IsMatch(x, @"(^|/)docs/adr/\d{4}-[^/]*\.md$")))
@@ -284,7 +290,7 @@ return fails.Count > 0 ? 1 : 0;
 Dictionary<string, string> IdsAt(string rev, List<string> dup)
 {
     var seen = new Dictionary<string, string>();
-    foreach (var f in Lines(Git("ls-tree", "-r", "--name-only", rev)))
+    foreach (var f in Mine(Git("ls-tree", "-r", "--full-tree", "--name-only", rev)))
     {
         var adr = Regex.Match(f, @"(^|/)docs/adr/(\d{4})-[^/]*\.md$");
         if (!adr.Success && !IsRules(f)) continue;

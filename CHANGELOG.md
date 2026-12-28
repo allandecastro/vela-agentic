@@ -18,6 +18,8 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ### Fixed
 
+- `spec-check`: a project one folder below the git root is read from the repository root; it reported "Vela.Plugins
+  not found - restore first" and checked nothing. (#173)
 - `spec-check`: a `# comment` after `amendments:` or between its items no longer hides the list (the Canvas
   template writes that comment), so the amendments it lists are read. (#159)
 - Review: a finding on a rule's text may be fixed in the build as a review-driven amendment (Canvas `amendments:`

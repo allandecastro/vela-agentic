@@ -173,6 +173,12 @@ new_repo; printf -- '---\n%s\n---\n# 0002 - Provider\n' "$OK" > docs/adr/0002-pr
 new_repo; printf -- '---\n%s\n---\n# 0002 - Provider\n' "$OK" > docs/adr/0002-provider.md; git add -A; git commit -qm a2; git branch -f main; canvas ""
   sed -i.bak 's/2026-10-23/2026-11-16/' docs/adr/0002-provider.md; rm docs/adr/*.bak; echo "Decision changed." >> docs/adr/0002-provider.md; commit edit; expect 0 "8 changed ADR with a new date"
 
+# A project one folder below the git root (#173): same checks, paths read from the root.
+sub_repo() { new_repo; mkdir app; git mv -k docs src tests app/; git commit -qm move; git branch -qf main; cd app; }
+sub_repo; canvas "{id: ACC-002, change: add}"; printf '\n### ACC-002 - New\nCases:\n  - ACC-002/C1 x\n' >> docs/rules/account.md; add_test NewTests ACC-002/C1; commit story
+expect 0 "project below the git root: clean (#173)"
+sub_repo; canvas ""; printf '\n### ACC-002 - New\nCases:\n  - ACC-002/C1 x\n' >> docs/rules/account.md; commit story
+expect 1 "project below the git root: undeclared rule (#173)" "app/docs/rules/account.md: rule ACC-002 added"
 new_repo; git rm -q -r docs/rules; commit norules; canvas ""; expect 0 "no registry: nothing to check" "nothing to check"
 new_repo; canvas ""; BASE=nope expect 2 "bad base" "not a commit"
 
