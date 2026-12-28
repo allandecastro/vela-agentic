@@ -27,11 +27,12 @@ One case for each, from the Canvas's acceptance cases:
 - a **transformation** (upper-case, trim...): already in form, fully not, and **mixed** (`abc` / `ABC` /
   `aBc-1`);
 - each **edge** (empty / null / invalid / boundary) - for text, `""`, `null` and whitespace-only are three
-  cases; a boundary, position or length guard at **each end** (a value equal to the limit and one past it; `@x.com`
-  and `user@`; the first and the last character);
+  cases; a boundary, position, length or match guard at **each end**: a value equal to the limit and one past it,
+  on **every branch that compares** (a comparison with the previous value too: raised, equal, lowered); `@x.com` and
+  `user@`; text before and after an exact match;
 - each **applicable gotcha** (`references/dataverse-gotchas.md`): image, filtering attribute,
   relationship scope, bulk `*Multiple`, async step (failure lands in `AsyncStepFailures`, not thrown);
-- on **Update**: column **not sent** vs **cleared** (sent as null) - different cases. A column that can't
+- on **Update**: column **not sent** vs **cleared** (sent as null) vs **re-sent empty while already empty** - different cases. A column that can't
   be cleared (`statecode`): "sent with the same value" instead. On **Create**, a filtered column sent as null
   is its own case too;
 - a **bug repro** covers the class of inputs, not only the reported value (a host with and without a dot);
@@ -75,7 +76,8 @@ Announce: `Using vela-plugin-testing to <purpose>`.
 3. Write the full **Coverage** set.
 4. **RED first (mandatory):** behaviour cases **fail** for the right reason before any logic; a no-op case
    that passes at RED asserts the handler ran (`HandlerInvoked`) or is backed by a mutation check (guard/no-op
-   cases may pass - list them). **Commit the RED tests alone** (provable in git), then hand off.
+   cases may pass - list them). A mutation check edits the file in place, runs the tests, then
+   `git checkout -- <file>` - never a copy outside the project. **Commit the RED tests alone** (provable in git), then hand off.
 5. Run with the **OS-correct runner** (`references/harness-api.md`): Windows `dotnet test`; macOS/Linux
    Mono + xunit console with `-parallel none`. Run every test assembly (`<P>.Integrations.Tests` too).
 

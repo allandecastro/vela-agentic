@@ -18,11 +18,14 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ### Changed
 
-- Tests that can fail: a boundary, position or length guard is tested at each end (#146); a role or team rule's
+- Tests that can fail: a boundary, position, length or match guard is tested at each end, on every branch that
+  compares, a comparison with the previous value included (#146); on Update, "re-sent empty while already empty" is
+  its own case (#145); a role or team rule's
   refusal runs with the role held by someone else, the refused user holding a generated role, each early exit passed
   and a child business unit, and each caller filter is removed once to see a test fail (#218, #183); a registration
-  edge the story keeps is a case (#183). `vela-plan-review` writes these cases, and a rule's text, `Otherwise`
-  included, agrees with every case (#145); `vela-code-review` flags each gap as Required.
+  edge the story keeps is a case (#183); a mutation check edits in place and restores with git. `vela-plan-review`
+  writes these cases (a caller with no role among them), and a rule's text, `Otherwise` included, agrees with every
+  case and has a case per clause (#145); `vela-code-review` flags each gap as Required.
 
 ### Fixed
 

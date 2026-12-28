@@ -53,8 +53,8 @@ When a finding is both drift and "misbehaves on a live org", the higher wins: **
 - Edge cases from the spec (empty / null / whitespace / boundary) handled, not just the happy path; a read
   of other rows tested without a non-matching row seeded, or a boundary, position or length guard tested at one end
   only - **Required** (a dropped filter or a flipped comparison stays green).
-- A rule whose Given / When / Then or `Otherwise` text disagrees with one of its cases - **Required** (back to design:
-  the human decides which is right).
+- A rule whose Given / When / Then or `Otherwise` text disagrees with one of its cases, or a clause no case tests -
+  **Required** (back to design: the human decides which is right). The review's checklist line names this check.
 - **Simulating the platform:** a plugin class in the test project that imitates platform behaviour, a hand-set
   `*_base` in a test, `SharedVariables` passed between steps or a re-read of the target where a pre/post image
   would do, or a test whose only purpose covers an unverified platform assumption - **Required**.
@@ -135,8 +135,9 @@ if the pasted build output is clean they hold - don't re-litigate; a suppressed 
   `harness-api.md`); a role name, role GUID or privilege list written by hand (tests or code) instead of the
   generated `Roles` - **Required**; a role check on `systemuserroles.roleid` instead of `parentrootroleid` /
   `roletemplateid` - **Required** (fails outside the root business unit); the refusal tests of a role or team rule
-  run with the role held by nobody, the refused user holds no generated role, or a team path is never passed (no
-  member of a team without the role) - **Required** (removing the caller filter stays green).
+  run with the role held by nobody, the refused user holds no generated role, no case has a caller with no role, or
+  a team path is never passed (no member of a team without the role) - **Required** (removing the caller filter
+  stays green).
 - **Secrets:** a secret in code or unsecure config (`WithUnsecureConfig`) - **Critical**; use
   `.WithSecureConfigFrom("Name")` or a secret store. A secure-config value the behaviour depends on must
   be proven by a test that supplies it (`WithSecureConfig(name, value)`) and asserts it reaches the call;
