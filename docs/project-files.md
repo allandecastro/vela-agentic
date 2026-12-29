@@ -11,7 +11,7 @@ It is for developers and reviewers who work in a project an agent has built. The
 | Path | Written by | Committed | Holds |
 | --- | --- | --- | --- |
 | `PROJECT.md` | `vela init` (front matter); the agent with the human (body) | Yes | The publisher prefix and each package's solution; the project context. |
-| `docs/changes/<slug>/README.md` | The agent, per story | Yes | The Vela Canvas, grown into the Build Report. |
+| `docs/changes/<slug>/README.md` | The agent, per change | Yes | The Vela Canvas, grown into the Build Report. |
 | `docs/rules/<table>.md` | The agent with the human, at design | Yes | The business rules of a table and their cases. |
 | `docs/adr/NNNN-<title>.md` | The agent with the human, at design | Yes | One architecture decision per file. |
 | `.vela-runs/<slug>/` | The agent, during the run | No | The run trace, the review output and `plan.json`. |

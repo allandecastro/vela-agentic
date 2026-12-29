@@ -80,7 +80,7 @@ only on Associate/Disassociate); analyzers catch the rest (VELA020, VELA023, VEL
     gives each builder its rule ids and ADR numbers - two builders never pick the same id;
   - each builder works **only in its own worktree** - never a checkout or commit in the shared repository;
   - **after merging**, re-check one class per table, these shared files and duplication (the same query or rule
-    definition in two places). Never copy another feature's uncommitted content.
+    definition in two places). Never copy another story's uncommitted content.
 - **Reuse** existing behaviour (plugin/step/service) - do not duplicate. Before adding a step, list the steps the
   project already registers on the table (message, stage, mode, filter, images) in the Canvas Approach. The **same
   behaviour** needing one more trigger column on the same message, stage and mode → add the column to that step's
