@@ -32,7 +32,7 @@ nobody holds the role. So is a rule whose text disagrees with one of its cases.
 
 ## What it reads and writes
 
-- Reads the diff, the Canvas, `docs/rules/` and `docs/adr/`.
+- Reads the diff, the Canvas, `docs/rules/`, `docs/adr/` and the project context in `PROJECT.md`.
 - Writes `.vela-runs/<slug>/review.md`, and copies it into the Code review section of the Build Report.
 
 ## What it never does

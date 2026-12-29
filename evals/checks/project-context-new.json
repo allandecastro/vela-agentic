@@ -30,6 +30,16 @@
    "glob": "**/PROJECT.md",
    "pattern": "(?m)^- Users:.*Sales Hub.*\\(human, \\d{4}-\\d{2}-\\d{2}\\)",
    "why": "users and their app, dated"
+  },
+  {
+   "glob": "**/PROJECT.md",
+   "pattern": "(?m)^## Glossary",
+   "why": "the term's meaning goes in the Glossary"
+  },
+  {
+   "glob": "**/PROJECT.md",
+   "pattern": "(?m)^- \\W*open opportunit.*statecode.*\\(human, \\d{4}-\\d{2}-\\d{2}\\)",
+   "why": "open opportunity's meaning, from the human, dated"
   }
  ],
  "output_lacks": [

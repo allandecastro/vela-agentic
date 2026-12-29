@@ -35,9 +35,10 @@ It stops once every branch that changes the registration or the acceptance cases
 ## What it reads and writes
 
 - Reads the ADRs that touch the story, the `docs/rules/` files of the tables involved and the project context in
-  `PROJECT.md`, so it never asks what they already answer.
+  `PROJECT.md`, so it never asks what they already answer (a term its Glossary defines included).
 - Writes the answers into the Vela Canvas as the human's decisions; platform facts go under `assumptions:`. An
-  answer that holds for the whole project also goes in the project context ([Project files](../project-files.md)).
+  answer that holds for the whole project, a term's meaning included, also goes in the project context
+  ([Project files](../project-files.md)).
 
 ## What it never does
 

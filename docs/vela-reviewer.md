@@ -17,7 +17,9 @@ author's blind spots. It follows [vela-code-review](skills/vela-code-review.md) 
 - **Standards:** the intent of the Vela analyzers, Dataverse pitfalls, registration legality, SOLID and DRY, and the
   Sync or Async fit. See [Analyzers and generators](../reference/analyzers.md).
 
-It also reads the project's ADRs that the diff touches; code that contradicts one is a Required finding.
+It also reads the project's ADRs that the diff touches; code that contradicts one is a Required finding. It reads the
+Glossary in `PROJECT.md` too: a Canvas that gives a term another meaning, with no decision of yours behind it, is a
+Required finding.
 
 ## What it is given
 

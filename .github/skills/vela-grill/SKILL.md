@@ -66,8 +66,9 @@ Announce: `Using vela-grill to resolve the story`.
 3. Record answers in the Vela Canvas (`references/build-report-template.md`) as the human's decisions;
    platform facts (`references/registration-rules.md`, `references/dataverse-gotchas.md`) go under
    `assumptions:`. An answer that holds for the whole project (purpose, users, app, scope, integrations,
-   languages, a naming convention, delivery) also goes in the project context, with its source and date
-   (template: `references/build-report-template.md`) - the human's answers only. No `PROJECT.md` yet (a new
+   languages, a naming convention, delivery; a term's meaning - the Glossary, unless the human scopes it to the
+   story) also goes in the project context, with its source and date (template:
+   `references/build-report-template.md`) - the human's answers only. No `PROJECT.md` yet (a new
    project): they stay in the Canvas `decisions:`, and `vela-scaffold` adds them once `vela init` wrote it.
 4. Hand back to `vela-plan-review` to finish the Canvas, then continue (`vela-scaffold`).
 

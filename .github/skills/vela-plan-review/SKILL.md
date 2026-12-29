@@ -36,8 +36,8 @@ Announce: `Using vela-plan-review to grill the plan`.
    and the project context (the body of `PROJECT.md`), and follow every one; an architecture decision the story
    raises and no ADR covers (what qualifies: `references/build-report-template.md`) is asked once and written
    as a new ADR in the story's commit. A rule id or ADR number is taken from the latest base branch
-   (`git fetch` first); spec-check fails on a duplicate after merge. A story that contradicts an ADR is
-   a question, like a rule conflict.
+   (`git fetch` first); spec-check fails on a duplicate after merge. A story that contradicts an ADR, or
+   uses a term against its Glossary line in the project context, is a question, like a rule conflict.
    **Scope:** every behaviour in the Canvas traces to the story text or a human answer. A provided draft or
    existing code is material to reuse, not spec: what it adds beyond the story is dropped or becomes a question.
 2. **Grill it** (unanswered → assumption or open question). Decisions and legal matrix:

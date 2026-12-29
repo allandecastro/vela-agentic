@@ -307,9 +307,15 @@ a story first needs it, never generated wholesale.
   story)` line, never in another line.
 - **Edited** only below Vela's text: never the front matter, never the team's own text. A later answer that changes a
   line replaces it, with the new date (git keeps the history).
-- **Re-checked** before it is relied on, when a read-only command can confirm it; a mismatch is a question.
+- **Re-checked** before it is relied on, when a read-only command can confirm it (a Glossary column against the
+  generated models, once its table is generated); a mismatch is a question.
+- **Glossary:** a story term's meaning (`vela-grill`'s Meaning answer) - the term, the Dataverse element it means,
+  and the table when the word means different things on different tables. A Meaning answer goes there unless the
+  human scopes it to the story; a term the element's display name already says is not a line. A story that
+  uses a term against its line is a question, like a rule conflict. Never a role (the `Roles` line).
 - **Never in it:** an environment URL (per user), a secret, a person's name (write the role), what the org or the
-  repo already holds (installed apps, provisioned languages, package ids, tables, privileges), or a decision an ADR
+  repo already holds (installed apps, provisioned languages, package ids, tables, privileges - the models hold
+  columns and labels, not what a business word means), or a decision an ADR
   records (the ADR is its home).
 
 ```markdown
@@ -325,6 +331,11 @@ a story first needs it, never generated wholesale.
 <only where the project differs from Vela, or Vela sets none>
 - Message texts: a Dataverse labels table (human, 2026-11-03)
 - Custom API classes: no Plugin suffix (human, 2026-11-03)
+
+## Glossary
+- customer (work order) → msdyn_workorder.msdyn_serviceaccount, not msdyn_billingaccount (human, 2026-11-03)
+- urgent → msdyn_workorder.msdyn_priority = Urgent (human, 2026-11-03)
+- status (work order) → msdyn_workorder.msdyn_systemstatus, not statuscode (human, 2026-11-03)
 
 ## Delivery
 - Environments: dev → test → prod, deployed by the release pipeline (human, 2026-11-03)

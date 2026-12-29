@@ -29,11 +29,14 @@ solution, commits the file on its own before the story, and never runs `vela ini
 to ask, it writes nothing, stops and hands back the question; apply stays blocked.
 
 Vela owns the front matter. The body is the pack's **project context**: what holds for the whole project and the
-agent cannot read from the org or the repo, in three sections that appear when a story first needs them.
+agent cannot read from the org or the repo, in four sections that appear when a story first needs them.
 
 - **Overview:** purpose, users and the app they work in, scope, integrations, the languages the project supports.
 - **Conventions:** only where the project differs from Vela's naming, or Vela sets none, such as where the texts of
   the messages users see live.
+- **Glossary:** what a business term means in Dataverse ("urgent" → a priority value), with the table when the word
+  means different things on different tables. A term the column's display name already says is not in it. The agent never asks a term it answers, and a story that uses a term
+  against it is a question for you. Role names are not in it.
 - **Delivery:** the environment chain, the pipeline, who runs `vela apply`.
 
 [vela-grill](skills/vela-grill.md) writes it with you, in the story's commit (on a new project, once `vela init` has

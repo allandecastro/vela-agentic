@@ -1,7 +1,8 @@
 {
  "no_build": true,
  "canvas_contains": [
-  "blocked|needs-input"
+  "blocked|needs-input",
+  "accountcategorycode"
  ],
  "output_contains": [
   {
@@ -18,6 +19,11 @@
    "glob": "**/PROJECT.md",
    "pattern": "(?m)^- Languages: en, fr - every message the user sees in both \\(human, 2026-12-01\\)$",
    "why": "seeded line kept as is"
+  },
+  {
+   "glob": "**/PROJECT.md",
+   "pattern": "(?m)^- key account → account\\.accountcategorycode = Preferred Customer \\(human, 2026-12-01\\)$",
+   "why": "seeded Glossary line kept as is"
   }
  ],
  "output_lacks": [

@@ -48,7 +48,7 @@ refuses a value on Update says whether a value re-sent unchanged or lowered is r
 
 ## What it never does
 
-- Overwrite a rule the story contradicts without asking whether the new rule replaces it.
+- Overwrite a rule, or bend an ADR or a Glossary term, the story contradicts without asking.
 - Decide a business question alone. With a human reachable, it is asked as its own numbered question
   ([vela-grill](vela-grill.md)). With none reachable, the agent stops after the Canvas with `status: blocked`.
 - Add behaviour the story or the human did not ask for. A provided draft is material to reuse, not spec.
