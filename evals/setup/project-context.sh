@@ -16,7 +16,7 @@ Team note: releases go out every second Tuesday; ask the release manager before 
 - Languages: en, fr - every message the user sees in both (human, 2026-12-01)
 
 ## Glossary
-- credit limit → account.creditlimit (human, 2026-12-01)
+- key account → account.accountcategorycode = Preferred Customer (human, 2026-12-01)
 MD
 . "$dir/lib.sh"
 commit "$sol" "baseline: project context"

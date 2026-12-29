@@ -38,7 +38,7 @@
   },
   {
    "glob": "**/PROJECT.md",
-   "pattern": "(?mi)^- open opportunit.*statecode.*\\(human, \\d{4}-\\d{2}-\\d{2}\\)",
+   "pattern": "(?m)^- \\W*open opportunit.*statecode.*\\(human, \\d{4}-\\d{2}-\\d{2}\\)",
    "why": "open opportunity's meaning, from the human, dated"
   }
  ],

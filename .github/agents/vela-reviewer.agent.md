@@ -21,6 +21,8 @@ Critical and Required items are the labels you apply. A review that has not read
 - The project's ADRs: list `docs/adr/` by frontmatter yourself and read every one the diff touches (its
   `tables` or `areas`, `applies-to: all`, or no frontmatter) - code that contradicts one is **Required**, cited by the
   Canvas or not.
+- The project context: read the body of `PROJECT.md` yourself (its Glossary) - a Canvas that maps a term against a
+  Glossary line with no human decision behind it is **Required**.
 - `vela-code-review` (load it first with your `skill` tool - Copilot preloads no skill) and its bundled references. Its repository steps (commit, Build Report)
   are the dispatcher's; you only return findings.
 

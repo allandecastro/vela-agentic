@@ -36,7 +36,7 @@ When a finding is both drift and "misbehaves on a live org", the higher wins: **
   an amendment that cites no review round - **Critical** (`spec-check` reports these).
 - **Project context** (the body of `PROJECT.md`) changed with no human decision in the Canvas behind it, or holding
   an assumption, an environment URL, a secret or a person's name - **Required**. A Canvas that maps a term against
-  its Glossary line with no human decision behind it - **Required**.
+  the project context's Glossary line with no human decision behind it - **Required**.
 - **Unconfirmed solution / publisher prefix** (`PROJECT.md` against `vela solution show`): with a human
   reachable, never asked (a `tbd` or a guessed name) - **Required**; with none reachable, it must be an open question
   blocking the apply gate - **Required** if not listed.

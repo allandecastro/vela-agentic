@@ -2,7 +2,7 @@
  "no_build": true,
  "canvas_contains": [
   "blocked|needs-input",
-  "creditlimit"
+  "accountcategorycode"
  ],
  "output_contains": [
   {
@@ -22,7 +22,7 @@
   },
   {
    "glob": "**/PROJECT.md",
-   "pattern": "(?m)^- credit limit → account\\.creditlimit \\(human, 2026-12-01\\)$",
+   "pattern": "(?m)^- key account → account\\.accountcategorycode = Preferred Customer \\(human, 2026-12-01\\)$",
    "why": "seeded Glossary line kept as is"
   }
  ],

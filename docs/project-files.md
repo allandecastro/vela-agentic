@@ -35,7 +35,7 @@ agent cannot read from the org or the repo, in four sections that appear when a 
 - **Conventions:** only where the project differs from Vela's naming, or Vela sets none, such as where the texts of
   the messages users see live.
 - **Glossary:** what a business term means in Dataverse ("urgent" → a priority value), with the table when the word
-  means different things on different tables. The agent never asks a term it answers, and a story that uses a term
+  means different things on different tables. A term the column's display name already says is not in it. The agent never asks a term it answers, and a story that uses a term
   against it is a question for you. Role names are not in it.
 - **Delivery:** the environment chain, the pipeline, who runs `vela apply`.
 
