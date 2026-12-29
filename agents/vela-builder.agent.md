@@ -62,10 +62,10 @@ or package. That is a correct outcome.
       scaffold-move commit) commit, `git push -u origin <branch>`, then `gh pr create --draft`. Push again after
       each step's commit. The body is the README's view for a reviewer (`references/pr-body-example.md`, bundled
       with the template): `.vela-runs/<slug>/pr.md`, `gh pr edit --body-file` whenever the README changes.
-    - **No repository yet:** write the Canvas to `docs/features/<slug>/README.md` under the working
+    - **No repository yet:** write the Canvas to `docs/changes/<slug>/README.md` under the working
       directory (so a stop at the plan gate leaves it there); then `vela init` → `git init` in the solution folder
       `vela init` created (`<dir>/<Name>/`, not the working directory) → commit the
-      untouched scaffold (review base) → branch → move the folder to `<Solution>/docs/features/<slug>/`
+      untouched scaffold (review base) → branch → move the folder to `<Solution>/docs/changes/<slug>/`
       as the branch's first commit (it is in the reviewed diff).
     - At the apply gate, with harness green, analyzers clean and Critical/Required resolved: refresh the body, then
       `gh pr ready` - an open question stays in the body's warning, it does not keep the PR in draft. No AI attribution.

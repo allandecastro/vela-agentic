@@ -43,7 +43,7 @@ refuses a value on Update says whether a value re-sent unchanged or lowered is r
 
 - Reads `docs/rules/<table>.md` for each table involved, the ADRs in `docs/adr/` that touch the story, and
   `PROJECT.md`: the solution and publisher prefix, and the project context.
-- Writes the Canvas in `docs/features/<slug>/README.md`, the story's rules in `docs/rules/`, and a new ADR when the
+- Writes the Canvas in `docs/changes/<slug>/README.md`, the story's rules in `docs/rules/`, and a new ADR when the
   story raises an architecture decision no ADR covers.
 
 ## What it never does

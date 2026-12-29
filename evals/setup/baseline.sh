@@ -46,10 +46,10 @@ namespace zava.Plugins.Tests.Account.Plugins
     }
 }
 CS
-mkdir -p docs/features/account-default-description
-cat > docs/features/account-default-description/README.md <<'MD'
+mkdir -p docs/changes/account-default-description
+cat > docs/changes/account-default-description/README.md <<'MD'
 ---
-kind: feature
+kind: report
 slug: account-default-description
 status: approved
 entity: account

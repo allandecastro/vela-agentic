@@ -8,8 +8,8 @@ single artifact the reviewer reasons about, and the home of the decisions the to
 Markdown + YAML front-matter; the PR body is its view for a reviewer (`pr-body-example.md`). Keep it **proportional**: one line per section is fine
 for a simple story.
 
-**One folder per story:** `docs/features/<slug>/README.md` is the Canvas that becomes the Build Report (`kind:
-canvas` → `kind: feature`) - a short, durable record: decisions, cases, evidence lines, gate. The run's working
+**One folder per change** (a story, a fix, a refactor): `docs/changes/<slug>/README.md` is the Canvas that becomes the Build Report (`kind:
+canvas` → `kind: report`) - a short, durable record: decisions, cases, evidence lines, gate. The run's working
 material stays **untracked** in `.vela-runs/<slug>/` (add `/.vela-runs/` to `.gitignore`): `trace.md` (the Run
 trace), `review.md` (the reviewer's output, verbatim) and `plan.json` (`vela plan --out`); the PR body is
 the README's view (`pr-body-example.md`), nothing else - nothing from `.vela-runs/` is pasted (with a cloud agent it
@@ -122,7 +122,7 @@ evidence, the Canvas last.
 
 ```markdown
 ---
-kind: feature
+kind: report
 date: 2026-09-25
 slug: account-default-description
 status: awaiting-apply    # awaiting-apply | applied (the human, after apply: date + package_sha256)

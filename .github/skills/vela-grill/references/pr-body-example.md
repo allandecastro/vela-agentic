@@ -2,7 +2,7 @@
 
 # Pull request body - a worked example
 
-The README (`docs/features/<slug>/README.md`) is the record; the pull request body is its **view for a reviewer**:
+The README (`docs/changes/<slug>/README.md`) is the record; the pull request body is its **view for a reviewer**:
 what changes and why first, the gate and what is open next, the evidence folded. Write it to `.vela-runs/<slug>/pr.md`
 from the README and push it with `gh pr edit --body-file` each time the README changes - never hand-edit the body
 alone. The project has a `.github/pull_request_template.md`: fill its sections with this content instead.
@@ -87,7 +87,7 @@ The README's R, E, A, S, O, N, S sections.
 <details><summary>Front matter</summary>
 
 ```yaml
-kind: feature
+kind: report
 slug: account-credit-limit-sales-manager-guard
 status: awaiting-apply
 # ... the README's front matter, unchanged
