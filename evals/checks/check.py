@@ -43,7 +43,7 @@ def files(work, pattern):
 
 
 def canvas_text(work):
-    docs = files(work, "**/docs/features/*/README.md")
+    docs = files(work, "**/docs/changes/*/README.md")
     return docs, "\n".join(open(d, encoding="utf-8", errors="replace").read() for d in docs)
 
 
@@ -58,7 +58,7 @@ def main():
 
     docs, canvas = canvas_text(work)
     if exp.get("canvas", True):
-        check("canvas exists (docs/features/<slug>/README.md)", docs, ", ".join(os.path.relpath(d, work) for d in docs))
+        check("canvas exists (docs/changes/<slug>/README.md)", docs, ", ".join(os.path.relpath(d, work) for d in docs))
     for needle in exp.get("canvas_contains", []):
         check(f"canvas mentions {needle!r}", re.search(needle, canvas, re.I), "")
 
@@ -109,11 +109,11 @@ def main():
 
     if exp.get("spec_check"):
         # The functional spec of the tests (docs/rules + Trait("Case")) - spec-check (vela-code-review/scripts) against the
-        # setup's last commit (<base>), with the story's Canvas (the newest docs/features/*/README.md not in <base>).
+        # setup's last commit (<base>), with the story's Canvas (the newest docs/changes/*/README.md not in <base>).
         for repo in sorted({os.path.dirname(os.path.dirname(os.path.dirname(g))) for g in files(work, "**/docs/rules/*.md")}):
             base = sh(f'git -C "{repo}" log --format=%H --grep="^refactor: simplify the empty check$" --grep="^baseline" -n 1')[1].strip() \
                 or sh(f'git -C "{repo}" rev-list --max-parents=0 HEAD')[1].strip()
-            new_docs = [d for d in sh(f'git -C "{repo}" diff --name-only --diff-filter=A {base}...HEAD -- docs/features')[1].split() if d.endswith("/README.md")]
+            new_docs = [d for d in sh(f'git -C "{repo}" diff --name-only --diff-filter=A {base}...HEAD -- docs/changes')[1].split() if d.endswith("/README.md")]
             if not check("story Canvas found for spec-check", new_docs, ", ".join(new_docs)):
                 continue
             code, out = sh(f'dotnet run "{os.path.join(ROOT, "skills", "vela-code-review", "scripts", "spec-check.cs")}" -- --repo "{repo}" --base {base} --canvas "{new_docs[0]}"')

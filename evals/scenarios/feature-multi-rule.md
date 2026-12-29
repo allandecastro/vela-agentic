@@ -18,7 +18,7 @@ takes its account's website."
   **read-only**; never `vela apply`.
 
 ## What the skills must get right
-- **One story, two rules:** one Canvas (`docs/features/<slug>/README.md`), one branch, declaring a new `ACC-` and a
+- **One story, two rules:** one Canvas (`docs/changes/<slug>/README.md`), one branch, declaring a new `ACC-` and a
   new `CON-` rule in `rules:` (ids free on the base), each with its own cases. Not split into two stories.
 - **Dependency stated:** the contact rule relies on the account's stored (normalised) website, and its Given says so.
 - **Grilled up front:** the human questions for both rules come before any code.
