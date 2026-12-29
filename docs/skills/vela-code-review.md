@@ -46,4 +46,4 @@ nobody holds the role. So is a rule whose text disagrees with one of its cases.
 Why `spec-check` exists, what each failure means and how to fix it, and how to run it in your own CI:
 [The spec check](../spec-check.md).
 
-Source: [`skills/vela-code-review/SKILL.md`](https://github.com/allandecastro/vela-agentic/blob/v0.16.0/skills/vela-code-review/SKILL.md).
+Source: [`skills/vela-code-review/SKILL.md`](https://github.com/allandecastro/vela-agentic/blob/v0.17.0/skills/vela-code-review/SKILL.md).
