@@ -16,6 +16,10 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-29
+
+A change's folder is `docs/changes/<slug>/` and its Build Report `kind: report` (breaking: rename `docs/features/` and `kind: feature` in a project that has them); a Glossary in the project context.
+
 ### Added
 
 - A **Glossary** section in the project context (the body of `PROJECT.md`): what a business term means in Dataverse,
