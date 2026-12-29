@@ -16,8 +16,6 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ## [Unreleased]
 
-## [Unreleased]
-
 ### Changed
 
 - **Breaking:** a change's folder is `docs/changes/<slug>/` (was `docs/features/<slug>/`), and its Build Report is
