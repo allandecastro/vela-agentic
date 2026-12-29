@@ -38,7 +38,8 @@ Announce: `Using vela-grill to resolve the story`.
    yours (or assumptions). A business value nobody raised (e.g. which Inactive status reason) may take the
    platform default as an assumption. Ask every edge value that changes an acceptance case (scope,
    empty/malformed input) before ending.
-   - Meaning: which column/table (standard or custom) does each story term mean?
+   - Meaning: which column/table (standard or custom) does each story term mean? (A term the project context's
+     Glossary answers is not asked.)
    - Direction: which record drives the change, which is written, via which lookup/relationship?
    - Trigger: which message, which attribute? Do **other events** (delete, re-parent, bulk) reach the
      same outcome - in scope?
@@ -66,7 +67,7 @@ Announce: `Using vela-grill to resolve the story`.
 3. Record answers in the Vela Canvas (`references/build-report-template.md`) as the human's decisions;
    platform facts (`references/registration-rules.md`, `references/dataverse-gotchas.md`) go under
    `assumptions:`. An answer that holds for the whole project (purpose, users, app, scope, integrations,
-   languages, a naming convention, delivery) also goes in the project context, with its source and date
+   languages, a naming convention, delivery, a term's meaning - the Glossary) also goes in the project context, with its source and date
    (template: `references/build-report-template.md`) - the human's answers only. No `PROJECT.md` yet (a new
    project): they stay in the Canvas `decisions:`, and `vela-scaffold` adds them once `vela init` wrote it.
 4. Hand back to `vela-plan-review` to finish the Canvas, then continue (`vela-scaffold`).

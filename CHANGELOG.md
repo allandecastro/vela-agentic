@@ -16,6 +16,13 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ## [Unreleased]
 
+### Added
+
+- A **Glossary** section in the project context (the body of `PROJECT.md`): what a business term means in Dataverse,
+  with the table when the word is ambiguous. `vela-grill` never asks a term it answers and records a confirmed
+  meaning there; `vela-plan-review` treats a story that uses a term against it as a question; `vela-code-review`
+  flags a Canvas mapping that contradicts it. (#227)
+
 ### Changed
 
 - **Breaking:** a change's folder is `docs/changes/<slug>/` (was `docs/features/<slug>/`), and its Build Report is
