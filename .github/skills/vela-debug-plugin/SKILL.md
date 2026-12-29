@@ -76,7 +76,7 @@ instrument → fix → regression-test - not trial and error.
    (each is a change the human must re-verify); the rest is a follow-up. Red now green and kept; full suite green.
 9. **Back to the build loop:** load `vela-code-review` and follow it, **then** load `vela-apply` and follow it
    (through the preview) - don't redo their steps from memory. Then the Build Report in the Canvas
-   (`docs/features/<slug>/README.md`); stop at the apply gate.
+   (`docs/changes/<slug>/README.md`); stop at the apply gate.
 10. **Faulty org unreachable:** the gate also names **that** org with the exact commands to run there, e.g.
    `vela inspect --url <faulty org>`, `vela plan --package <nupkg> --solution <uniquename> --url <faulty org>
    --detailed-exitcode`, `vela logs --type <PluginType> --since 1d --url <faulty org>`.

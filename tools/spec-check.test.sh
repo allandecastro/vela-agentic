@@ -34,7 +34,7 @@ namespace T
 
 # A base project: rule ACC-001 (case C1), its test, an ADR. Then branch `story` with a Canvas.
 new_repo() {
-    R="$TMP/r$RANDOM$RANDOM"; mkdir -p "$R"/{docs/rules,docs/adr,docs/features/s,src/P,tests/T}; cd "$R"
+    R="$TMP/r$RANDOM$RANDOM"; mkdir -p "$R"/{docs/rules,docs/adr,docs/changes/s,src/P,tests/T}; cd "$R"
     git init -q -b main; git config user.email t@t; git config user.name t
     printf '<Project><ItemGroup><PackageReference Include="Vela.Plugins" Version="%s" /></ItemGroup></Project>\n' "$VELA_PLUGINS" > src/P/P.csproj
     printf '# Rules - account\n\n### ACC-001 - Default description\nGiven no description When created Then defaulted\nCases:\n  - ACC-001/C1 empty -> defaulted\nTests: AccountTests\n' > docs/rules/account.md
@@ -43,10 +43,10 @@ new_repo() {
     echo "class P {}" > src/P/P.cs
     git add -A; git commit -qm base; git checkout -qb story
 }
-canvas() { printf -- "---\nkind: canvas\nrules: [%s]\namendments: [%s]\n---\n" "$1" "${2:-}" > docs/features/s/README.md; git add -A; git commit -qm canvas; }
+canvas() { printf -- "---\nkind: canvas\nrules: [%s]\namendments: [%s]\n---\n" "$1" "${2:-}" > docs/changes/s/README.md; git add -A; git commit -qm canvas; }
 commit() { git add -A; git commit -qm "$1"; }
 expect() {  # expect <exit> <name> [grep]
-    out="$(dotnet run "$SPEC" -- --base "${BASE:-main}" --canvas docs/features/s/README.md 2>&1)"; code=$?
+    out="$(dotnet run "$SPEC" -- --base "${BASE:-main}" --canvas docs/changes/s/README.md 2>&1)"; code=$?
     if [ "$code" = "$1" ] && { [ -z "${3:-}" ] || grep -qF -- "$3" <<<"$out"; }; then pass=$((pass+1)); echo "ok   $2"
     else fail=$((fail+1)); echo "FAIL $2 (exit $code, want $1)"; echo "$out" | sed 's/^/     /'; fi
     cd "$TMP"
@@ -86,53 +86,53 @@ new_repo; canvas "{id: ACC-002, change: add}" "{id: ACC-002/C1, review: 1}"; pri
 echo "class Q {}" > src/P/Q.cs; commit code
 sed -i.b 's/ACC-002\/C1 x/ACC-002\/C1 y/' docs/rules/account.md; rm docs/rules/account.md.b; commit late
 expect 0 "3 recorded amendment"
-new_repo; printf -- "---\nkind: canvas\nrules: [{id: ACC-002, change: add}]\namendments:\n  - {id: ACC-002/C1, review: 1}   # review finding\n---\n" > docs/features/s/README.md; commit canvas
+new_repo; printf -- "---\nkind: canvas\nrules: [{id: ACC-002, change: add}]\namendments:\n  - {id: ACC-002/C1, review: 1}   # review finding\n---\n" > docs/changes/s/README.md; commit canvas
 printf '\n### ACC-002 - New\nCases:\n  - ACC-002/C1 x\n' >> docs/rules/account.md; commit spec
 echo "class Q {}" > src/P/Q.cs; commit code
 sed -i.b 's/ACC-002\/C1 x/ACC-002\/C1 y/' docs/rules/account.md; rm docs/rules/account.md.b; commit late
 expect 0 "3 amendment as a block list"
-new_repo; printf -- "---\nkind: canvas\nrules: [{id: ACC-002, change: add}]\namendments:   # rules amended in the build\n  # round 1\n  - {id: ACC-002/C1, review: 1}   # review finding\n---\n" > docs/features/s/README.md; commit canvas
+new_repo; printf -- "---\nkind: canvas\nrules: [{id: ACC-002, change: add}]\namendments:   # rules amended in the build\n  # round 1\n  - {id: ACC-002/C1, review: 1}   # review finding\n---\n" > docs/changes/s/README.md; commit canvas
 printf '\n### ACC-002 - New\nCases:\n  - ACC-002/C1 x\n' >> docs/rules/account.md; commit spec
 echo "class Q {}" > src/P/Q.cs; commit code
 sed -i.b 's/ACC-002\/C1 x/ACC-002\/C1 y/' docs/rules/account.md; rm docs/rules/account.md.b; commit late
 expect 0 "3 block list with a comment after the key and between items (#159)"
-new_repo; printf -- "---\nkind: canvas\nrules: [{id: ACC-002, change: add}]\namendments:   # review-driven only: [{id: ACC-002/C1, review: 1}]\nacceptance_cases: []\n---\n" > docs/features/s/README.md; commit canvas
+new_repo; printf -- "---\nkind: canvas\nrules: [{id: ACC-002, change: add}]\namendments:   # review-driven only: [{id: ACC-002/C1, review: 1}]\nacceptance_cases: []\n---\n" > docs/changes/s/README.md; commit canvas
 printf '\n### ACC-002 - New\nCases:\n  - ACC-002/C1 x\n' >> docs/rules/account.md; commit spec
 echo "class Q {}" > src/P/Q.cs; commit code
 sed -i.b 's/ACC-002\/C1 x/ACC-002\/C1 y/' docs/rules/account.md; rm docs/rules/account.md.b; commit late
 expect 1 "3 the example in the key's comment is not an amendment" "after the build started"
-new_repo; printf -- "---\nkind: canvas\nrules: [{id: ACC-002, change: add}]\namendments:\n  # - {id: ACC-002/C1, review: 1}\n---\n" > docs/features/s/README.md; commit canvas
+new_repo; printf -- "---\nkind: canvas\nrules: [{id: ACC-002, change: add}]\namendments:\n  # - {id: ACC-002/C1, review: 1}\n---\n" > docs/changes/s/README.md; commit canvas
 printf '\n### ACC-002 - New\nCases:\n  - ACC-002/C1 x\n' >> docs/rules/account.md; commit spec
 echo "class Q {}" > src/P/Q.cs; commit code
 sed -i.b 's/ACC-002\/C1 x/ACC-002\/C1 y/' docs/rules/account.md; rm docs/rules/account.md.b; commit late
 expect 1 "3 a commented-out entry is not an amendment" "after the build started"
-new_repo; printf -- "---\nkind: canvas\nrules: [{id: ACC-002, change: add}]\namendments:\n  - {id: ACC-001/C1, review: 1}   # was {id: ACC-002/C1, review: 1}\n---\n" > docs/features/s/README.md; commit canvas
+new_repo; printf -- "---\nkind: canvas\nrules: [{id: ACC-002, change: add}]\namendments:\n  - {id: ACC-001/C1, review: 1}   # was {id: ACC-002/C1, review: 1}\n---\n" > docs/changes/s/README.md; commit canvas
 printf '\n### ACC-002 - New\nCases:\n  - ACC-002/C1 x\n' >> docs/rules/account.md; commit spec
 echo "class Q {}" > src/P/Q.cs; commit code
 sed -i.b 's/ACC-002\/C1 x/ACC-002\/C1 y/' docs/rules/account.md; rm docs/rules/account.md.b; commit late
 expect 1 "3 braces in an item's comment are not an entry" "ACC-002/C1"
-new_repo; printf -- "---\nkind: canvas\nrules: [{id: ACC-002, change: add}]\namendments:\n  - {id: ACC-002/C1, review: 1}\n---\n# Story\n- note: {see below}\n" > docs/features/s/README.md; commit canvas
+new_repo; printf -- "---\nkind: canvas\nrules: [{id: ACC-002, change: add}]\namendments:\n  - {id: ACC-002/C1, review: 1}\n---\n# Story\n- note: {see below}\n" > docs/changes/s/README.md; commit canvas
 printf '\n### ACC-002 - New\nCases:\n  - ACC-002/C1 x\n' >> docs/rules/account.md; commit spec
 echo "class Q {}" > src/P/Q.cs; commit code
 sed -i.b 's/ACC-002\/C1 x/ACC-002\/C1 y/' docs/rules/account.md; rm docs/rules/account.md.b; commit late
 expect 0 "3 the list ends with the front matter"
-new_repo; printf -- "---\nkind: canvas\nrules: [{id: ACC-002, change: add}]\namendments: [\n  # {id: ACC-002/C1, review: 1}\n]\n---\n" > docs/features/s/README.md; commit canvas
+new_repo; printf -- "---\nkind: canvas\nrules: [{id: ACC-002, change: add}]\namendments: [\n  # {id: ACC-002/C1, review: 1}\n]\n---\n" > docs/changes/s/README.md; commit canvas
 printf '\n### ACC-002 - New\nCases:\n  - ACC-002/C1 x\n' >> docs/rules/account.md; commit spec
 echo "class Q {}" > src/P/Q.cs; commit code
 sed -i.b 's/ACC-002\/C1 x/ACC-002\/C1 y/' docs/rules/account.md; rm docs/rules/account.md.b; commit late
 expect 1 "3 a commented-out entry in an inline list is not an amendment" "after the build started"
-new_repo; printf -- "---\nkind: canvas\nrules: [{id: ACC-002, change: add}]\namendments:\n  - {id: ACC-001/C1, review: 1}\n\n  - {id: ACC-002/C1, review: 1}\n---\n" > docs/features/s/README.md; commit canvas
+new_repo; printf -- "---\nkind: canvas\nrules: [{id: ACC-002, change: add}]\namendments:\n  - {id: ACC-001/C1, review: 1}\n\n  - {id: ACC-002/C1, review: 1}\n---\n" > docs/changes/s/README.md; commit canvas
 printf '\n### ACC-002 - New\nCases:\n  - ACC-002/C1 x\n' >> docs/rules/account.md; commit spec
 echo "class Q {}" > src/P/Q.cs; commit code
 sed -i.b 's/ACC-002\/C1 x/ACC-002\/C1 y/' docs/rules/account.md; rm docs/rules/account.md.b; commit late
 expect 0 "3 a blank line between items keeps the list"
-new_repo; printf -- "---\nkind: canvas\nrules: [{id: ACC-002, change: add}]\namendments: []\n---\n\n## Code review\n| 1 | Required | the Canvas lists only {id: ACC-002, change: add} |\n" > docs/features/s/README.md; commit canvas
+new_repo; printf -- "---\nkind: canvas\nrules: [{id: ACC-002, change: add}]\namendments: []\n---\n\n## Code review\n| 1 | Required | the Canvas lists only {id: ACC-002, change: add} |\n" > docs/changes/s/README.md; commit canvas
 printf '\n### ACC-002 - New\nCases:\n  - ACC-002/C1 x\n' >> docs/rules/account.md; add_test NewTests ACC-002/C1; commit story
 expect 0 "rules: read from the front matter (a declaration quoted in the body)"
-new_repo; printf -- "---\nkind: canvas\nrules: [{id: ACC-002, change: add}, {id: ACC-002, change: change}]\namendments: []\n---\n" > docs/features/s/README.md; commit canvas
+new_repo; printf -- "---\nkind: canvas\nrules: [{id: ACC-002, change: add}, {id: ACC-002, change: change}]\namendments: []\n---\n" > docs/changes/s/README.md; commit canvas
 printf '\n### ACC-002 - New\nCases:\n  - ACC-002/C1 x\n' >> docs/rules/account.md; add_test NewTests ACC-002/C1; commit story
 expect 1 "a rule declared twice with two changes" "declared twice"
-new_repo; printf -- "---\nkind: canvas\nrules: []\n# - {id: ACC-002, change: add}\namendments: []\n---\n" > docs/features/s/README.md; commit canvas
+new_repo; printf -- "---\nkind: canvas\nrules: []\n# - {id: ACC-002, change: add}\namendments: []\n---\n" > docs/changes/s/README.md; commit canvas
 printf '\n### ACC-002 - New\nCases:\n  - ACC-002/C1 x\n' >> docs/rules/account.md; add_test NewTests ACC-002/C1; commit story
 expect 1 "a commented-out declaration is not declared" "rule ACC-002 added but is not declared"
 new_repo; canvas "{id: ACC-002, change: add}" "{id: ACC-002/C1, review: 1}"; printf '\n### ACC-002 - New\nCases:\n  - ACC-002/C1 x\n' >> docs/rules/account.md; commit spec

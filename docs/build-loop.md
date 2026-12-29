@@ -63,7 +63,7 @@ see [Testing](../guides/testing.md).
 
 ## The Vela Canvas
 
-The Canvas is the story's spec, written before any code in `docs/features/<slug>/README.md`. It has YAML front
+The Canvas is the story's spec, written before any code in `docs/changes/<slug>/README.md`. It has YAML front
 matter (the table, message, stage, mode, filtering columns, images, the rules the story touches, the acceptance
 cases, the decisions and who made them, the assumptions and open questions) and seven short sections:
 

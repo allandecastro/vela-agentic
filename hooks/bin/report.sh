@@ -2,9 +2,9 @@
 # version: 0.1.2
 # vela-agentic turn-end hook (Claude Code `Stop`, Copilot `agentStop`): a turn that changed plugin code in a Vela
 # project (a .cs under src/ or tests/ of the folder holding PROJECT.md, on this branch or uncommitted) does not end
-# before the story's Build Report exists - a Canvas changed in the same work with `kind: feature` (apply gate), or
+# before the story's Build Report exists - a Canvas changed in the same work with `kind: report` (apply gate), or
 # `status: blocked` (Hand-off) - and is shown in the chat. Otherwise it answers {"decision":"block","reason":...},
-# which both hosts turn into one more agent turn. At the apply gate (`kind: feature`) with a git remote and `gh`, the
+# which both hosts turn into one more agent turn. At the apply gate (`kind: report`) with a git remote and `gh`, the
 # branch's pull request must not still be a draft: `gh pr ready` is the builder's last action. It blocks once per stop: when the host says the turn already
 # continued because of a stop hook (stop_hook_active), it lets the agent stop (a question to the human, a refusal),
 # so it can never loop. Never fails the turn: any error allows.
@@ -51,10 +51,10 @@ printf '%s\n' "$changed" | grep -qE '^(src|tests)/.*\.cs$' || exit 0
 
 # The story's Canvas, among the changed files.
 state=none
-for c in $(printf '%s\n' "$changed" | grep -E '^docs/features/[^/]+/README\.md$'); do
+for c in $(printf '%s\n' "$changed" | grep -E '^docs/changes/[^/]+/README\.md$'); do
   [ -f "$root/$c" ] || continue
   s="$(awk 'NR == 1 && !/^---/ { exit } NR > 1 && /^---/ { exit }
-           /^kind:[ \t]*feature([ \t#]|$)/ { f = 1 } /^status:[ \t]*blocked([ \t#]|$)/ { b = 1 }
+           /^kind:[ \t]*report([ \t#]|$)/ { f = 1 } /^status:[ \t]*blocked([ \t#]|$)/ { b = 1 }
            END { print b ? "handoff" : (f ? "report" : "open") }' "$root/$c")"
   [ "$s" = handoff ] && exit 0
   if [ "$s" = report ]; then
@@ -68,8 +68,8 @@ done
 
 show='Then show it in the chat - the Gate, the evidence (build, tests, review, vela plan with its exit code) and the vela apply command for the human. With no git remote or no gh, do not stop at the pull request: commit on the local branch and say so; the report in the chat is the deliverable.'
 if [ "$state" = open ]; then
-  reason="Plugin code changed and the story's Canvas is still open (kind: canvas). Before ending: take the story to the apply gate and fill the Build Report in docs/features/<slug>/README.md (kind: feature), or, if you stop for the human, write the Hand-off (status: blocked) with the question. $show If you are only waiting for the human's answer to a question you just asked, say so and stop."
+  reason="Plugin code changed and the story's Canvas is still open (kind: canvas). Before ending: take the story to the apply gate and fill the Build Report in docs/changes/<slug>/README.md (kind: report), or, if you stop for the human, write the Hand-off (status: blocked) with the question. $show If you are only waiting for the human's answer to a question you just asked, say so and stop."
 else
-  reason="Plugin code changed (src/, tests/) and no story Canvas was written: this work skipped the build loop. Before ending: write the story's Canvas (docs/features/<slug>/README.md) through vela-builder, take it to the apply gate and fill the Build Report (kind: feature). $show"
+  reason="Plugin code changed (src/, tests/) and no story Canvas was written: this work skipped the build loop. Before ending: write the story's Canvas (docs/changes/<slug>/README.md) through vela-builder, take it to the apply gate and fill the Build Report (kind: report). $show"
 fi
 block "$reason"

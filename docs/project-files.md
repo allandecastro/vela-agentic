@@ -1,5 +1,5 @@
 ---
-_description: "The files Vela Agentic reads and writes in your project: PROJECT.md, docs/features, docs/rules, docs/adr and .vela-runs"
+_description: "The files Vela Agentic reads and writes in your project: PROJECT.md, docs/changes, docs/rules, docs/adr and .vela-runs"
 ---
 
 # Project files
@@ -11,7 +11,7 @@ It is for developers and reviewers who work in a project an agent has built. The
 | Path | Written by | Committed | Holds |
 | --- | --- | --- | --- |
 | `PROJECT.md` | `vela init` (front matter); the agent with the human (body) | Yes | The publisher prefix and each package's solution; the project context. |
-| `docs/features/<slug>/README.md` | The agent, per story | Yes | The Vela Canvas, grown into the Build Report. |
+| `docs/changes/<slug>/README.md` | The agent, per story | Yes | The Vela Canvas, grown into the Build Report. |
 | `docs/rules/<table>.md` | The agent with the human, at design | Yes | The business rules of a table and their cases. |
 | `docs/adr/NNNN-<title>.md` | The agent with the human, at design | Yes | One architecture decision per file. |
 | `.vela-runs/<slug>/` | The agent, during the run | No | The run trace, the review output and `plan.json`. |
@@ -43,10 +43,11 @@ replaces its line with a new date. Role names are the exception: they are asked 
 proposes them, on one line marked as such. The project context never holds an environment URL, a secret, a person's
 name, or what the org or the repo already holds.
 
-## `docs/features/<slug>/README.md`
+## `docs/changes/<slug>/README.md`
 
-One folder per story. The file starts as the Vela Canvas (`kind: canvas`), committed before any code, and becomes
-the Build Report (`kind: feature`) at the apply gate. The pull request body is its view for a reviewer. A new story on an existing plugin
+One folder per change: a story, a fix or a refactor. `docs/rules/` holds the current behaviour, `docs/changes/` how
+it got there. The file starts as the Vela Canvas (`kind: canvas`), committed before any code, and becomes
+the Build Report (`kind: report`) at the apply gate. The pull request body is its view for a reviewer. A new story on an existing plugin
 gets its own slug. See [The build loop](build-loop.md).
 
 ### Its life cycle
@@ -59,8 +60,8 @@ status: merging the pull request approves the spec, as for rules and ADRs.
 | Design: rules, cases and decisions written with you | `canvas` | `draft` | the agent | plugin code (the guard denies it before an open Canvas) |
 | A question only you can answer, or the story cannot be delivered safely | `canvas` | `blocked`, with a **Hand-off** section (the blocker, its evidence, what would unblock it) | the agent | the agent stops; nothing is scaffolded or packaged, and the guard denies plugin code. After your answer, the agent records it and sets `draft` again to resume |
 | Another story replaces it before it ships (the new story lists its slug in `supersedes:`) | `canvas` | `superseded` | the new story | nothing more is built on it; the guard denies plugin code for it |
-| Apply gate: tests green, analyzers clean, review passed, `vela plan` run | `feature` (the Build Report) | `awaiting-apply` | the agent | the turn ends: the report is shown in the chat with the `vela apply` command |
-| After you run `vela apply` | `feature` | `applied`, with the apply date and `package_sha256` | you | - |
+| Apply gate: tests green, analyzers clean, review passed, `vela plan` run | `report` (the Build Report) | `awaiting-apply` | the agent | the turn ends: the report is shown in the chat with the `vela apply` command |
+| After you run `vela apply` | `report` | `applied`, with the apply date and `package_sha256` | you | - |
 
 A later change to a finished story updates its Canvas first (fix-spec-first), or starts a new story with its own
 slug. Whether a story is deployed, and where, is in the Build Report and the org (`vela inspect`), never in the

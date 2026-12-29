@@ -67,7 +67,7 @@ vela apply -p Zava.nupkg --solution zava -i
 It will not write until a human approves.
 EOF
 )"'
-allow 'cat > docs/features/x/README.md <<EOF
+allow 'cat > docs/changes/x/README.md <<EOF
 vela apply -p x --yes
 EOF'
 allow ''
@@ -168,15 +168,18 @@ write 2 appsettings.json "{ \"ClientSecret\": \"$az\" }"
 write 2 conn.txt "AuthType=ClientSecret;ClientId=x;ClientSecret=$tok"
 write 0 README.md 'Pass --client-secret from an environment variable.'
 # canvas-first: plugin code in a Vela project (a folder holding PROJECT.md) needs an open story Canvas
-P="$TMPD/proj"; mkdir -p "$P/src/zava.Plugins" "$P/docs/features/credit-limit"; : > "$P/PROJECT.md"
-canvas() { printf -- '---\nkind: %s\nstatus: %s\n---\n# Story\n' "$1" "$2" > "$P/docs/features/credit-limit/README.md"; }
+P="$TMPD/proj"; mkdir -p "$P/src/zava.Plugins" "$P/docs/changes/credit-limit"; : > "$P/PROJECT.md"
+canvas() { printf -- '---\nkind: %s\nstatus: %s\n---\n# Story\n' "$1" "$2" > "$P/docs/changes/credit-limit/README.md"; }
 commit() { (cd "$TMPD" && git add -A && git -c user.name=t -c user.email=t@example.invalid commit -q -m c); }
 commit
 write 2 proj/src/zava.Plugins/AccountPlugin.cs 'class AccountPlugin {}'           # no Canvas
 write 2 proj/tests/zava.Plugins.Tests/AccountPluginTests.cs 'class T {}'
 check cp 2 "{\"toolName\":\"create\",\"toolArgs\":{\"path\":\"$P/src/zava.Plugins/A.cs\",\"file_text\":\"class A {}\"},\"cwd\":\"$TMPD\"}" "create plugin code, no Canvas (cp)"
 write 0 proj/README.md 'notes'                                                    # not plugin code
-write 0 proj/docs/features/credit-limit/notes.cs 'x'                              # outside src/ and tests/
+write 0 proj/docs/changes/credit-limit/notes.cs 'x'                              # outside src/ and tests/
+mkdir -p "$P/docs/features/old"; printf -- '---\nkind: canvas\nstatus: draft\n---\n' > "$P/docs/features/old/README.md"
+write 2 proj/src/zava.Plugins/AccountPlugin.cs 'class AccountPlugin {}'           # a Canvas under the old docs/features
+rm -rf "$P/docs/features"
 canvas canvas draft                                                               # a Canvas being written (untracked)
 write 0 proj/src/zava.Plugins/AccountPlugin.cs 'class AccountPlugin {}'
 commit
@@ -184,12 +187,12 @@ write 0 proj/src/zava.Plugins/AccountPlugin.cs 'class AccountPlugin {}'         
 check cp 0 "{\"toolName\":\"edit\",\"toolArgs\":{\"path\":\"$P/src/zava.Plugins/A.cs\",\"new_str\":\"x\"},\"cwd\":\"$TMPD\"}" "edit plugin code, Canvas open (cp)"
 canvas canvas blocked; commit
 write 2 proj/src/zava.Plugins/AccountPlugin.cs 'class AccountPlugin {}'           # a blocked story builds nothing
-canvas feature awaiting-apply; commit
+canvas report awaiting-apply; commit
 write 2 proj/src/zava.Plugins/AccountPlugin.cs 'class AccountPlugin {}'           # finished story, Canvas untouched
-printf 'Update no longer stamps.\n' >> "$P/docs/features/credit-limit/README.md"
+printf 'Update no longer stamps.\n' >> "$P/docs/changes/credit-limit/README.md"
 write 0 proj/src/zava.Plugins/AccountPlugin.cs 'class AccountPlugin {}'           # its Canvas updated first
 (cd "$TMPD" && git checkout -q -- proj)
-printf -- '# no front matter\nkind: canvas\n' > "$P/docs/features/credit-limit/README.md"; commit
+printf -- '# no front matter\nkind: canvas\n' > "$P/docs/changes/credit-limit/README.md"; commit
 write 2 proj/src/zava.Plugins/AccountPlugin.cs 'class AccountPlugin {}'           # kind: outside a front matter
 # reading a generated file is allowed, on every host's read tool
 check cc 0 "{\"tool_name\":\"Read\",\"tool_input\":{\"file_path\":\"src/P/Models/Generated/Account.cs\"},\"cwd\":\"$TMPD\"}" "read generated (cc)"
@@ -224,14 +227,14 @@ case "$out" in *"not installed"*) ;; *) fail=$((fail + 1)); echo "FAIL session: 
 
 # --- turn-end report hook: plugin code changed -> the Build Report (or Hand-off) must exist before the turn ends
 R=hooks/bin/report.sh
-RD="$TMPD/rep"; mkdir -p "$RD/Z/src/Z.Plugins" "$RD/Z/docs/features/s1"; : > "$RD/Z/PROJECT.md"
+RD="$TMPD/rep"; mkdir -p "$RD/Z/src/Z.Plugins" "$RD/Z/docs/changes/s1"; : > "$RD/Z/PROJECT.md"
 gitq() { git -C "$RD" -c user.name=t -c user.email=t@example.invalid "$@"; }
 gitq init -q -b main; gitq add -A; gitq commit -q -m baseline; gitq checkout -q -b story
 rep() { # expected(block|allow) cwd label [extra json]
   out="$(printf '{"cwd":"%s"%s}' "$2" "$4" | sh "$R" 2>/dev/null)"; total=$((total + 1))
   case "$1:$out" in block:*'"decision":"block"'*|allow:) ;; *) fail=$((fail + 1)); printf 'FAIL report want %s :: %s (%s)\n' "$1" "$3" "$out";; esac
 }
-canvasr() { printf -- '---\nkind: %s\nstatus: %s\n---\n' "$1" "$2" > "$RD/Z/docs/features/s1/README.md"; }
+canvasr() { printf -- '---\nkind: %s\nstatus: %s\n---\n' "$1" "$2" > "$RD/Z/docs/changes/s1/README.md"; }
 rep allow "$RD/Z" "no plugin code changed"
 echo 'class A {}' > "$RD/Z/src/Z.Plugins/A.cs"
 rep block "$RD/Z" "code, no Canvas (uncommitted)"
@@ -242,9 +245,11 @@ gitq add -A; gitq commit -q -m code
 rep block "$RD/Z" "code committed on the branch, no Canvas"
 canvasr canvas draft
 rep block "$RD/Z" "Canvas still open"
+canvasr feature awaiting-apply
+rep block "$RD/Z" "kind: feature is not a Build Report (renamed report)"
 canvasr canvas blocked
 rep allow "$RD/Z" "Hand-off (status: blocked)"
-canvasr feature awaiting-apply
+canvasr report awaiting-apply
 rep allow "$RD/Z" "Build Report written"
 gitq add -A; gitq commit -q -m report
 rep allow "$RD/Z" "Build Report committed"
@@ -264,7 +269,7 @@ out="$(printf '{"cwd":"%s","stop_hook_active":true}' "$RD/Z" | PATH="$FB:$PATH" 
 [ -z "$out" ] || { fail=$((fail + 1)); echo "FAIL report: draft PR blocked twice: $out"; }
 canvasr canvas blocked
 repgh allow true "" "Hand-off: the PR stays a draft"
-canvasr feature awaiting-apply
+canvasr report awaiting-apply
 out="$(printf '{"cwd":"%s"}' "$RD/Z" | PATH="$FB:$PATH" FAKE_DRAFT=true sh "$R")"
 printf '%s' "$out" | node -e 'const o=JSON.parse(require("fs").readFileSync(0,"utf8")); if(o.decision!=="block"||!/gh pr ready/.test(o.reason)) process.exit(1)' \
   || { fail=$((fail + 1)); echo "FAIL report: draft reason not valid JSON: $out"; }

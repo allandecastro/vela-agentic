@@ -16,6 +16,15 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ## [Unreleased]
 
+## [Unreleased]
+
+### Changed
+
+- **Breaking:** a change's folder is `docs/changes/<slug>/` (was `docs/features/<slug>/`), and its Build Report is
+  `kind: report` (was `kind: feature`). Each folder is one change - a story, a fix, a refactor - and `docs/rules/` holds
+  the current behaviour. The hooks, `spec-check`'s documented command and the CI snippet in
+  [spec-check](docs/spec-check.md) follow. (#176)
+
 ## [0.16.0] - 2026-12-29
 
 Tests that can fail: each end of a boundary, role refusals with the role held by someone else, mutation checks after green; the rule text agrees with its cases; `spec-check` fixes (a project below the git root, amendments, renames, a quoted declaration).

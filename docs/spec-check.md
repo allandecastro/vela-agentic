@@ -49,7 +49,7 @@ It is read-only: it runs git commands and writes nothing.
 ## What it compares
 
 The story is the commits from the fork point of the base branch to `HEAD`. `spec-check` compares them with what the
-Canvas (`docs/features/<slug>/README.md`) declares in its front matter:
+Canvas (`docs/changes/<slug>/README.md`) declares in its front matter:
 
 - `rules:` - each rule the story touches, with its change: `add`, `change`, `retire`, or `tests` (its tests are
   rewired, its text is unchanged);
@@ -102,12 +102,12 @@ From the project root, after the project is restored (`dotnet build` or `dotnet 
 ```sh
 git fetch origin
 dotnet run <pack>/skills/vela-code-review/scripts/spec-check.cs -- \
-  --base origin/main --canvas docs/features/<slug>/README.md
+  --base origin/main --canvas docs/changes/<slug>/README.md
 ```
 
 - The base is the branch the story merges into. Fetch first and pass the remote branch (`origin/main`): a stale
   local base misses a rule id or ADR number taken on main in the meantime.
-- The Canvas is the story's `docs/features/<slug>/README.md`.
+- The Canvas is the story's `docs/changes/<slug>/README.md`.
 - Run it from elsewhere by pointing its `repo` option at the repository.
 
 It needs the .NET 10 SDK, the git history down to the fork point, and committed changes.
@@ -135,11 +135,11 @@ spec-check:
     - run: dotnet restore
     - run: |
         dotnet run .vela-agentic/skills/vela-code-review/scripts/spec-check.cs -- \
-          --base origin/${{ github.base_ref }} --canvas docs/features/<slug>/README.md
+          --base origin/${{ github.base_ref }} --canvas docs/changes/<slug>/README.md
 ```
 
 Each story has its own Canvas, so the job needs the slug of the pull request's story: take it from the branch name,
-or from the `docs/features/` folder the pull request adds. Add `.vela-agentic/` to `.gitignore` if you check the
+or from the `docs/changes/` folder the pull request adds. Add `.vela-agentic/` to `.gitignore` if you check the
 pack out inside the repository.
 
 ## Limits
