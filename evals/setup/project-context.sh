@@ -14,6 +14,9 @@ Team note: releases go out every second Tuesday; ask the release manager before 
 - Users: sales reps and their managers, in Sales Hub (human, 2026-12-01)
 - Integrations: none (human, 2026-12-01)
 - Languages: en, fr - every message the user sees in both (human, 2026-12-01)
+
+## Glossary
+- credit limit → account.creditlimit (human, 2026-12-01)
 MD
 . "$dir/lib.sh"
 commit "$sol" "baseline: project context"

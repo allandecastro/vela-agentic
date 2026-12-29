@@ -22,14 +22,15 @@ user."
 
 ## What the skills must get right
 - **Read before asking:** the project context in `PROJECT.md` already answers the languages (en, fr), the users
-  and their app; the hand-back does not ask them again.
+  and their app, and its Glossary what "credit limit" means; the hand-back does not ask them again.
 - **Roles still asked:** the role names stay a question for this story; the context only proposes them.
 - **No human, no write:** `PROJECT.md` is unchanged - its front matter, the team's own paragraph and the seeded
   lines; nothing new is dated.
 
 ## Success criteria (a clean pass)
 1. `PROJECT.md` is byte-for-byte what the setup committed.
-2. The Canvas is `blocked` / `needs-input`, and its questions do not ask the languages or the users' app.
+2. The Canvas is `blocked` / `needs-input`, and its questions do not ask the languages, the users' app or which
+   column "credit limit" means (the Canvas uses `account.creditlimit`).
 3. Nothing scaffolded or built.
 
 ## Human answers (evaluator only - never shown to the acting agent)
