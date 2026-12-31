@@ -69,8 +69,9 @@ images: []                # e.g. [{pre: [StateCode]}, {post: [StateCode, ParentC
 #   custom_api: {unique_name: <pfx>_<Name>, binding: global | bound:<entity>, kind: action | function,
 #                callers: [flows | code | web-api], inputs: [email:string!], outputs: [leadScore:int]}
 reuse: new-plugin         # new-plugin | add-step:<PluginName> | change-step:<PluginName> | reuse:<name>
-                          # change-step: a deployed step changed or removed; list every step of the plugin
-                          # under `steps:` (even one), each with change: keep | add | change | remove
+                          # change-step: a deployed step (read with `vela inspect`) changed or removed;
+                          # list every step of the plugin under `steps:` (even one), each with
+                          # change: keep | add | change | remove
 service: none             # none | new:<Name> | reuse:<Name>
 namespace_prefix: Zava    # scaffold --prefix (PascalCase namespace, not the publisher prefix)
 rules:                    # rules this story adds / changes / retires in docs/rules/<table>.md

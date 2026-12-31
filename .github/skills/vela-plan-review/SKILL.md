@@ -107,7 +107,7 @@ Announce: `Using vela-plan-review to grill the plan`.
      gotcha; on Update "column not sent" vs "column cleared" vs "re-sent empty while already empty"; a `PluginPipeline` case when the step must
      (not) fire or could re-trigger. **Every behaviour-changing assumption** is also a case. A boundary at each end
      (equal to the limit, one past it - a comparison with the previous value too); a rule "only X may ..." has
-     "someone else is X, the caller is not", "the caller has no role of their own" and "nobody is X". A rule's Given / When / Then
+     "someone else is X, the caller is not", "the caller, with no role of their own (rights only through a team without X), is refused" and "nobody is X". A rule's Given / When / Then
      and `Otherwise` text agree with every one of its cases, and each clause has a case that fails without it.
 3. **Fill the Vela Canvas** (`references/build-report-template.md`): seven sections, `rules:` (add / change /
    retire, with ids), acceptance cases (the rule's case ids), assumptions, open questions - one line per
