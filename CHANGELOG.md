@@ -19,7 +19,8 @@ All notable changes to Vela Agentic are documented here. The format is based on
 ### Changed
 
 - A Canvas `decisions:` entry `by: human` is the human's answer (a deferral to the agent's recommendation included);
-  the agent's reading of the story, where its words do not settle a case, is a question, never a decision. (#264)
+  the story's own words need no entry, and the agent's reading of them, where they do not settle a case, is a
+  question. `vela-grill` takes a platform default only for a business value that changes no acceptance case. (#264)
 - `vela-grill` proposes a limit on a money amount in the base currency (`<column>_base`, so a currency change cannot
   bypass it), the transaction amount as the alternative. (#183)
 - The review checks the Canvas's Approach and Operations text against its own steps and filters; a generated
