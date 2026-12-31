@@ -16,6 +16,14 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ## [Unreleased]
 
+### Added
+
+- **Parallel pull requests:** when another story merged meanwhile, the resumed builder merges the base into its branch
+  (never a rebase of a pushed branch), renumbers its own rule if the base took its id - recorded
+  `{id: <NEW>, was: <OLD>}` in the Canvas `amendments:` - and asks the human about a rule merged meanwhile that
+  contradicts its own. `spec-check` counts only what a merge's resolution changed and accepts a renumber whose text is
+  unchanged; [spec-check](docs/spec-check.md) asks for "up to date before merging" in CI. (#163)
+
 ## [0.18.0] - 2026-12-31
 
 A deployed step changed or removed (`change-step`); the base currency proposed for a money limit; a caller with no role of their own is refused; `by: human` only for the human's answer.
