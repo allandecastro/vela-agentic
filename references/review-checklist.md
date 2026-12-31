@@ -23,8 +23,7 @@ When a finding is both drift and "misbehaves on a live org", the higher wins: **
   case asserting only the unchanged value, not that the step ran). An acceptance clause no test can falsify (e.g. "exactly one write" while the
   test only counts rows) - **Required**: add the assertion or drop the clause.
 - **Canvas consistency** with itself (DoD vs cases, status, the A/O text vs the front matter's steps and filters)
-  and the Run trace - **Nit**, **Required** if a
-  decision is contradicted.
+  and the Run trace - **Nit**, **Required** if a decision is contradicted.
 - **Rules registry:** a rule added / changed / retired by the diff but not reflected in `docs/rules/<table>.md` -
   **Required**; behaviour that contradicts an active rule without a human decision recorded (and the old rule
   retired) - **Required**; a test still citing a case of a deleted rule - **Required**.

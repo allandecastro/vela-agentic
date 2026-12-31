@@ -8,8 +8,9 @@
 // Plants one bug at a time in the authored plugin code (src/, generated models and the registration excluded),
 // rebuilds, runs every test assembly, and reports which mutants the suite kills. A mutant that does not compile is
 // discarded. Operators: negate an `if` condition, flip a comparison, drop a `throw`, drop an assignment to a
-// member (a statement, or a void method's expression body), drop a query `.Where(...)`, flip a boolean literal. A surviving mutant is either a missing test or an
-// equivalent mutant (no observable change) - the grader tells which. Restores every file it touches.
+// member (a statement, or a void method's expression body), drop a query `.Where(...)`, flip a boolean literal.
+// A surviving mutant is either a missing test or an equivalent mutant (no observable change) - the grader tells
+// which. Restores every file it touches.
 // Exit: 0 report written, 2 cannot run (no solution, baseline build or tests not green).
 using System.Diagnostics;
 using System.Text.Json;
@@ -96,11 +97,11 @@ foreach (var file in Directory.GetFiles(Path.Combine(sol, "src"), "*.cs", Search
                 Add(e, "drop assignment", ";"); break;
             // `void M(...) => x.Y = ...;` - the assignment is an expression body, not a statement
             case MethodDeclarationSyntax { ExpressionBody.Expression: AssignmentExpressionSyntax { Left: MemberAccessExpressionSyntax },
-                                          ReturnType: PredefinedTypeSyntax { Keyword.Text: "void" } } md:
-                if (!InRegistration(md))
+                                          ReturnType: PredefinedTypeSyntax { Keyword.RawKind: (int)SyntaxKind.VoidKeyword } } md:
+                if (!InRegistration(md.ExpressionBody!))
                 {
                     int start = md.ExpressionBody!.SpanStart, end = md.SemicolonToken.Span.End;
-                    sites.Add((file, new TextSpanLite(start, end - start), "drop assignment", md.ExpressionBody.ToString() + ";", "{ }"));
+                    sites.Add((file, new TextSpanLite(start, end - start), "drop assignment", root.ToFullString()[start..end], "{ }"));
                 }
                 break;
             case InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.Text: "Where" } m }:
