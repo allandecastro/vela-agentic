@@ -46,6 +46,8 @@ Announce: `Using vela-grill to resolve the story`.
      fails on its own)? State each consequence in the question.
    - Data: exact values read and written; defaults and edge cases. A rule that refuses a value on Update: does it
      also refuse that value re-sent unchanged, or lowered while still over the limit (answered with a pre-image)?
+     A limit on an amount or a calculated value: on the derived value (the `_base` amount, so a currency change is
+     covered too - `references/dataverse-gotchas.md`) is your proposal, the raw value the alternative.
    - Event or invariant: a reaction to one event, or a rule that must always hold (then which other changes -
      another lookup, a re-parent - must also enforce it)?
    - Security context: calling user (default) or elevated? If the human defers to the defaults while you recommended otherwise, apply the

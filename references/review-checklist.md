@@ -22,7 +22,8 @@ When a finding is both drift and "misbehaves on a live org", the higher wins: **
   test that would fail if the behaviour broke (not one that passes regardless, e.g. a "same value"
   case asserting only the unchanged value, not that the step ran). An acceptance clause no test can falsify (e.g. "exactly one write" while the
   test only counts rows) - **Required**: add the assertion or drop the clause.
-- **Canvas consistency** with itself (DoD vs cases, status) and the Run trace - **Nit**, **Required** if a
+- **Canvas consistency** with itself (DoD vs cases, status, the A/O text vs the front matter's steps and filters)
+  and the Run trace - **Nit**, **Required** if a
   decision is contradicted.
 - **Rules registry:** a rule added / changed / retired by the diff but not reflected in `docs/rules/<table>.md` -
   **Required**; behaviour that contradicts an active rule without a human decision recorded (and the old rule
@@ -31,7 +32,8 @@ When a finding is both drift and "misbehaves on a live org", the higher wins: **
   in the story but not written as an ADR - **Nit**.
 - **Tests vs functional cases:** an existing (regression) test modified or deleted while its rule is not
   `change`/`retire` in the Canvas - **Critical**; a modified test that no longer matches its case's
-  Given/When/Then (data, action, assertion) - **Required**; a test without a `Case` id - **Required**;
+  Given/When/Then (data, action, assertion) - **Required**; a test without a `Case` id - **Required** (a
+  generated `Fires_On_*` tagged with the case whose trigger it proves is right, not a finding);
   `docs/rules/` edited after the frozen-spec commit and not listed in the Canvas `amendments:` (trace lines aside), or
   an amendment that cites no review round - **Critical** (`spec-check` reports these).
 - **Project context** (the body of `PROJECT.md`) changed with no human decision in the Canvas behind it, or holding

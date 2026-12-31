@@ -39,8 +39,9 @@ Assert.Equal("changed", row.Name);
 ## The generated test (`vela add test`)
 
 It generates a pipeline `Fires_On_*` test (proves only that the step fired) and a skipped
-`Does_What_It_Should`. Give the filtered column a real value (it is `default` + a TODO), then un-skip
-`Does_What_It_Should` and put the acceptance cases there, plus the negative "does not fire" cases. Every
+`Does_What_It_Should`. Give the filtered column a real value (it is `default` + a TODO), then write the
+acceptance cases and the negative "does not fire" cases (in `Does_What_It_Should` or tests of their own - the
+`Case` trait is what counts; never leave the stub skipped). Every
 test needs its functional justification: tag the generated `Fires_On_*` test with the case whose trigger it
 proves (e.g. the Create case) - never leave it untagged, never delete it to dodge the rule.
 
