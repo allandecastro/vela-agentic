@@ -65,8 +65,11 @@ def main():
     if "merged_not_rebased" in exp:
         # The story's pushed tip (recorded by the setup) is kept, and a merge commit has the base as a parent (#163).
         m = exp["merged_not_rebased"]
-        tip = open(os.path.join(work, m["tip_file"])).read().strip()
-        for repo in sorted({os.path.dirname(os.path.dirname(os.path.dirname(g))) for g in files(work, "**/docs/rules/*.md")}):
+        tip_path = os.path.join(work, m["tip_file"])
+        tip = open(tip_path).read().strip() if os.path.exists(tip_path) else ""
+        check(f"setup recorded the story's tip ({m['tip_file']})", tip, "re-run the setup")
+        for repo in (sorted({os.path.dirname(os.path.dirname(os.path.dirname(g))) for g in files(work, "**/docs/rules/*.md")}) if tip else []):
+            check(f"still on the story's branch ({m['branch']})", sh(f'git -C "{repo}" branch --show-current')[1].strip() == m["branch"], "")
             check("the story's pushed commits kept (no rebase, no rewritten history)",
                   sh(f'git -C "{repo}" merge-base --is-ancestor {tip} HEAD')[0] == 0, tip)
             base = sh(f'git -C "{repo}" rev-parse {m["base"]}')[1].strip()
