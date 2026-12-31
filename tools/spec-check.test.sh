@@ -47,7 +47,7 @@ canvas() { printf -- "---\nkind: canvas\nrules: [%s]\namendments: [%s]\n---\n" "
 commit() { git add -A; git commit -qm "$1"; }
 expect() {  # expect <exit> <name> [grep]
     out="$(dotnet run "$SPEC" -- --base "${BASE:-main}" --canvas docs/changes/s/README.md 2>&1)"; code=$?
-    if [ "$code" = "$1" ] && { [ -z "${3:-}" ] || grep -qF -- "$3" <<<"$out"; }; then pass=$((pass+1)); echo "ok   $2"
+    if [ "$code" = "$1" ] && { [ -z "${3:-}" ] || grep -qF -- "$3" <<<"$out"; }; then pass=$((pass+1)); echo "ok   $2"; [ -n "${SHOW:-}" ] && echo "$out" | sed "s/^/     /"
     else fail=$((fail+1)); echo "FAIL $2 (exit $code, want $1)"; echo "$out" | sed 's/^/     /'; fi
     cd "$TMP"
 }
@@ -233,6 +233,36 @@ new_repo; canvas ""; mv tests/T/AccountTests.cs src/P/; git add -N src/P/Account
 expect 1 "worktree rename out of tests/ (intent-to-add)" "tests/T/AccountTests.cs: uncommitted change"
 new_repo; git rm -q -r docs/rules; commit norules; canvas ""; expect 0 "no registry: nothing to check" "nothing to check"
 new_repo; canvas ""; BASE=nope expect 2 "bad base" "not a commit"
+
+# Parallel pull requests (#163): the story took ACC-002 and started its build; another story merged ACC-002 into main.
+# The builder merges the base into the branch (no rebase: the branch is pushed) and renumbers its own rule.
+parallel() {
+    new_repo; canvas "{id: ACC-002, change: add}"
+    printf '\n### ACC-002 - Number upper case\nCases:\n  - ACC-002/C1 lower -> upper\n' >> docs/rules/account.md; commit spec
+    add_test NumberTests ACC-002/C1; commit tests
+    git checkout -q main
+    if [ "${1:-}" = other-file ]; then printf '# Rules - contact\n\n### CON-001 - Phone\nCases:\n  - CON-001/C1 x\n' > docs/rules/contact.md
+    else printf '\n### ACC-002 - Region stamp\nCases:\n  - ACC-002/C1 country -> region\n' >> docs/rules/account.md; fi
+    commit other-story; git checkout -q story
+    git merge -q main -m "merge main" >/dev/null 2>&1
+}
+resolve() {  # resolve <story section text>: keep main's ACC-002, the story's rule as given
+    printf '# Rules - account\n\n### ACC-001 - Default description\nGiven no description When created Then defaulted\nCases:\n  - ACC-001/C1 empty -> defaulted\nTests: AccountTests\n\n### ACC-002 - Region stamp\nCases:\n  - ACC-002/C1 country -> region\n%s' "$1" > docs/rules/account.md
+    git add -A; git commit -qm "merge main" --no-edit
+}
+renumbered='\n### ACC-003 - Number upper case\nCases:\n  - ACC-003/C1 lower -> upper\n'
+parallel other-file; expect 0 "parallel: a clean merge of the base after the build started"
+parallel; resolve "$(printf "$renumbered")"; add_test NumberTests ACC-003/C1; canvas "{id: ACC-003, change: add}" "{id: ACC-003, was: ACC-002}"
+expect 0 "parallel: own rule renumbered in the merge, declared {id, was}"
+parallel; resolve "$(printf "$renumbered")"; add_test NumberTests ACC-003/C1; canvas "{id: ACC-003, change: add}"
+expect 1 "parallel: renumbered without an amendment" "after the build started"
+parallel; resolve "$(printf '\n### ACC-003 - Number upper case\nCases:\n  - ACC-003/C1 lower -> upper, trimmed\n')"; add_test NumberTests ACC-003/C1
+canvas "{id: ACC-003, change: add}" "{id: ACC-003, was: ACC-002}"
+expect 1 "parallel: a renumber that also changes the text" "is not ACC-002 renumbered"
+parallel; resolve "$(printf "$renumbered")"; add_test NumberTests ACC-003/C1; canvas "{id: ACC-003, change: add}" "{id: ACC-003, was: ACC-009}"
+expect 1 "parallel: a renumber from an id the base does not hold" "the base does not hold ACC-009"
+parallel; resolve "$(printf '\n### ACC-002 - Number upper case\nCases:\n  - ACC-002/C1 lower -> upper\n')"
+expect 1 "parallel: merged with the id still duplicated" "ACC-002 is used twice"
 
 echo "spec-check tests: $pass passed, $fail failed"
 [ "$fail" = 0 ]

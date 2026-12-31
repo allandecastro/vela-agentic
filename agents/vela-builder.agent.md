@@ -79,7 +79,13 @@ draft PR exists (with a remote and `gh`). Dispatched as a subagent, you cannot a
 the question, its options and the PR; you are dispatched again to resume.
 **Resuming** an interrupted story (new session, other machine): read the Canvas (status, `decisions:`), the trace
 if present (else the PR body) and `git log <base>..`; restart at the first step with no evidence - never re-grill
-what the Canvas records, never re-run RED over committed implementation. Artifacts follow `references/build-report-template.md` (bundled in
+what the Canvas records, never re-run RED over committed implementation. **The base moved** (another story merged:
+the PR is out of date, or `spec-check` finds your rule id / ADR number taken): `git fetch`, merge the base into the
+branch - never rebase a pushed branch (no force push). In `docs/rules/` keep the base's text; your rule whose id it
+took is renumbered there, text unchanged, recorded `{id: <NEW>, was: <OLD>}` in `amendments:` (its tests' `Case` ids
+and the Canvas follow; an ADR file is renamed). A rule merged meanwhile that contradicts yours, or one you both
+changed: a question to the human, never resolved alone. Then the full suite, `spec-check`, a scoped re-review and a
+new `vela plan`. Artifacts follow `references/build-report-template.md` (bundled in
 `vela-plan-review`). Something misbehaves: `vela-debug-plugin` (reproduce in the harness first).
 
 ## Discipline

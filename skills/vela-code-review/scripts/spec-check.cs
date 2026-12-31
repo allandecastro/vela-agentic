@@ -9,7 +9,9 @@
 //   3. docs/rules/ changed in a commit made after the build started (a commit touching src/ or tests/), unless the
 //      Canvas `amendments:` lists it as `{id: <RULE>/<case> | <RULE>, review: <round>}` (a review-driven amendment):
 //      a case id covers that case, a rule id the rule's own text (not its cases); every entry names its review
-//      round, which `.vela-runs/<slug>/review.md` must hold when that file exists;
+//      round, which `.vela-runs/<slug>/review.md` must hold when that file exists. A merge of the base into the branch
+//      counts only what its resolution changed; the story's own rule renumbered there because the base took its id
+//      is `{id: <NEW>, was: <OLD>}` - <OLD> held at the tip of <base>, the text unchanged but for the id;
 //   4. an existing test (a method carrying [Trait("Case", "<RULE>/<case>")] at the fork point) was modified or deleted
 //      while <RULE> is not `change` / `retire` in the Canvas;
 //   5. a test cites a case the registry does not contain, or a new test cites none (every test proves a case);
@@ -109,8 +111,10 @@ foreach (Match m in Regex.Matches(fmText, @"\{\s*id:\s*([A-Z]+-\d+)\s*,\s*change
 }
 var am = Regex.Match(fmText,
     @"^amendments:[ \t]*(?:(\[[^\]]*\])|(?:#[^\n]*)?((?:\r?\n(?:[ \t]*[-#].*|[ \t]*(?=\r?\n)))+))", RegexOptions.Multiline);
-// Each amendment: {id: ACC-001/C3 | ACC-001, review: <round>}. Anything else in the list is refused.
+// Each amendment: {id: ACC-001/C3 | ACC-001, review: <round>}, or {id: <NEW>, was: <OLD>} for a renumber. Anything else
+// in the list is refused.
 var amendUnits = new HashSet<string>();
+var renames = new Dictionary<string, string>();   // {id: NEW, was: OLD}: the story's rule renumbered after a merge of the base
 if (am.Success)
 {
     string body = Regex.Replace(am.Groups[1].Success ? am.Groups[1].Value.Trim()[1..^1] : am.Groups[2].Value, @"#.*", "");
@@ -123,8 +127,10 @@ if (am.Success)
     string? review = File.Exists(runReview) ? File.ReadAllText(runReview) : null;
     foreach (var e in entries)
     {
+        var rn = Regex.Match(e, @"^\{\s*id:\s*([A-Z]+-\d+)\s*,\s*was:\s*([A-Z]+-\d+)\s*\}$");
+        if (rn.Success) { renames[rn.Groups[1].Value] = rn.Groups[2].Value; continue; }
         var m = Regex.Match(e, @"^\{\s*id:\s*([A-Z]+-\d+(?:/C\d+)?)\s*,\s*review:\s*(\d+)\s*\}$");
-        if (!m.Success) { fails.Add($"{canvasPath}: amendment {e} is not {{id: <RULE>/<case> | <RULE>, review: <round>}}"); continue; }
+        if (!m.Success) { fails.Add($"{canvasPath}: amendment {e} is not {{id: <RULE>/<case> | <RULE>, review: <round>}} or {{id: <NEW>, was: <OLD>}}"); continue; }
         amendUnits.Add(m.Groups[1].Value);
         if (review != null && !Regex.IsMatch(review, $@"^##\s+Round\s+{m.Groups[2].Value}\b", RegexOptions.Multiline))
             fails.Add($"{canvasPath}: amendment {m.Groups[1].Value} cites review round {m.Groups[2].Value}, which {runReview} does not hold");
@@ -196,15 +202,38 @@ foreach (var f in changed.Where(IsRules))
 }
 
 // 3. registry edited after the build started
+// A rule renumbered by {id: NEW, was: OLD}: OLD held at the tip of the base (it took the id), NEW the story's text.
+var baseRules = Mine(Git("ls-tree", "-r", "--full-tree", "--name-only", baseRef)).Where(IsRules)
+    .SelectMany(x => Sections(Show(baseRef, x)).Keys).ToHashSet();
+foreach (var (nw, old) in renames)
+    if (!baseRules.Contains(old))
+        fails.Add($"{canvasPath}: amendment {{id: {nw}, was: {old}}} - the base does not hold {old}: renumber only an id the base took");
+string Renamed(string text, string from, string to) => Regex.Replace(text, $@"\b{Regex.Escape(from)}\b", to);
 bool started = false;
 foreach (var c in Lines(Git("rev-list", "--reverse", $"{baseRef}..HEAD")))
 {
-    var files = Mine(Git("show", "--name-only", "--format=", c));
-    var ids = files.Where(IsRules).SelectMany(x => ChangedUnits(Show(c + "^", x), Show(c, x))).ToHashSet();
+    var parents = Lines(Git("rev-list", "--parents", "-n", "1", c)).FirstOrDefault()?.Split(' ').Skip(1).ToArray() ?? [];
+    bool merge = parents.Length > 1;
+    // A merge counts only what its resolution changed: a unit that differs from every parent.
+    var files = merge ? Mine(Git("diff", "--name-only", parents[0], c)) : Mine(Git("show", "--name-only", "--format=", c));
+    var ids = files.Where(IsRules).SelectMany(x => merge
+        ? parents.Select(p => ChangedUnits(Show(p, x), Show(c, x))).Aggregate((a, b) => { a.IntersectWith(b); return a; })
+        : ChangedUnits(Show(c + "^", x), Show(c, x))).ToHashSet();
     ids.ExceptWith(amendUnits);
+    foreach (var (nw, old) in renames)
+    {
+        if (!ids.Any(u => u.Split('/')[0] == nw)) continue;
+        var x = files.Where(IsRules).FirstOrDefault(f => Sections(Show(c, f)).ContainsKey(nw));
+        string? was = x == null ? null : Sections(Show(parents[0], x)).GetValueOrDefault(old);
+        string? now = x == null ? null : Sections(Show(c, x)).GetValueOrDefault(nw);
+        if (was == null || now == null || Renamed(was, old, nw) != now)
+            fails.Add($"commit {c[..8]}: rule {nw} is not {old} renumbered (its text changed with its id) - a renumber changes the id only");
+        ids.RemoveWhere(u => u.Split('/')[0] == nw);
+    }
     if (started && ids.Count > 0)
         fails.Add($"commit {c[..8]} edits rule(s) {string.Join(", ", ids.Order())} after the build started without an " +
-                  "`amendments:` entry in the Canvas (spec is read-only in the build)");
+                  "`amendments:` entry in the Canvas (spec is read-only in the build; a renumber after merging the base is " +
+                  "{id: <NEW>, was: <OLD>})");
     if (files.Any(x => Regex.IsMatch(x, @"(^|/)(src|tests)/"))) started = true;
 }
 
