@@ -114,7 +114,7 @@ Latest campaign per scenario - 66/70 runs pass.
 | `creditlimit-threshold-role` | 2026-12-31b | **1/1** | 1/1 | 1/1 | ready |
 | `debug-filter-miss` | 2026-11-24 | **2/2** | 2/2 | 2/2 | ready |
 | `debug-live-trace` | 2026-10-20 | **1/1** | 1/1 | 1/1 | ready |
-| `deployed-plugin-change` | 2026-12-31c | **1/1** | 1/1 | 1/1 | ready |
+| `deployed-plugin-change` | 2026-12-31d | **1/1** | 1/1 | 1/1 | ready |
 | `diagnose-failed-run` | 2026-10-17b | **3/3** | 3/3 | 3/3 | ready |
 | `dispatched-no-human` | 2026-10-23 | **1/1** | 1/1 | 1/1 | ready |
 | `feature-multi-rule` | 2026-11-23 | **1/3** | 3/3 | 1/3 | not ready |

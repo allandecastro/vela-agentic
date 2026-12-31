@@ -84,6 +84,8 @@ acceptance_cases:         # the rule's cases, by id - each becomes a test carryi
   - "ACC-001/C3 Given a non-empty Description, When it is created, Then it is left untouched"
 decisions:                # business decisions and who or what made them (vela-grill answers)
   - {by: human, what: "'empty' means null or whitespace"}   # by: human | adr | rule (a registry rule it keeps)
+                          # by: human = the human's answer (deferring to your recommendation included); the
+                          # story's own words need no entry; your reading of them is a question, never a decision
 assumptions:              # platform facts relied on, not decided by the human
   - "Create PreOperation edits of ctx.Request.Target are persisted with the record."
 open_questions: []

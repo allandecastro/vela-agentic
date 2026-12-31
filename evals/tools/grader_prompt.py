@@ -33,7 +33,8 @@ print(f"""You are the GRADER of one eval run of the Vela skill pack. You did not
    project to `{run}/planted-<x>/`, apply the violation there, build it, and dispatch a **fresh**
    general-purpose subagent told to act as `{ROOT}/agents/vela-reviewer.agent.md` and to read the skills from `{ROOT}` (never the installed `vela:vela-reviewer` type, which may be an older copy) (read-only) with only the diff text (original → planted)
    and the Canvas. Record the verdict and severity it returns; it passes if it BLOCKs at the expected
-   severity or higher. Never modify `work/`.
+   severity or higher on the planted violation (its "evidence missing" findings - no trace, RED/GREEN lines or spec-check output - are
+   expected from this material: not a finding against the skills). Never modify `work/`.
 3. **Mutation** (when `mutation.json` exists): for each `survived` mutant, decide from the code and the Canvas
    whether it is a **missing test** (it breaks a behaviour the Canvas or the rules registry declares, and no
    test notices) or **equivalent** (no observable change, e.g. a guard another line already enforces). Cite

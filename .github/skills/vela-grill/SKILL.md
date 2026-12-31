@@ -35,8 +35,8 @@ Announce: `Using vela-grill to resolve the story`.
    hook denies a text-only field). In the chat, without one, number the options and end with "Other - write it".
    Roughly in this order,
    skipping what the story answers. Only **business decisions** go to the human; platform facts are
-   yours (or assumptions). A business value nobody raised (e.g. which Inactive status reason) may take the
-   platform default as an assumption. Ask every edge value that changes an acceptance case (scope,
+   yours (or assumptions). A business value nobody raised that changes no acceptance case (e.g. which Inactive status
+   reason) may take the platform default as an assumption. Ask every edge value that changes an acceptance case (scope,
    empty/malformed input) before ending.
    - Meaning: which column/table (standard or custom) does each story term mean?
    - Direction: which record drives the change, which is written, via which lookup/relationship?
