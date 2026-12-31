@@ -68,7 +68,7 @@ Announce: `Using vela-plugin-testing to <purpose>`.
 
 1. `vela init` scaffolds a `.Tests` project (unless `--no-tests`). Run `vela add test <Name> --kind plugin --entity <Entity> --message <M>` **inside the test project**; after
    `vela add step`, re-run it with the new message (it completes the class; no `--force`). Fill the
-   generated tests: real value for the filtered column, replace `todo_*` placeholders, un-skip the stub.
+   generated tests: real value for the filtered column, replace `todo_*` placeholders, put a case in the stub (un-skip it) or delete it.
    `--kind customapi`: set the inputs, remove `Skip`.
 2. Write the tests in the real shape (`references/harness-api.md`), e.g.
    ```csharp
@@ -123,7 +123,7 @@ Announce: `Using vela-plugin-testing to <purpose>`.
 ## Red flags
 
 - Claiming success from `dotnet build` alone, or from a partial/crashed run.
-- The generated "fires" test as the only assertion, or `Does_What_It_Should` left skipped.
+- The generated "fires" test as the only assertion, or `Does_What_It_Should` left skipped or empty.
 - A Mono segv (missing `-parallel none`) reported as a test failure.
 
 ## Verification
