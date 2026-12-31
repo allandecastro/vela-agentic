@@ -16,6 +16,10 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-31
+
+A deployed step changed or removed (`change-step`); the base currency proposed for a money limit; a caller with no role of their own is refused; `by: human` only for the human's answer.
+
 ### Changed
 
 - A Canvas `decisions:` entry `by: human` is the human's answer (a deferral to the agent's recommendation included);
