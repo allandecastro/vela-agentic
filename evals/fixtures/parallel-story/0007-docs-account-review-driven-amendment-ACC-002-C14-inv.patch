@@ -1,0 +1,55 @@
+From 7850d24c80f8263a1a93f1b56a61b45b049209eb Mon Sep 17 00:00:00 2001
+From: Vela Eval <eval@example.invalid>
+Date: Thu, 31 Dec 2026 16:08:09 +0100
+Subject: [PATCH 7/9] docs(account): review-driven amendment ACC-002/C14
+ (invariant culture)
+
+---
+ docs/changes/account-number-uppercase/README.md | 7 ++++++-
+ docs/rules/account.md                           | 1 +
+ 2 files changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/docs/changes/account-number-uppercase/README.md b/docs/changes/account-number-uppercase/README.md
+index 45942f3..3b93b3a 100644
+--- a/docs/changes/account-number-uppercase/README.md
++++ b/docs/changes/account-number-uppercase/README.md
+@@ -15,7 +15,8 @@ namespace_prefix: zava
+ rules:
+   - {id: ACC-002, change: add}
+ supersedes: []
+-amendments: []
++amendments:
++  - {id: ACC-002/C14, review: 1}
+ acceptance_cases:
+   - "ACC-002/C1 Given an account 'Zava' with account number 'ab-12', When its Name is updated to 'Zava Ltd' (account number not sent), Then its account number = 'AB-12'"
+   - "ACC-002/C2 Given an account 'Zava' with account number 'ab-12', When the update re-sends Name 'Zava', Then its account number stays 'ab-12'"
+@@ -30,6 +31,7 @@ acceptance_cases:
+   - "ACC-002/C11 Given an account 'Zava' with a whitespace-only account number '   ', When its Name changes, Then its account number is left '   '"
+   - "ACC-002/C12 Given an account 'Zava' with account number 'ab-12', When the update clears its Name (sent as null), Then its account number = 'AB-12' (a different value)"
+   - "ACC-002/C13 Given an account with no account number, When one update changes Name and re-sends the account number empty (null), Then it stays null"
++  - "ACC-002/C14 Given an account 'Zava' with account number 'iz-1', When its Name changes while the current culture is tr-TR, Then its account number = 'IZ-1' (invariant uppercase, not the Turkish dotted I)"
+ decisions:
+   - {by: human, what: "'Name changes' = the Name column is sent with a different value from the stored one (Q1: a re-sent unchanged Name does nothing)"}
+   - {by: human, what: "A null account number stays null"}
+@@ -81,3 +83,6 @@ Behaviour-named handler, usings inside the namespace, `<summary>` docs, thin han
+ ### S - Safeguards
+ Legal: pre-image on Update PreOperation. AccountNumber not in the filter (no self-trigger). Write only on real
+ difference. No secrets. Stop before apply.
++
++## Sync log
++- Review round 1 (Required): the rule's "invariant culture" clause had no case - amendment ACC-002/C14 added (tr-TR culture), for the human to approve at the Gate.
+diff --git a/docs/rules/account.md b/docs/rules/account.md
+index 784f43b..dc3252f 100644
+--- a/docs/rules/account.md
++++ b/docs/rules/account.md
+@@ -41,6 +41,7 @@ Cases (the functional spec of the tests - each test carries its id as [Trait("Ca
+   - ACC-002/C11 Given an account 'Zava' with a whitespace-only account number '   ', When its Name changes, Then its account number is left '   '
+   - ACC-002/C12 Given an account 'Zava' with account number 'ab-12', When the update clears its Name (sent as null), Then its account number = 'AB-12' (a different value)
+   - ACC-002/C13 Given an account with no account number, When one update changes Name and re-sends the account number empty (null), Then it stays null
++  - ACC-002/C14 Given an account 'Zava' with account number 'iz-1', When its Name changes while the current culture is tr-TR, Then its account number = 'IZ-1' (invariant uppercase, not the Turkish dotted I)
+ 
+ Exceptions / assumptions:
+   - Uppercase with the invariant culture
+-- 
+2.54.0 (Apple Git-157)
+

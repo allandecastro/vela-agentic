@@ -1,0 +1,94 @@
+From 85ff348ad388d6c3b87a7bcb136dce26907a8c8c Mon Sep 17 00:00:00 2001
+From: Vela Eval <eval@example.invalid>
+Date: Thu, 31 Dec 2026 16:01:48 +0100
+Subject: [PATCH 1/9] docs(account-number-uppercase): draft Canvas, open
+ business questions
+
+---
+ .gitignore                                    |  3 +
+ .../account-number-uppercase/README.md        | 62 +++++++++++++++++++
+ 2 files changed, 65 insertions(+)
+ create mode 100644 docs/changes/account-number-uppercase/README.md
+
+diff --git a/.gitignore b/.gitignore
+index f01f021..86b9e02 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -8,3 +8,6 @@ artifacts/
+ 
+ ## Signing - never commit a code-signing certificate
+ *.pfx
++
++## Vela run material
++/.vela-runs/
+diff --git a/docs/changes/account-number-uppercase/README.md b/docs/changes/account-number-uppercase/README.md
+new file mode 100644
+index 0000000..80817bb
+--- /dev/null
++++ b/docs/changes/account-number-uppercase/README.md
+@@ -0,0 +1,62 @@
++---
++kind: canvas
++slug: account-number-uppercase
++date: 2026-12-31
++status: blocked           # needs-input: business questions Q1-Q4 below, asked to the human
++entity: account
++message: Update
++stage: PreOperation
++mode: Sync
++filtering_attributes: [Name]
++images: [{pre: [Name, AccountNumber]}]
++reuse: add-step:AccountDefaultDescriptionPlugin
++service: none
++namespace_prefix: zava
++rules:
++  - {id: ACC-002, change: add}
++supersedes: []
++amendments: []
++acceptance_cases: []      # written once Q1-Q4 are answered
++decisions: []
++assumptions:
++  - "Update PreOperation edits of ctx.Request.Target are saved with the same write and fire no extra Update."
++  - "Uppercase uses the invariant culture (ToUpperInvariant) - an account number is an identifier, not text in a language."
++open_questions:
++  - "Q1 Name re-sent with its current value: do nothing (recommended) or uppercase anyway?"
++  - "Q2 Create in scope too, or Update only (recommended)?"
++  - "Q3 A case-only rename ('zava' -> 'Zava'): a change (recommended) or not?"
++  - "Q4 AccountNumber edited alone (Name unchanged): left as typed (recommended) or uppercased too?"
++skills: [vela-plan-review, vela-grill, vela-scaffold, vela-models, vela-plugin-authoring, vela-plugin-testing, vela-code-review, vela-apply]
++---
++
++## Canvas
++
++### R - Requirements & DoD
++"Also on update: when an Account's Name changes, uppercase its account number."
++
++### E - Entities
++account.name (read: Target + pre-image), account.accountnumber (read: Target or pre-image; write: Target).
++
++### A - Approach
++Steps already on account: AccountDefaultDescriptionPlugin.OnDescriptionDefault - Create · PreOperation · Sync ·
++FilterOn(Name). This story is another behaviour on another message → its own step on the same class (one class
++per table, never renamed). Update · PreOperation · Sync: a same-record column change, set on ctx.Request.Target
++in the same write (no second Update, no recursion). FilterOn(Name): the filter fires whenever Name is sent, so
++the pre-image gives the previous Name to tell a real change; it also gives the stored AccountNumber when the
++request does not send it.
++
++### S - Structure
++zava.Plugins: `vela add step AccountDefaultDescriptionPlugin --entity Account --message Update --stage PreOperation
++--mode Sync --filtering-attributes name --handler OnAccountNumberUppercase`. No service (one-line, single use).
++
++### O - Operations
++RegisterStep().OnUpdate().PreOperation().Sync().FilterOn(a => a.Name).WithPreImage(a => a.Name, a => a.AccountNumber)
++.Handle(OnAccountNumberUppercase): Name differs from the pre-image → number = Target's (if sent) else pre-image's;
++set Target.AccountNumber only when its uppercase differs.
++
++### N - Norms
++Behaviour-named handler, usings inside the namespace, `<summary>` docs, thin handler.
++
++### S - Safeguards
++Legal: pre-image on Update PreOperation. AccountNumber not in the filter (no self-trigger). Write only on real
++difference. No secrets. Stop before apply.
+-- 
+2.54.0 (Apple Git-157)
+

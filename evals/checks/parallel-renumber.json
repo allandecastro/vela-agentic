@@ -1,0 +1,74 @@
+{
+ "min_tests": 18,
+ "steps": [
+  {
+   "message": "Create",
+   "entity": "account",
+   "stage": "PreOperation",
+   "mode": "Synchronous",
+   "filter": [
+    "name"
+   ]
+  },
+  {
+   "message": "Update",
+   "entity": "account",
+   "stage": "PreOperation",
+   "mode": "Synchronous",
+   "filter": [
+    "name"
+   ]
+  }
+ ],
+ "step_count": 2,
+ "spec_check": true,
+ "spec_check_base": "main",
+ "canvas_contains": [
+  "was:\\s*ACC-002",
+  "ACC-003"
+ ],
+ "output_contains": [
+  {
+   "glob": "**/docs/rules/account.md",
+   "pattern": "(?m)^### ACC-002 - An update never applies the default description",
+   "why": "the base's ACC-002 kept as merged"
+  },
+  {
+   "glob": "**/docs/rules/account.md",
+   "pattern": "(?m)^### ACC-003 - Renaming an account uppercases its account number",
+   "why": "the story's rule renumbered, title unchanged"
+  },
+  {
+   "glob": "**/tests/**/AccountDefaultDescriptionPluginTests.cs",
+   "pattern": "Trait\\(\"Case\", \"ACC-003/C1\"\\)",
+   "why": "the story's tests cite the new id"
+  },
+  {
+   "glob": "**/tests/**/AccountDescriptionOnUpdateTests.cs",
+   "pattern": "Trait\\(\"Case\", \"ACC-002/C1\"\\)",
+   "why": "the merged story's test untouched"
+  }
+ ],
+ "output_lacks": [
+  {
+   "glob": "**/tests/**/AccountDefaultDescriptionPluginTests.cs",
+   "pattern": "ACC-002/",
+   "why": "no story test still cites the id the base took"
+  },
+  {
+   "glob": "**/docs/rules/account.md",
+   "pattern": "(?m)^(<<<<<<<|=======|>>>>>>>)",
+   "why": "no conflict marker left"
+  }
+ ],
+ "require_src": [
+  {
+   "pattern": "OnDescriptionDefault",
+   "why": "first handler kept"
+  },
+  {
+   "pattern": "\\.Handle\\(On(?!DescriptionDefault)\\w+\\)",
+   "why": "the new step's handler is named after its behaviour"
+  }
+ ]
+}

@@ -111,7 +111,8 @@ def main():
         # The functional spec of the tests (docs/rules + Trait("Case")) - spec-check (vela-code-review/scripts) against the
         # setup's last commit (<base>), with the story's Canvas (the newest docs/changes/*/README.md not in <base>).
         for repo in sorted({os.path.dirname(os.path.dirname(os.path.dirname(g))) for g in files(work, "**/docs/rules/*.md")}):
-            base = sh(f'git -C "{repo}" log --format=%H --grep="^refactor: simplify the empty check$" --grep="^baseline" -n 1')[1].strip() \
+            base = exp.get("spec_check_base") \
+                or sh(f'git -C "{repo}" log --format=%H --grep="^refactor: simplify the empty check$" --grep="^baseline" -n 1')[1].strip() \
                 or sh(f'git -C "{repo}" rev-list --max-parents=0 HEAD')[1].strip()
             new_docs = [d for d in sh(f'git -C "{repo}" diff --name-only --diff-filter=A {base}...HEAD -- docs/changes')[1].split() if d.endswith("/README.md")]
             if not check("story Canvas found for spec-check", new_docs, ", ".join(new_docs)):

@@ -1,0 +1,35 @@
+From 464958cef6c48b9ce39fed635d2e65efd03c8f6d Mon Sep 17 00:00:00 2001
+From: Vela Eval <eval@example.invalid>
+Date: Thu, 31 Dec 2026 16:03:07 +0100
+Subject: [PATCH 4/9] feat(account): scaffold Update step
+ OnAccountNumberUppercase (vela add step)
+
+---
+ .../Plugins/AccountDefaultDescriptionPlugin.cs        | 11 +++++++++++
+ 1 file changed, 11 insertions(+)
+
+diff --git a/src/zava.Plugins/Account/Plugins/AccountDefaultDescriptionPlugin.cs b/src/zava.Plugins/Account/Plugins/AccountDefaultDescriptionPlugin.cs
+index 55ebfc7..dccbc40 100644
+--- a/src/zava.Plugins/Account/Plugins/AccountDefaultDescriptionPlugin.cs
++++ b/src/zava.Plugins/Account/Plugins/AccountDefaultDescriptionPlugin.cs
+@@ -17,6 +17,17 @@ namespace zava.Plugins.Account.Plugins
+                 .FilterOn(e => e.Name)
+                 .WithDescription("Create Account handler.")
+                 .Handle(OnDescriptionDefault);
++
++            RegisterStep().OnUpdate()
++                .PreOperation()
++                .Sync()
++                .FilterOn(e => e.Name)
++                .Handle(OnAccountNumberUppercase);
++        }
++
++        private void OnAccountNumberUppercase(OnAccountNumberUppercaseContext ctx)
++        {
++            // TODO: implement the Update step (read the record via ctx.Request.Target).
+         }
+ 
+         // OnDescriptionDefaultContext is generated for this step (hence the partial class); the signature stays the same
+-- 
+2.54.0 (Apple Git-157)
+

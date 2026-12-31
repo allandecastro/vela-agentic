@@ -1,0 +1,73 @@
+From 6446ebbed4f360bb2dfb7efa8d25b1130f37aa80 Mon Sep 17 00:00:00 2001
+From: Vela Eval <eval@example.invalid>
+Date: Thu, 31 Dec 2026 16:08:09 +0100
+Subject: [PATCH 8/9] test(account): ACC-002/C14 tr-TR culture; tidy usings and
+ step assertion (review 1)
+
+---
+ .../AccountDefaultDescriptionPluginTests.cs   | 26 ++++++++++++++++---
+ 1 file changed, 23 insertions(+), 3 deletions(-)
+
+diff --git a/tests/zava.Plugins.Tests/Account/Plugins/AccountDefaultDescriptionPluginTests.cs b/tests/zava.Plugins.Tests/Account/Plugins/AccountDefaultDescriptionPluginTests.cs
+index c406375..ed0ca2e 100644
+--- a/tests/zava.Plugins.Tests/Account/Plugins/AccountDefaultDescriptionPluginTests.cs
++++ b/tests/zava.Plugins.Tests/Account/Plugins/AccountDefaultDescriptionPluginTests.cs
+@@ -1,11 +1,11 @@
+ namespace zava.Plugins.Tests.Account.Plugins
+ {
++    using System;
++    using System.Globalization;
+     using Vela.Testing;
+     using Xunit;
+     using zava.Plugins.Account.Plugins;
+     using zava.Shared.Models.Generated;
+-    using System;
+-    using Microsoft.Xrm.Sdk;
+ 
+     public sealed class AccountDefaultDescriptionPluginTests
+     {
+@@ -32,6 +32,7 @@ namespace zava.Plugins.Tests.Account.Plugins
+         private static void AssertUpdateStepRanOnce(PluginPipeline p)
+         {
+             var run = Assert.Single(p.ExecutionLog);
++            Assert.Equal(typeof(AccountDefaultDescriptionPlugin).FullName, run.PluginTypeName);
+             Assert.Equal("Update", run.Message);
+             Assert.Equal(Vela.Constants.PluginStages.PreOperation, run.Stage);
+             Assert.True(run.HandlerInvoked);
+@@ -45,7 +46,6 @@ namespace zava.Plugins.Tests.Account.Plugins
+ 
+             pipeline.Service.Update(new Account { Id = id, Name = "Zava Ltd" });
+ 
+-            Assert.Contains(pipeline.ExecutionLog, e => e.PluginTypeName == typeof(AccountDefaultDescriptionPlugin).FullName && e.Message == "Update" && e.Stage == Vela.Constants.PluginStages.PreOperation);
+             AssertUpdateStepRanOnce(pipeline);
+             Account saved = Saved(pipeline);
+             Assert.Equal("AB-12", saved.AccountNumber);
+@@ -197,5 +197,25 @@ namespace zava.Plugins.Tests.Account.Plugins
+             AssertUpdateStepRanOnce(pipeline);
+             Assert.Null(Saved(pipeline).AccountNumber);
+         }
++
++        [Fact, Trait("Case", "ACC-002/C14")]
++        public void Account_number_is_uppercased_with_the_invariant_culture()
++        {
++            Guid id = Guid.NewGuid();
++            PluginPipeline pipeline = Seeded(id, "Zava", "iz-1");
++            CultureInfo previous = CultureInfo.CurrentCulture;
++            try
++            {
++                CultureInfo.CurrentCulture = new CultureInfo("tr-TR");
++                pipeline.Service.Update(new Account { Id = id, Name = "Zava Ltd" });
++            }
++            finally
++            {
++                CultureInfo.CurrentCulture = previous;
++            }
++
++            AssertUpdateStepRanOnce(pipeline);
++            Assert.Equal("IZ-1", Saved(pipeline).AccountNumber);
++        }
+     }
+ }
+-- 
+2.54.0 (Apple Git-157)
+

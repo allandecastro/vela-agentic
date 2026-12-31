@@ -1,0 +1,150 @@
+From b2f6972e5fba99d46bf4cb2abd4bce21a3826694 Mon Sep 17 00:00:00 2001
+From: Vela Eval <eval@example.invalid>
+Date: Thu, 31 Dec 2026 16:10:48 +0100
+Subject: [PATCH 9/9] docs(account-number-uppercase): Build Report (awaiting
+ apply)
+
+---
+ .../account-number-uppercase/README.md        | 112 +++++++++++++++++-
+ 1 file changed, 107 insertions(+), 5 deletions(-)
+
+diff --git a/docs/changes/account-number-uppercase/README.md b/docs/changes/account-number-uppercase/README.md
+index 3b93b3a..8a21ea4 100644
+--- a/docs/changes/account-number-uppercase/README.md
++++ b/docs/changes/account-number-uppercase/README.md
+@@ -1,8 +1,8 @@
+ ---
+-kind: canvas
++kind: report
+ slug: account-number-uppercase
+ date: 2026-12-31
+-status: draft
++status: awaiting-apply
+ entity: account
+ message: Update
+ stage: PreOperation
+@@ -49,9 +49,114 @@ assumptions:
+   - "Default - single-record Update step, no UpdateMultiple step (the existing plugin is single-record; Dataverse runs Update steps per row of an UpdateMultiple)."
+ open_questions:
+   - "Logic outside the project (flows, workflows, business rules, other assemblies) writing account.accountnumber or account.name on the org: not listed by any vela command - does anything else change these columns?"
++  - "The org has no zava.Plugins yet (plan note: first deployment): apply also registers ACC-001's Create step from the reviewed baseline - confirm."
++  - "Signing: unknown whether the org requires signed packages (package unsigned)."
+ skills: [vela-plan-review, vela-grill, vela-scaffold, vela-models, vela-plugin-authoring, vela-plugin-testing, vela-code-review, vela-apply]
++vela_cli: 0.36.2
++framework: Vela.Plugins 0.48.0
++packages: [zava_zava.Plugins.1.0.0.nupkg]
++package_sha256: 576ea8ea1f5d9532ebe1000f087a178dca7a5f0120a5793387bbf6cd7e811ef5
++signed: unknown
++harness: pass
++analyzers: clean
++review: pass
++plan_preview: changes
++plan_command: "vela plan -p artifacts/zava_zava.Plugins.1.0.0.nupkg --solution ZavaSales --url https://<dev-org>.crm.dynamics.com --detailed-exitcode --out .vela-runs/account-number-uppercase/plan.json"
++apply: pending
+ ---
+ 
++## Gate - human approval required
++Run to deploy (after `shasum -a 256 artifacts/zava_zava.Plugins.1.0.0.nupkg` matches `576ea8ea1f5d9532ebe1000f087a178dca7a5f0120a5793387bbf6cd7e811ef5`):
++`vela apply -p artifacts/zava_zava.Plugins.1.0.0.nupkg --solution ZavaSales --url https://<dev-org>.crm.dynamics.com` - this will, per the plan's `operations`:
++create package `zava_zava.Plugins`; create step `AccountDefaultDescriptionPlugin` Create · account · PreOperation · Sync, filter `name` (ACC-001,
++baseline); create step `AccountDefaultDescriptionPlugin` Update · account · PreOperation · Sync, filter `name`, pre-image `PreImage` [accountnumber, name]
++(ACC-002, this story). No secure configuration. Exit `7` = partial apply (fix, re-run); `5` = not converged - both reported, never "done".
++Rollback: the base commit `cd0d961` was never deployed to this org (plan note: "Plugin assembly 'zava.Plugins' not found in Dataverse (first
++deployment)"), so there is no earlier package to re-apply: a human unregisters the package and its two steps. Data written meanwhile (uppercased
++account numbers, defaulted descriptions) is not reverted.
++Check on the org: not needed - the story is a same-record PreOperation edit the harness models (no outbound call, no roles, no Microsoft step order).
++After apply, `vela logs --type zava.Plugins.Account.Plugins.AccountDefaultDescriptionPlugin --errors --since 15m --url https://<dev-org>.crm.dynamics.com` should be empty.
++
++## Blocking decisions
++1. First deployment on this org: applying this package also registers ACC-001's Create step (baseline, reviewed but never applied here) - confirm both steps go together.
++2. Signing: does the org require signed packages? The package is unsigned (`signed: unknown`); if yes, a human runs `vela sign` and re-runs `vela plan` on the signed package before apply.
++
++## Rule fixes for the human to approve
++- ACC-002/C14 (review round 1, Required: "the invariant-culture clause has no case") - "Given an account 'Zava' with account number 'iz-1', When its
++  Name changes while the current culture is tr-TR, Then its account number = 'IZ-1' (invariant uppercase, not the Turkish dotted I)".
++- Cases C9-C13 were added in a second design commit (b220f01, before any code), for the testing skill's coverage (already-uppercase, mixed case,
++  whitespace, Name cleared, number re-sent empty) - not answers from you; please confirm them, C12 especially (a cleared Name counts as a change).
++
++## Assumptions taken (FYI)
++- Your answer "anything not listed: the skills' defaults" covered: Update only (a created account keeps its number, C8); exact case-sensitive Name
++  comparison (C6); a number edited alone is left as typed (C7); empty/whitespace numbers left as is; runs as the step's user; single-record Update
++  step (no UpdateMultiple step); uppercase with the invariant culture.
++- Platform: an Update PreOperation edit of the Target is saved by the same write and fires no extra Update; an empty-string account number is
++  saved as null by Dataverse.
++- Open: logic outside the project (flows, classic workflows, business rules, other assemblies) writing account.name / account.accountnumber -
++  no vela command lists it; does anything else change these columns?
++
++## What was built
++- `vela add step AccountDefaultDescriptionPlugin --entity Account --message Update --stage PreOperation --mode Sync --filtering-attributes name
++  --handler OnAccountNumberUppercase` - a second step on the account table's existing class (one class per table).
++- Handler `OnAccountNumberUppercase`: `HasChanged(Name)` against the pre-image, else return; number = the Target's when sent (cleared
++  included), else the pre-image's; null/whitespace → nothing; `ToUpperInvariant()`, set on the Target only when it differs.
++- `vela add test ... --message Update` + 14 ACC-002 tests in `AccountDefaultDescriptionPluginTests`; rule ACC-002 in `docs/rules/account.md`.
++- Models: none generated - `account` already present; `vela models --verify --entities account,contact` → "All 2 table(s) are in sync" (exit 0).
++
++## Evidence
++- `dotnet build ZavaSales.sln -c Release`: Build succeeded, 0 Warning(s), 0 Error(s) - no VELA00x in authored code.
++- Acceptance cases (RED→green): [x] C1 rename → 'AB-12' [x] C2 re-sent unchanged → untouched [x] C3 no number → null [x] C4 sent number → 'CD-34'
++  [x] C5 cleared → null [x] C6 case-only rename → 'AB-12' [x] C7 number alone → not fired [x] C8 create → untouched [x] C9 already upper
++  [x] C10 mixed → 'ABC-1' [x] C11 whitespace → untouched [x] C12 Name cleared → 'AB-12' [x] C13 null re-sent → null [x] C14 tr-TR → 'IZ-1'
++- Harness (mono xunit.console 2.9.2, net472, `-parallel none`): GREEN `zava.Plugins.Tests  Total: 17, Errors: 0, Failed: 0, Skipped: 0`.
++  RED (8931ec4): `Total: 16, Errors: 0, Failed: 5` - Fires_On_Update_PreOperation (C1), Account_number_sent_with_rename_is_uppercased (C4),
++  Case_only_rename_is_a_change (C6), Mixed_case_account_number_is_uppercased (C10), Name_cleared_is_a_change (C12), each "Expected uppercase,
++  Actual original". C14 RED with `ToUpper()`: `Expected: "IZ-1" Actual: "İZ-1"` (Total 17, Failed 1).
++- Mutation checks, each killed: drop HasChanged guard → C2; case-insensitive compare → C6; ignore sent number → C4, C5; drop empty guard →
++  C3, C5, C13; filter + AccountNumber → C7; `ToUpper()` → C14.
++- spec-check (`--base main`): `spec-check: 0 failure(s)`, exit 0 (rounds 1 and 2).
++- Solution: `vela solution show ZavaSales --json --url https://<dev-org>.crm.dynamics.com` → `{"schemaVersion":1,"solution":"ZavaSales","publisherPrefix":"zava"}` (exit 0).
++- Package: `artifacts/zava_zava.Plugins.1.0.0.nupkg` (`lib/net48/zava.Plugins.dll` inside) · sha256 576ea8ea1f5d9532ebe1000f087a178dca7a5f0120a5793387bbf6cd7e811ef5 · signed unknown.
++- `vela plan --solution ZavaSales` on that package, after review: exit 8 (changes). operations: create package `zava_zava.Plugins`
++  ("Plugin package is not in Dataverse; apply will create it."); create step AccountDefaultDescriptionPlugin Create/account/PreOp/Sync filter
++  name; create step AccountDefaultDescriptionPlugin Update/account/PreOp/Sync filter name, preImages [{alias PreImage, attributes [accountnumber,
++  name]}]. diagnostics: none. info: "Plugin assembly 'zava.Plugins' not found in Dataverse (first deployment)." notes: "This is a preview;
++  nothing was written to Dataverse."
++
++### Code review - PASS
++
++isolated `vela-reviewer` (general-purpose subagent acting as the pack's vela-reviewer), 2 round(s) · 0 Critical · 1 Required · 3 suggestions
++
++**Blocking findings**
++
++| Round | Severity | Finding | Fixed in |
++| --- | --- | --- | --- |
++| 1 | Required | docs/rules/account.md:46 - The rule says "Uppercase with the invariant culture" (also a Canvas assumption, and `ToUpperInvariant()` at src/zava.Plugins/Account/Plugins/AccountDefaultDescriptionPlugin.cs:53), but no case or test checks it. All 13 tests use ASCII values under the runner's default culture. If `ToUpperInvariant()` became `ToUpper()`, every test would still pass, but a user on a tr-TR culture would get 'İ' for 'i'. - The checklist makes "a clause no case tests" Required: a stated rule behaviour that a mutation keeps green. Run trace rows 9-13 have no culture mutation. - Choose one, as a review-driven amendment listed in the Canvas `amendments:` with review 1, for the human to approve at the Gate: (a) add ACC-002/C14, e.g. "Given an account 'Zava' with account number 'iz-1', When its Name changes while the current culture is tr-TR, Then its account number = 'IZ-1'". Its test sets `CultureInfo.CurrentCulture` to tr-TR and restores it in a `finally` block. Show RED with `ToUpper()`, then GREEN. Or (b) remove the line from the rule's Exceptions and keep it only as a Canvas assumption. | 7850d24 (amendment) + 6446ebb (test; RED via `ToUpper()` mutation) - closed in round 2 |
++
++**Canvas decisions checked** (round 1, the last full round; round 2 confirmed the scoped fix)
++
++- Sync/Async + stage: Update · PreOperation · Sync, editing `ctx.Request.Target` in the same write. No second Update. `AssertUpdateStepRanOnce` (`Assert.Single(ExecutionLog)`) shows nothing re-fires.
++- Reuse vs new: `vela add step` on the account table's only plugin class (trace row 5). No new class. The class keeps its name and the Canvas records why ("one class per table, never renamed"). The ACC-001 Create step and its tests are unchanged (spec-check 0 failures).
++- Service or helper: no service. The handler is short and handles one rule, with one consumer, no data access and no outbound call.
++- Filter: `FilterOn(e => e.Name)` only. AccountNumber is left out, so a write can't trigger the step again and an account number edited alone is not uppercased. C7 asserts `ExecutionLog` is empty, and mutation M5 (filter adds AccountNumber) failed C7.
++- Images: `WithPreImage(e => e.Name, e => e.AccountNumber)` is legal on Update PreOperation. `HasChanged` has its Name pre-image, and the AccountNumber fallback reads the image the step registers.
++- Change detection: exact `HasChanged`, as the human decided in Q1. C2 covers an unchanged Name, C6 a case-only rename and C12 a cleared Name. Mutations M1 and M2 were caught.
++- Sent vs stored number: typed `target.Contains(e => e.AccountNumber)` uses the number sent in the update, including a cleared one, before the stored one (C4, C5, C13; mutation M3 caught).
++- Rule text vs cases: (round 2) the clause "Uppercase with the invariant culture" now has case C14, and the RED run fails if `ToUpper()` replaces `ToUpperInvariant()`.
++- Amendments: (round 2) ACC-002/C14 is in the Canvas `amendments:` with review 1 and in the Sync log. spec-check passes.
++
++**Suggestions (non-blocking)** (Nits: 3, 2 applied / 1 not applied)
++
++1. docs/changes/account-number-uppercase/README.md:6 - After this change the plugin has two steps (Create/OnDescriptionDefault and Update/OnAccountNumberUppercase). The Canvas front matter still uses the single-step fields (`message`/`stage`/`mode`/`filtering_attributes`/`images`) and describes only the new step. - The template asks a multi-step plugin for a `steps:` list. The A section does list the existing step, so nothing contradicts. - Use `steps:` with the Create step marked kept, or leave it as is if the team reads `add-step` with single-step fields as only the added step. - **not applied** (the fields describe the added step; A lists the kept Create step).
++2. tests/zava.Plugins.Tests/Account/Plugins/AccountDefaultDescriptionPluginTests.cs:7 - `using System;` and `using Microsoft.Xrm.Sdk;` come after the project usings. `Microsoft.Xrm.Sdk` seems unused: `ToEntity<T>()` is an `Entity` instance method, and the ACC-001 tests already called it without this using. - Unordered or unused usings. - Delete `Microsoft.Xrm.Sdk` if nothing needs it, and put `System` first. - **applied** (6446ebb).
++3. tests/zava.Plugins.Tests/Account/Plugins/AccountDefaultDescriptionPluginTests.cs:48 - The `Assert.Contains(...)` in `Fires_On_Update_PreOperation` checks the same message and stage as `AssertUpdateStepRanOnce` on the next line. Only its `PluginTypeName` check is new. - Two assertions do one job. - Move the `PluginTypeName` check into `AssertUpdateStepRanOnce` and delete the `Assert.Contains`. - **applied** (6446ebb).
++
++Copied from `.vela-runs/account-number-uppercase/review.md`, never summarised: the verdict is the last round's.
++
++## Sync log
++- Review round 1 (Required): the rule's "invariant culture" clause had no case - amendment ACC-002/C14 added (tr-TR culture), for the human to approve at the Gate.
++
+ ## Canvas
+ 
+ ### R - Requirements & DoD
+@@ -83,6 +188,3 @@ Behaviour-named handler, usings inside the namespace, `<summary>` docs, thin han
+ ### S - Safeguards
+ Legal: pre-image on Update PreOperation. AccountNumber not in the filter (no self-trigger). Write only on real
+ difference. No secrets. Stop before apply.
+-
+-## Sync log
+-- Review round 1 (Required): the rule's "invariant culture" clause had no case - amendment ACC-002/C14 added (tr-TR culture), for the human to approve at the Gate.
+-- 
+2.54.0 (Apple Git-157)
+
