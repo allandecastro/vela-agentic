@@ -16,6 +16,24 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ## [Unreleased]
 
+### Changed
+
+- `vela-grill` proposes a limit on a money amount in the base currency (`<column>_base`, so a currency change cannot
+  bypass it), the transaction amount as the alternative. (#183)
+- The review checks the Canvas's Approach and Operations text against its own steps and filters; a generated
+  `Fires_On_*` test tagged with the case whose trigger it proves is not a finding. (#183)
+- Acceptance cases may live in `Does_What_It_Should` or in tests of their own (the stub then deleted): the `Case`
+  trait is what counts. (#183)
+- The Canvas `reuse:` takes `change-step:<PluginName>` for a deployed step changed or removed (read with
+  `vela inspect`), listing every step of the plugin with `change: keep | add | change | remove`. (#183)
+- A role rule's case with a caller with no role of their own (rights only through a team without the role) is a
+  refusal: `vela-plan-review` declares it and the review requires it. (#183)
+
+### Fixed
+
+- `evals/tools/mutate.cs` mutates a member assignment in a void method's expression body (`void M() => x.Y = ...;`).
+  (#183)
+
 ## [0.17.0] - 2026-12-29
 
 A change's folder is `docs/changes/<slug>/` and its Build Report `kind: report` (breaking: rename `docs/features/` and `kind: feature` in a project that has them); a Glossary in the project context.

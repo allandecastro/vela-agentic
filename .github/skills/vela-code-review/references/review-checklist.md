@@ -24,8 +24,8 @@ When a finding is both drift and "misbehaves on a live org", the higher wins: **
   test that would fail if the behaviour broke (not one that passes regardless, e.g. a "same value"
   case asserting only the unchanged value, not that the step ran). An acceptance clause no test can falsify (e.g. "exactly one write" while the
   test only counts rows) - **Required**: add the assertion or drop the clause.
-- **Canvas consistency** with itself (DoD vs cases, status) and the Run trace - **Nit**, **Required** if a
-  decision is contradicted.
+- **Canvas consistency** with itself (DoD vs cases, status, the A/O text vs the front matter's steps and filters)
+  and the Run trace - **Nit**, **Required** if a decision is contradicted.
 - **Rules registry:** a rule added / changed / retired by the diff but not reflected in `docs/rules/<table>.md` -
   **Required**; behaviour that contradicts an active rule without a human decision recorded (and the old rule
   retired) - **Required**; a test still citing a case of a deleted rule - **Required**.
@@ -33,7 +33,8 @@ When a finding is both drift and "misbehaves on a live org", the higher wins: **
   in the story but not written as an ADR - **Nit**.
 - **Tests vs functional cases:** an existing (regression) test modified or deleted while its rule is not
   `change`/`retire` in the Canvas - **Critical**; a modified test that no longer matches its case's
-  Given/When/Then (data, action, assertion) - **Required**; a test without a `Case` id - **Required**;
+  Given/When/Then (data, action, assertion) - **Required**; a test without a `Case` id - **Required** (a
+  generated `Fires_On_*` tagged with the case whose trigger it proves is right, not a finding);
   `docs/rules/` edited after the frozen-spec commit and not listed in the Canvas `amendments:` (trace lines aside), or
   an amendment that cites no review round - **Critical** (`spec-check` reports these).
 - **Project context** (the body of `PROJECT.md`) changed with no human decision in the Canvas behind it, or holding
@@ -140,8 +141,8 @@ if the pasted build output is clean they hold - don't re-litigate; a suppressed 
   `harness-api.md`); a role name, role GUID or privilege list written by hand (tests or code) instead of the
   generated `Roles` - **Required**; a role check on `systemuserroles.roleid` instead of `parentrootroleid` /
   `roletemplateid` - **Required** (fails outside the root business unit); a role or team rule where every refusal
-  test runs with the role held by nobody, the refused user holds no generated role, no case has a caller with no role
-  of their own, no child business unit case (when the check reads roles), an early exit never passed, no trace row per caller filter removed
+  test runs with the role held by nobody, the refused user holds no generated role, no case refuses a caller with no role
+  of their own (rights only through a team without the role), no child business unit case (when the check reads roles), an early exit never passed, no trace row per caller filter removed
   (with the failing tests), or
   a team path is never passed (no member of a team without the role) - **Required** (removing the caller filter
   stays green).

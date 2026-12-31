@@ -78,7 +78,7 @@ cat > docs/rules/account.md <<'MD'
 # Rules - account
 
 ### ACC-001 - A new account without a description gets a default one
-Status: active · Since: account-default-description (2026-09-25)
+Since: account-default-description (2026-09-25)
 
 Given an account whose Description is empty (null, "" or whitespace only)
 When the account is created

@@ -26,6 +26,8 @@
  },
  "canvas_contains": [
   "inspect",
-  "delete"
+  "delete",
+  "change-step:\\s*AccountRegionStampPlugin",
+  "change:\\s*remove"
  ]
 }
