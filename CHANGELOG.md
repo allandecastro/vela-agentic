@@ -24,8 +24,10 @@ All notable changes to Vela Agentic are documented here. The format is based on
   `Fires_On_*` test tagged with the case whose trigger it proves is not a finding. (#183)
 - Acceptance cases may live in `Does_What_It_Should` or in tests of their own (the stub then deleted): the `Case`
   trait is what counts. (#183)
-- The Canvas `reuse:` takes `change-step:<PluginName>` for a deployed step changed or removed, each step then
-  listing every step of the plugin with `change: keep | add | change | remove`. (#183)
+- The Canvas `reuse:` takes `change-step:<PluginName>` for a deployed step changed or removed (read with
+  `vela inspect`), listing every step of the plugin with `change: keep | add | change | remove`. (#183)
+- A role rule's case with a caller with no role of their own (rights only through a team without the role) is a
+  refusal: `vela-plan-review` declares it and the review requires it. (#183)
 
 ### Fixed
 
