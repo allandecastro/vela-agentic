@@ -264,5 +264,21 @@ expect 1 "parallel: a renumber from an id the base does not hold" "the base does
 parallel; resolve "$(printf '\n### ACC-002 - Number upper case\nCases:\n  - ACC-002/C1 lower -> upper\n')"
 expect 1 "parallel: merged with the id still duplicated" "ACC-002 is used twice"
 
+# A review amendment made before the renumber keeps its old id in the history: it follows the renumber.
+parallel_amended() {
+    new_repo; canvas "{id: ACC-002, change: add}"
+    printf '\n### ACC-002 - Number upper case\nCases:\n  - ACC-002/C1 lower -> upper\n' >> docs/rules/account.md; commit spec
+    add_test NumberTests ACC-002/C1; commit tests
+    printf '  - ACC-002/C2 invariant culture\n' >> docs/rules/account.md; add_test CultureTests ACC-002/C2; commit amend
+    git checkout -q main; printf '\n### ACC-002 - Region stamp\nCases:\n  - ACC-002/C1 country -> region\n' >> docs/rules/account.md
+    commit other-story; git checkout -q story; git merge -q main -m "merge main" >/dev/null 2>&1
+    resolve "$(printf '\n### ACC-003 - Number upper case\nCases:\n  - ACC-003/C1 lower -> upper\n  - ACC-003/C2 invariant culture\n')"
+    add_test NumberTests ACC-003/C1; add_test CultureTests ACC-003/C2
+}
+parallel_amended; canvas "{id: ACC-003, change: add}" "{id: ACC-003/C2, review: 1}, {id: ACC-003, was: ACC-002}"
+expect 0 "parallel: an amendment made before the renumber follows it"
+parallel_amended; canvas "{id: ACC-003, change: add}" "{id: ACC-003, was: ACC-002}"
+expect 1 "parallel: the earlier amendment still needs its entry" "ACC-003/C2"
+
 echo "spec-check tests: $pass passed, $fail failed"
 [ "$fail" = 0 ]

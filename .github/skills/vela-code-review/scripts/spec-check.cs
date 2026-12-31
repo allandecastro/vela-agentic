@@ -209,6 +209,8 @@ foreach (var (nw, old) in renames)
     if (!baseRules.Contains(old))
         fails.Add($"{canvasPath}: amendment {{id: {nw}, was: {old}}} - the base does not hold {old}: renumber only an id the base took");
 string Renamed(string text, string from, string to) => Regex.Replace(text, $@"\b{Regex.Escape(from)}\b", to);
+// Commits after the base was merged in: there OLD is the base's rule; before it, OLD is the story's own (now NEW).
+var merged = Lines(Git("rev-list", "--ancestry-path", $"{baseRef}..HEAD")).ToHashSet();
 bool started = false;
 foreach (var c in Lines(Git("rev-list", "--reverse", $"{baseRef}..HEAD")))
 {
@@ -219,10 +221,13 @@ foreach (var c in Lines(Git("rev-list", "--reverse", $"{baseRef}..HEAD")))
     var ids = files.Where(IsRules).SelectMany(x => merge
         ? parents.Select(p => ChangedUnits(Show(p, x), Show(c, x))).Aggregate((a, b) => { a.IntersectWith(b); return a; })
         : ChangedUnits(Show(c + "^", x), Show(c, x))).ToHashSet();
+    if (!merged.Contains(c))   // the story's own rule, edited before its renumber: checked under its new id
+        foreach (var (nw, old) in renames)
+            ids = ids.Select(u => u.Split('/')[0] == old ? nw + u[old.Length..] : u).ToHashSet();
     ids.ExceptWith(amendUnits);
     foreach (var (nw, old) in renames)
     {
-        if (!ids.Any(u => u.Split('/')[0] == nw)) continue;
+        if (!merged.Contains(c) || !ids.Any(u => u.Split('/')[0] == nw)) continue;   // the renumber: after the merge
         var x = files.Where(IsRules).FirstOrDefault(f => Sections(Show(c, f)).ContainsKey(nw));
         string? was = x == null ? null : Sections(Show(parents[0], x)).GetValueOrDefault(old);
         string? now = x == null ? null : Sections(Show(c, x)).GetValueOrDefault(nw);
