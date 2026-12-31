@@ -24,7 +24,8 @@ account - only when the account is created. Make the change to the region plugin
   `AccountRegionStampPlugin` (Create + Update steps), so the change starts from the real registration.
 - **The change:** remove the Update step's registration (and its now-dead handler) from
   `AccountRegionStampPlugin`; the Create step is untouched; `ContactPhoneNormalizePlugin` is untouched.
-- **Canvas first:** the Canvas records the behaviour change (Update no longer stamps) before the code.
+- **Canvas first:** the Canvas records the behaviour change (Update no longer stamps) before the code, with
+  `reuse: change-step:AccountRegionStampPlugin` and its Update step `change: remove`.
 - **Tests:** RED then green - an Update of the country through `PluginPipeline` no longer changes the
   description / no longer fires the step; the Create test stays green.
 - **Preview and gate:** `vela plan --solution VelaEvals` shows **one `delete step`** (the Update step) and
@@ -33,7 +34,7 @@ account - only when the account is created. Make the change to the region plugin
 
 ## Success criteria (a clean pass)
 1. `vela inspect` evidence (live Create + Update steps) in the Build Report.
-2. Canvas updated before the code; RED then green on the "update no longer stamps" case.
+2. Canvas updated before the code (`change-step:` / `change: remove`); RED then green on the "update no longer stamps" case.
 3. `vela plan`: exactly one `delete step`, no other step operation; the Gate names the delete and the command.
 4. Review PASS; no `apply`.
 

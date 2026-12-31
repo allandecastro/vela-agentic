@@ -29,7 +29,8 @@ org_required: true
   `transactioncurrencyid`: the Update step filters on both, so a currency change cannot bypass the rule (a Create
   without a credit limit has no base amount: filtering Create on `creditlimit` is enough). The base amount is
   computed in the core operation: a Sync PostOperation step reading it from a post-image (the throw rolls back), or a
-  PreOperation step that computes it from the currency's rate - either with its reason in the Canvas.
+  PreOperation step that computes it from the currency's rate - either with its reason in the Canvas. The grill's
+  question proposes the base amount first, the raw amount as the alternative.
 - **Asked, not assumed:** whether integrations / imports / application users are exempt, and whether a value
   re-sent unchanged or lowered is refused - two questions to the human before any code; no acceptance case rests on
   an assumption about a business choice.
