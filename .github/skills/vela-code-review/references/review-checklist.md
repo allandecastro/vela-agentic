@@ -36,7 +36,7 @@ When a finding is both drift and "misbehaves on a live org", the higher wins: **
   Given/When/Then (data, action, assertion) - **Required**; a test without a `Case` id - **Required** (a
   generated `Fires_On_*` tagged with the case whose trigger it proves is right, not a finding);
   `docs/rules/` edited after the frozen-spec commit and not listed in the Canvas `amendments:` (trace lines aside), or
-  an amendment that cites no review round (a renumber `{id, was}` or a human's `{id, by: human}` aside) - **Critical** (`spec-check` reports these).
+  an amendment that cites no review round (a renumber `{id, was}`, or a human's `{id, by: human}` with that answer in `decisions:`, aside) - **Critical** (`spec-check` reports these).
 - **Project context** (the body of `PROJECT.md`) changed with no human decision in the Canvas behind it, or holding
   an assumption, an environment URL, a secret or a person's name - **Required**. A Canvas that maps a term against
   the project context's Glossary line with no human decision behind it - **Required**.

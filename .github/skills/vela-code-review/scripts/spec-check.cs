@@ -115,6 +115,7 @@ var am = Regex.Match(fmText,
 // Each amendment: {id: ACC-001/C3 | ACC-001, review: <round>}, or {id: <NEW>, was: <OLD>} for a renumber. Anything else
 // in the list is refused.
 var amendUnits = new HashSet<string>();
+var reviewUnits = new HashSet<string>();   // the review-driven ones
 var renames = new Dictionary<string, string>();   // {id: NEW, was: OLD}: the story's rule renumbered after a merge of the base
 if (am.Success)
 {
@@ -135,10 +136,16 @@ if (am.Success)
             renames[rn.Groups[1].Value] = rn.Groups[2].Value; continue;
         }
         var hu = Regex.Match(e, @"^\{\s*id:\s*([A-Z]+-\d+(?:/C\d+)?)\s*,\s*by:\s*human\s*\}$");
-        if (hu.Success) { amendUnits.Add(hu.Groups[1].Value); continue; }   // a human's decision (a contradiction resolved)
+        if (hu.Success)   // a human's decision (a contradiction resolved): their answer is in decisions:, naming the rule
+        {
+            string rid = hu.Groups[1].Value.Split('/')[0];
+            if (!Regex.IsMatch(fmText, $@"\{{\s*by:\s*human\s*,\s*what:\s*""[^""]*\b{Regex.Escape(rid)}\b"))
+                fails.Add($"{canvasPath}: amendment {e} has no human answer behind it - a `decisions:` entry {{by: human, what: \"...\"}} naming {rid}");
+            amendUnits.Add(hu.Groups[1].Value); continue;
+        }
         var m = Regex.Match(e, @"^\{\s*id:\s*([A-Z]+-\d+(?:/C\d+)?)\s*,\s*review:\s*(\d+)\s*\}$");
         if (!m.Success) { fails.Add($"{canvasPath}: amendment {e} is not {{id: <RULE>/<case> | <RULE>, review: <round>}}, {{id: <NEW>, was: <OLD>}} or {{id: <RULE>/<case> | <RULE>, by: human}}"); continue; }
-        amendUnits.Add(m.Groups[1].Value);
+        amendUnits.Add(m.Groups[1].Value); reviewUnits.Add(m.Groups[1].Value);
         if (review != null && !Regex.IsMatch(review, $@"^##\s+Round\s+{m.Groups[2].Value}\b", RegexOptions.Multiline))
             fails.Add($"{canvasPath}: amendment {m.Groups[1].Value} cites review round {m.Groups[2].Value}, which {runReview} does not hold");
     }
@@ -147,6 +154,14 @@ var amended = amendUnits.Select(u => u.Split('/')[0]).ToHashSet();
 
 // --- Registry ---------------------------------------------------------------------------------------------------
 var trace = new Regex(@"^\s*(Implementation|Tests):.*$", RegexOptions.Multiline);
+// Every section of a rule id, duplicates included (a merge that kept both sides holds the id twice).
+List<string> AllSections(string text, string rid)
+{
+    var o = new List<string>();
+    foreach (var part in Regex.Split(text, @"(?m)^(?=###\s+[A-Z]+-\d+\b|# )"))
+        if (Regex.IsMatch(part, $@"^###\s+{Regex.Escape(rid)}\b")) o.Add(Sections(part).GetValueOrDefault(rid) ?? "");
+    return o;
+}
 Dictionary<string, string> Sections(string text)
 {
     var o = new Dictionary<string, string>(); string? cur = null; var buf = new List<string>();
@@ -215,7 +230,7 @@ var baseSections = Mine(Git("ls-tree", "-r", "--full-tree", "--name-only", baseR
 foreach (var (nw, old) in renames)
     if (!baseSections.ContainsKey(old))
         fails.Add($"{canvasPath}: amendment {{id: {nw}, was: {old}}} - the base does not hold {old}: renumber only an id the base took");
-foreach (var u in amendUnits.Where(u => renames.ContainsValue(u.Split('/')[0])))
+foreach (var u in reviewUnits.Where(u => renames.ContainsValue(u.Split('/')[0])))
     fails.Add($"{canvasPath}: amendment {u} names the id the base took - name it by the story's new id");
 string Renamed(string text, string from, string to) => Regex.Replace(text, $@"\b{Regex.Escape(from)}\b", to);
 string[] Names(string a, string b) => Mine(Git("diff", "--name-only", a, b));
@@ -244,8 +259,8 @@ foreach (var c in Lines(Git("rev-list", "--reverse", $"{baseRef}..HEAD")))
         if (x == null || renumbered.Contains(nw)) continue;
         renumbered.Add(nw);
         if (!started) continue;
-        string? was = Sections(Show(parents[0], x)).GetValueOrDefault(old), now = Sections(Show(c, x)).GetValueOrDefault(nw);
-        if (was == null || now == null || Renamed(was, old, nw) != now)
+        string? now = Sections(Show(c, x)).GetValueOrDefault(nw);
+        if (now == null || !AllSections(Show(parents[0], x), old).Any(w => Renamed(w, old, nw) == now))
             fails.Add($"commit {c[..8]}: rule {nw} is not {old} renumbered (its text changed with its id) - a renumber changes the id only");
         ids.RemoveWhere(u => u.Split('/')[0] == nw);
         if (Sections(Show(c, x)).GetValueOrDefault(old) == baseSections.GetValueOrDefault(old))   // the base's OLD left as merged
@@ -320,7 +335,7 @@ foreach (var d in dupHead)
 foreach (var key in head.Keys.Except(atFork.Keys).Order())
     if (tip.TryGetValue(key, out var where))
         fails.Add($"{key} added by this story is already taken on {baseRef} ({where}) - merge the base into the branch and renumber this story's " +
-                  "(after the build started: {{id: <NEW>, was: <OLD>}} in amendments:)");
+                  "(after the build started: {id: <NEW>, was: <OLD>} in amendments:)");
 
 // 8. an ADR the story adds or changes carries a valid scope (older ADRs without one are opened every time - not failed)
 string[] areas = ["security", "messages", "data-access", "integrations", "registration", "testing", "deployment"];

@@ -313,8 +313,24 @@ both_changed() {
     printf '# Rules - account\n\n### ACC-001 - Default description\nGiven no description When created Then defaulted\nCases:\n  - ACC-001/C1 empty -> set to z\nTests: AccountTests\n' > docs/rules/account.md
     git add -A; git commit -qm "merge main" --no-edit
 }
-both_changed; canvas "{id: ACC-001, change: change}" "{id: ACC-001/C1, by: human}"
+canvas_decided() {  # canvas_decided <rules> <amendments> <decision what>
+    printf -- "---\nkind: canvas\nrules: [%s]\namendments: [%s]\ndecisions:\n  - {by: human, what: \"%s\"}\n---\n" "$1" "$2" "$3" > docs/changes/s/README.md
+    git add -A; git commit -qm canvas
+}
+both_changed; canvas_decided "{id: ACC-001, change: change}" "{id: ACC-001/C1, by: human}" "ACC-001/C1: empty -> set to z, both stories agreed"
 expect 0 "parallel: a contradiction resolved by the human's decision"
+both_changed; canvas "{id: ACC-001, change: change}" "{id: ACC-001/C1, by: human}"
+expect 1 "parallel: a human decision with no answer in decisions:" "has no human answer behind it"
+# Kept both sides in git's order (the story's first, the base's last), then renumbered in its own commit (review E2b).
+parallel
+printf '# Rules - account\n\n### ACC-001 - Default description\nGiven no description When created Then defaulted\nCases:\n  - ACC-001/C1 empty -> defaulted\nTests: AccountTests\n\n### ACC-002 - Number upper case\nCases:\n  - ACC-002/C1 lower -> upper\n\n### ACC-002 - Region stamp\nCases:\n  - ACC-002/C1 country -> region\n' > docs/rules/account.md; git add -A; git commit -qm "merge main" --no-edit
+sed -i.b 's/^### ACC-002 - Number/### ACC-003 - Number/; s/ACC-002\/C1 lower/ACC-003\/C1 lower/' docs/rules/account.md; rm docs/rules/account.md.b
+add_test NumberTests ACC-003/C1; canvas "{id: ACC-003, change: add}" "{id: ACC-003, was: ACC-002}"
+expect 0 "parallel: both sides kept in git's order, then renumbered"
+# The human may change the base's rule that took the id: {id: OLD, by: human} is not refused (review nit).
+parallel; resolve "$(printf "$renumbered")"; add_test NumberTests ACC-003/C1
+canvas_decided "{id: ACC-003, change: add}" "{id: ACC-003, was: ACC-002}, {id: ACC-002/C1, by: human}" "ACC-002 keeps its text"
+expect 0 "parallel: a human decision on the base's rule that took the id"
 both_changed; canvas "{id: ACC-001, change: change}"
 expect 1 "parallel: a contradiction resolved with no decision recorded" "ACC-001/C1 after the build started"
 

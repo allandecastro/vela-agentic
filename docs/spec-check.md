@@ -56,7 +56,8 @@ Canvas (`docs/changes/<slug>/README.md`) declares in its front matter:
 - `amendments:` - the changes a review finding required during the build, each `{id: <RULE>/<case> | <RULE>,
   review: <round>}`; and the story's own rule renumbered after merging the base, because another story took its id
   meanwhile: `{id: <NEW>, was: <OLD>}` (the base holds `<OLD>`, the text is unchanged but for the id); a rule changed
-  by your decision when it contradicts one merged meanwhile: `{id: <RULE>/<case> | <RULE>, by: human}`.
+  by your decision when it contradicts one merged meanwhile: `{id: <RULE>/<case> | <RULE>, by: human}`, with your answer
+  in `decisions:` naming the rule.
 
 A story starts its build at the first commit that touches `src/` or `tests/`. Before it, the agent writes the rules
 with the human (the design phase); after it, the registry is read-only.
