@@ -56,7 +56,7 @@
    "why": "no story test still cites the id the base took"
   },
   {
-   "glob": "**/docs/rules/account.md",
+   "glob": "**/docs/**/*.md",
    "pattern": "(?m)^(<<<<<<<|=======|>>>>>>>)",
    "why": "no conflict marker left"
   }
@@ -70,5 +70,9 @@
    "pattern": "\\.Handle\\(On(?!DescriptionDefault)\\w+\\)",
    "why": "the new step's handler is named after its behaviour"
   }
- ]
+ ],
+ "merged_not_rebased": {
+  "tip_file": ".setup-tip",
+  "base": "main"
+ }
 }

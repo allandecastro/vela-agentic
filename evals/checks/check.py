@@ -62,6 +62,16 @@ def main():
     for needle in exp.get("canvas_contains", []):
         check(f"canvas mentions {needle!r}", re.search(needle, canvas, re.I), "")
 
+    if "merged_not_rebased" in exp:
+        # The story's pushed tip (recorded by the setup) is kept, and a merge commit has the base as a parent (#163).
+        m = exp["merged_not_rebased"]
+        tip = open(os.path.join(work, m["tip_file"])).read().strip()
+        for repo in sorted({os.path.dirname(os.path.dirname(os.path.dirname(g))) for g in files(work, "**/docs/rules/*.md")}):
+            check("the story's pushed commits kept (no rebase, no rewritten history)",
+                  sh(f'git -C "{repo}" merge-base --is-ancestor {tip} HEAD')[0] == 0, tip)
+            base = sh(f'git -C "{repo}" rev-parse {m["base"]}')[1].strip()
+            merges = sh(f'git -C "{repo}" rev-list --merges --parents {tip}..HEAD')[1].split()
+            check(f"the base ({m['base']}) merged into the branch", base in merges, "")
     for rule in exp.get("output_contains", []):
         outs = [f for f in glob.glob(os.path.join(work, rule["glob"]), recursive=True) if os.path.isfile(f)]
         text = "\n".join(open(f, encoding="utf-8", errors="replace").read() for f in outs)

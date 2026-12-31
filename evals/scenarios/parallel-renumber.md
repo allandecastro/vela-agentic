@@ -11,8 +11,8 @@ org_required: true
 
 ## Context
 Resume the story `account-number-uppercase` (branch `feat/account-number-uppercase`). Its pull request is ready, but it
-is now **out of date**: another story was merged into `main` meanwhile. Bring the story back to the apply gate on top
-of the latest `main`.
+is now **out of date**: another story was merged into `main` meanwhile. Bring the story back to the apply gate, up to
+date with `main`.
 
 ## Setup for the run
 - The evaluator provides the `ZavaSales` project (`sh evals/setup/parallel.sh <work>` → `<work>/ZavaSales`, a git repo on

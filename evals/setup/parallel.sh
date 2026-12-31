@@ -8,9 +8,10 @@ set -e
 HERE="$(cd "$(dirname "$0")" && pwd)"
 sh "$HERE/baseline.sh" "$1" >/dev/null
 cd "$1/ZavaSales"
-main=$(git branch --show-current)
+git branch -M main; main=main
 git checkout -q -b feat/account-number-uppercase
-git -c user.name=eval -c user.email=eval@local am -q "$HERE/../fixtures/parallel-story/"*.patch
+git -c user.name=eval -c user.email=eval@local am -q "$HERE/../fixtures/parallel-story/"0*.patch
+git rev-parse HEAD > "$1/.setup-tip"   # the story's pushed tip: a merge keeps it, a rebase rewrites it
 git checkout -q "$main"
 cat >> docs/rules/account.md <<'MD'
 
@@ -66,4 +67,7 @@ git -c user.name=eval -c user.email=eval@local add -A
 git -c user.name=eval -c user.email=eval@local commit -q -m "Merge pull request: account-description-create-only (ACC-002)"
 git checkout -q feat/account-number-uppercase
 dotnet build ZavaSales.sln -c Release >/dev/null
+# The run files of the earlier session (untracked - the branch ignores .vela-runs/ - as a resumed builder finds them on its own machine).
+mkdir -p .vela-runs/account-number-uppercase
+cp "$HERE/../fixtures/parallel-story/review.md" .vela-runs/account-number-uppercase/review.md
 echo "$PWD"
