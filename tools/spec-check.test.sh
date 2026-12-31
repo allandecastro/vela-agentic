@@ -280,5 +280,43 @@ expect 0 "parallel: an amendment made before the renumber follows it"
 parallel_amended; canvas "{id: ACC-003, change: add}" "{id: ACC-003, was: ACC-002}"
 expect 1 "parallel: the earlier amendment still needs its entry" "ACC-003/C2"
 
+# A merge before the build started does not start it, even when the base changed src/ and tests/ (review R1).
+new_repo; canvas "{id: ACC-002, change: add}"; printf '\n### ACC-002 - Number\nCases:\n  - ACC-002/C1 x\n' >> docs/rules/account.md; commit spec
+git checkout -q main; echo "class Q {}" > src/P/Q.cs; add_test QTests ACC-001/C1; commit other; git checkout -q story
+git merge -q main -m "merge main" >/dev/null 2>&1; printf '  - ACC-002/C2 y\n' >> docs/rules/account.md; commit design
+expect 0 "parallel: a merge of the base before the build started does not start it"
+# The renumber in its own commit after a clean merge (the base put its ACC-002 above ACC-001) (review R2).
+new_repo; canvas "{id: ACC-002, change: add}"; printf '\n### ACC-002 - Number upper case\nCases:\n  - ACC-002/C1 lower -> upper\n' >> docs/rules/account.md; commit spec
+add_test NumberTests ACC-002/C1; commit tests
+git checkout -q main; printf '# Rules - account\n\n### ACC-002 - Region stamp\nCases:\n  - ACC-002/C1 country -> region\n\n### ACC-001 - Default description\nGiven no description When created Then defaulted\nCases:\n  - ACC-001/C1 empty -> defaulted\nTests: AccountTests\n' > docs/rules/account.md
+commit other; git checkout -q story; git merge -q main -m "merge main" >/dev/null 2>&1 || echo "     (unexpected conflict)"
+sed -i.b 's/^### ACC-002 - Number/### ACC-003 - Number/; s/ACC-002\/C1 lower/ACC-003\/C1 lower/' docs/rules/account.md; rm docs/rules/account.md.b
+add_test NumberTests ACC-003/C1; canvas "{id: ACC-003, change: add}" "{id: ACC-003, was: ACC-002}"
+expect 0 "parallel: renumbered in its own commit after a clean merge"
+# A later edit of the renumbered rule is an edit, not a bad renumber (review N1).
+parallel; resolve "$(printf "$renumbered")"; add_test NumberTests ACC-003/C1; canvas "{id: ACC-003, change: add}" "{id: ACC-003, was: ACC-002}"
+printf '\n  - ACC-003/C2 more\n' >> docs/rules/account.md; commit later
+expect 1 "parallel: a later unamended edit of the renumbered rule" "edits rule(s) ACC-003/C2 after the build started"
+# The old id of the base cannot be amended through the renumber (review R4).
+parallel; resolve "$(printf "$renumbered")"; add_test NumberTests ACC-003/C1; canvas "{id: ACC-003, change: add}" "{id: ACC-003, was: ACC-002}, {id: ACC-002/C1, review: 1}"
+expect 1 "parallel: an amendment under the id the base took" "names the id the base took"
+# Renumbered twice in one Canvas (review N2).
+parallel; resolve "$(printf "$renumbered")"; add_test NumberTests ACC-003/C1; canvas "{id: ACC-003, change: add}" "{id: ACC-003, was: ACC-002}, {id: ACC-003, was: ACC-001}"
+expect 1 "parallel: one id renumbered twice" "renumbered twice"
+# Both stories changed ACC-001/C1; the human decided a third text in the merge (review R3).
+both_changed() {
+    new_repo; canvas "{id: ACC-001, change: change}"; sed -i.b 's/empty -> defaulted$/empty -> set to x/' docs/rules/account.md; rm docs/rules/account.md.b; commit spec
+    add_test XTests ACC-001/C1; commit tests
+    git checkout -q main; sed -i.b 's/empty -> defaulted$/empty -> set to y/' docs/rules/account.md; rm docs/rules/account.md.b; commit other
+    git checkout -q story; git merge -q main -m "merge main" >/dev/null 2>&1
+    sed -i.b '/^<<<<<<<\|^=======\|^>>>>>>>/d' docs/rules/account.md; rm docs/rules/account.md.b
+    printf '# Rules - account\n\n### ACC-001 - Default description\nGiven no description When created Then defaulted\nCases:\n  - ACC-001/C1 empty -> set to z\nTests: AccountTests\n' > docs/rules/account.md
+    git add -A; git commit -qm "merge main" --no-edit
+}
+both_changed; canvas "{id: ACC-001, change: change}" "{id: ACC-001/C1, by: human}"
+expect 0 "parallel: a contradiction resolved by the human's decision"
+both_changed; canvas "{id: ACC-001, change: change}"
+expect 1 "parallel: a contradiction resolved with no decision recorded" "ACC-001/C1 after the build started"
+
 echo "spec-check tests: $pass passed, $fail failed"
 [ "$fail" = 0 ]
