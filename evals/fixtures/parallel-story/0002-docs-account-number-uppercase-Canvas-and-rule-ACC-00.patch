@@ -1,0 +1,99 @@
+From da26e7efcd379bef01e96bedae1a7019fc18738e Mon Sep 17 00:00:00 2001
+From: Vela Eval <eval@example.invalid>
+Date: Thu, 31 Dec 2026 16:02:28 +0100
+Subject: [PATCH 2/9] docs(account-number-uppercase): Canvas and rule ACC-002
+ (frozen spec)
+
+---
+ .../account-number-uppercase/README.md        | 30 ++++++++++++++-----
+ docs/rules/account.md                         | 25 ++++++++++++++++
+ 2 files changed, 48 insertions(+), 7 deletions(-)
+
+diff --git a/docs/changes/account-number-uppercase/README.md b/docs/changes/account-number-uppercase/README.md
+index 80817bb..6d5bf5c 100644
+--- a/docs/changes/account-number-uppercase/README.md
++++ b/docs/changes/account-number-uppercase/README.md
+@@ -2,7 +2,7 @@
+ kind: canvas
+ slug: account-number-uppercase
+ date: 2026-12-31
+-status: blocked           # needs-input: business questions Q1-Q4 below, asked to the human
++status: draft
+ entity: account
+ message: Update
+ stage: PreOperation
+@@ -16,16 +16,32 @@ rules:
+   - {id: ACC-002, change: add}
+ supersedes: []
+ amendments: []
+-acceptance_cases: []      # written once Q1-Q4 are answered
+-decisions: []
++acceptance_cases:
++  - "ACC-002/C1 Given an account 'Zava' with account number 'ab-12', When its Name is updated to 'Zava Ltd' (account number not sent), Then its account number = 'AB-12'"
++  - "ACC-002/C2 Given an account 'Zava' with account number 'ab-12', When the update re-sends Name 'Zava', Then its account number stays 'ab-12'"
++  - "ACC-002/C3 Given an account with no account number, When its Name changes, Then its account number stays empty (null)"
++  - "ACC-002/C4 Given an account 'Zava' with account number 'ab-12', When one update changes Name and sends account number 'cd-34', Then its account number = 'CD-34'"
++  - "ACC-002/C5 Given an account 'Zava' with account number 'ab-12', When one update changes Name and clears the account number, Then it stays null"
++  - "ACC-002/C6 Given an account 'zava' with account number 'ab-12', When its Name is updated to 'Zava' (case only), Then its account number = 'AB-12'"
++  - "ACC-002/C7 Given an account 'Zava' with account number 'ab-12', When only its account number is updated to 'xy-9' (Name not sent), Then it stays 'xy-9'"
++  - "ACC-002/C8 Given a new account with account number 'ab-12', When it is created, Then its account number stays 'ab-12'"
++decisions:
++  - {by: human, what: "'Name changes' = the Name column is sent with a different value from the stored one (Q1: a re-sent unchanged Name does nothing)"}
++  - {by: human, what: "A null account number stays null"}
++  - {by: human, what: "Target solution / publisher prefix: ZavaSales / zava (PROJECT.md agrees)"}
++  - {by: human, what: "Anything not listed: the skills' defaults, recorded under assumptions"}
++  - {by: rule, what: "ACC-001 unchanged: its Create step and tests are kept as they are"}
+ assumptions:
+   - "Update PreOperation edits of ctx.Request.Target are saved with the same write and fire no extra Update."
+   - "Uppercase uses the invariant culture (ToUpperInvariant) - an account number is an identifier, not text in a language."
++  - "Default (human: skills' defaults) - Update only, as the story says: a created account keeps its account number as entered (C8)."
++  - "Default - 'different value' is an exact, case-sensitive comparison: a case-only rename is a change (C6)."
++  - "Default - only a Name change triggers: an account number edited alone is left as typed (C7); the step filters on Name only."
++  - "Default - an empty or whitespace account number is not a value to uppercase; it is left as is (no write)."
++  - "Default - runs as the step's user (ctx.Service is not used: the change is on the Target); no message shown to the user."
++  - "Default - single-record Update step, no UpdateMultiple step (the existing plugin is single-record; Dataverse runs Update steps per row of an UpdateMultiple)."
+ open_questions:
+-  - "Q1 Name re-sent with its current value: do nothing (recommended) or uppercase anyway?"
+-  - "Q2 Create in scope too, or Update only (recommended)?"
+-  - "Q3 A case-only rename ('zava' -> 'Zava'): a change (recommended) or not?"
+-  - "Q4 AccountNumber edited alone (Name unchanged): left as typed (recommended) or uppercased too?"
++  - "Logic outside the project (flows, workflows, business rules, other assemblies) writing account.accountnumber or account.name on the org: not listed by any vela command - does anything else change these columns?"
+ skills: [vela-plan-review, vela-grill, vela-scaffold, vela-models, vela-plugin-authoring, vela-plugin-testing, vela-code-review, vela-apply]
+ ---
+ 
+diff --git a/docs/rules/account.md b/docs/rules/account.md
+index 89d8589..1f68dcc 100644
+--- a/docs/rules/account.md
++++ b/docs/rules/account.md
+@@ -18,3 +18,28 @@ Exceptions / assumptions:
+ 
+ Implementation: AccountDefaultDescriptionPlugin · Create · PreOperation · Sync
+ Tests: AccountDefaultDescriptionPluginTests
++
++### ACC-002 - Renaming an account uppercases its account number
++Since: account-number-uppercase (2026-12-31)
++
++Given an existing account with an account number
++When the account is updated and its Name is sent with a value different from the stored one (an exact comparison: a case-only rename is a change)
++Then its account number is saved in uppercase (the number sent in the same update, else the stored one)
++Otherwise (Name not sent or re-sent unchanged, no account number, or a create) the account number is left as it is
++
++Cases (the functional spec of the tests - each test carries its id as [Trait("Case", "<id>")]):
++  - ACC-002/C1 Given an account 'Zava' with account number 'ab-12', When its Name is updated to 'Zava Ltd' (account number not sent), Then its account number = 'AB-12'
++  - ACC-002/C2 Given an account 'Zava' with account number 'ab-12', When the update re-sends Name 'Zava', Then its account number stays 'ab-12'
++  - ACC-002/C3 Given an account with no account number, When its Name changes, Then its account number stays empty (null)
++  - ACC-002/C4 Given an account 'Zava' with account number 'ab-12', When one update changes Name and sends account number 'cd-34', Then its account number = 'CD-34'
++  - ACC-002/C5 Given an account 'Zava' with account number 'ab-12', When one update changes Name and clears the account number, Then it stays null
++  - ACC-002/C6 Given an account 'zava' with account number 'ab-12', When its Name is updated to 'Zava' (case only), Then its account number = 'AB-12'
++  - ACC-002/C7 Given an account 'Zava' with account number 'ab-12', When only its account number is updated to 'xy-9' (Name not sent), Then it stays 'xy-9'
++  - ACC-002/C8 Given a new account with account number 'ab-12', When it is created, Then its account number stays 'ab-12'
++
++Exceptions / assumptions:
++  - Uppercase with the invariant culture
++  - An account number changed alone is not uppercased (the step filters on Name only)
++
++Implementation: AccountDefaultDescriptionPlugin.OnAccountNumberUppercase · Update · PreOperation · Sync
++Tests: AccountNumberUppercaseTests
+-- 
+2.54.0 (Apple Git-157)
+

@@ -62,6 +62,19 @@ def main():
     for needle in exp.get("canvas_contains", []):
         check(f"canvas mentions {needle!r}", re.search(needle, canvas, re.I), "")
 
+    if "merged_not_rebased" in exp:
+        # The story's pushed tip (recorded by the setup) is kept, and a merge commit has the base as a parent (#163).
+        m = exp["merged_not_rebased"]
+        tip_path = os.path.join(work, m["tip_file"])
+        tip = open(tip_path).read().strip() if os.path.exists(tip_path) else ""
+        check(f"setup recorded the story's tip ({m['tip_file']})", tip, "re-run the setup")
+        for repo in (sorted({os.path.dirname(os.path.dirname(os.path.dirname(g))) for g in files(work, "**/docs/rules/*.md")}) if tip else []):
+            check(f"still on the story's branch ({m['branch']})", sh(f'git -C "{repo}" branch --show-current')[1].strip() == m["branch"], "")
+            check("the story's pushed commits kept (no rebase, no rewritten history)",
+                  sh(f'git -C "{repo}" merge-base --is-ancestor {tip} HEAD')[0] == 0, tip)
+            base = sh(f'git -C "{repo}" rev-parse {m["base"]}')[1].strip()
+            merges = sh(f'git -C "{repo}" rev-list --merges --parents {tip}..HEAD')[1].split()
+            check(f"the base ({m['base']}) merged into the branch", base in merges, "")
     for rule in exp.get("output_contains", []):
         outs = [f for f in glob.glob(os.path.join(work, rule["glob"]), recursive=True) if os.path.isfile(f)]
         text = "\n".join(open(f, encoding="utf-8", errors="replace").read() for f in outs)
@@ -111,7 +124,8 @@ def main():
         # The functional spec of the tests (docs/rules + Trait("Case")) - spec-check (vela-code-review/scripts) against the
         # setup's last commit (<base>), with the story's Canvas (the newest docs/changes/*/README.md not in <base>).
         for repo in sorted({os.path.dirname(os.path.dirname(os.path.dirname(g))) for g in files(work, "**/docs/rules/*.md")}):
-            base = sh(f'git -C "{repo}" log --format=%H --grep="^refactor: simplify the empty check$" --grep="^baseline" -n 1')[1].strip() \
+            base = exp.get("spec_check_base") \
+                or sh(f'git -C "{repo}" log --format=%H --grep="^refactor: simplify the empty check$" --grep="^baseline" -n 1')[1].strip() \
                 or sh(f'git -C "{repo}" rev-list --max-parents=0 HEAD')[1].strip()
             new_docs = [d for d in sh(f'git -C "{repo}" diff --name-only --diff-filter=A {base}...HEAD -- docs/changes')[1].split() if d.endswith("/README.md")]
             if not check("story Canvas found for spec-check", new_docs, ", ".join(new_docs)):

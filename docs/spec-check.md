@@ -54,7 +54,10 @@ Canvas (`docs/changes/<slug>/README.md`) declares in its front matter:
 - `rules:` - each rule the story touches, with its change: `add`, `change`, `retire`, or `tests` (its tests are
   rewired, its text is unchanged);
 - `amendments:` - the changes a review finding required during the build, each `{id: <RULE>/<case> | <RULE>,
-  review: <round>}`.
+  review: <round>}`; and the story's own rule renumbered after merging the base, because another story took its id
+  meanwhile: `{id: <NEW>, was: <OLD>}` (the base holds `<OLD>`, the text is unchanged but for the id); a rule changed
+  by your decision when it contradicts one merged meanwhile: `{id: <RULE>/<case> | <RULE>, by: human}`, with your answer
+  in `decisions:` naming the rule.
 
 A story starts its build at the first commit that touches `src/` or `tests/`. Before it, the agent writes the rules
 with the human (the design phase); after it, the registry is read-only.
@@ -67,7 +70,7 @@ Each failure is a `FAIL` line naming the file, the rule or the test.
 | --- | --- | --- | --- |
 | 1 | A rule was added or changed, and the Canvas `rules:` does not declare it (or declares it `tests` only), or declares it twice with two different changes. Only the Canvas front matter is read, comments dropped. | The agent edited a rule the story was not meant to touch. | If the story does change it, declare it at design time with the human. Otherwise revert the rule and fix the code. |
 | 2 | A rule was deleted, and the Canvas does not declare it `retire`. | A rule removed to make a test or a build pass. | Restore the rule, or declare `retire` with the human and delete its tests too. |
-| 3 | A commit after the build started edits a rule, and no `amendments:` entry covers it. An entry without its review round, or citing a round `.vela-runs/<slug>/review.md` does not hold, fails too. | The spec was bent during the build. | Revert it. If a review finding asked for it, record the amendment with the case it changes and the round. A change the agent finds useful without a finding goes to the human. |
+| 3 | A commit after the build started edits a rule, and no `amendments:` entry covers it. An entry without its review round, or citing a round `.vela-runs/<slug>/review.md` does not hold, fails too. | The spec was bent during the build. | Revert it. If a review finding asked for it, record the amendment with the case it changes and the round. A change the agent finds useful without a finding goes to the human. A merge of the base counts only what its resolution changed; a renumber is `{id, was}`, your decision on a contradiction `{id, by: human}`. |
 | 4 | An existing test (one with a `Case` trait at the fork point) was modified or deleted, and its rule is not `change` or `retire` in the Canvas. Also when a rewired rule leaves a case with no test. | A regression test changed to match new code. | Restore the test and fix the code. A failing regression test means the code is wrong. |
 | 5 | A test cites a case the registry does not contain, or a new test cites no case. | A typo in the case id, or a test with no `[Trait("Case", ...)]`. | Give every test the id of the case it proves. |
 | 6 | `tests/` or `docs/rules/` hold uncommitted changes. | The check reads history, not the working tree. | Commit, then run it again. |
@@ -141,6 +144,13 @@ spec-check:
 Each story has its own Canvas, so the job needs the slug of the pull request's story: take it from the branch name,
 or from the `docs/changes/` folder the pull request adds. Add `.vela-agentic/` to `.gitignore` if you check the
 pack out inside the repository.
+
+Make the check required and **require branches to be up to date before merging** (branch protection). Two pull
+requests opened from the same base can take the same rule id or ADR number, and each passes on its own: once the
+first merges, the second is blocked as out of date. Resume its builder: it merges the base into its branch,
+renumbers its own rule if the base took its id, asks you about any rule merged meanwhile that contradicts its own,
+and the check runs again on the updated branch. No check sees a contradiction between two rules: the agent re-reads the rules of the
+tables the story touches, and the reviewer checks the result.
 
 ## Limits
 

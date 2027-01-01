@@ -25,7 +25,9 @@ Report and stops.
   reviewer, refreshed as the README changes. No AI attribution.
 - **Run trace:** it keeps one row per step in `.vela-runs/<slug>/trace.md`.
 - **Resume:** an interrupted story restarts from the Canvas, the trace and the git log, at the first step with no
-  evidence. It never asks again what the Canvas records.
+  evidence. It never asks again what the Canvas records. When another story merged meanwhile, it merges the base
+  into its branch (never a rebase: no force push), renumbers its own rule if the base took its id, asks you about a
+  rule merged meanwhile that contradicts its own, then re-runs the tests, `spec-check`, a review and `vela plan`.
 
 ## What it never does
 

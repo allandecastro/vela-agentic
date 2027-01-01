@@ -61,7 +61,7 @@ Announce: `Using vela-code-review to review the change`.
 
 Run `dotnet run <this skill's folder>/scripts/spec-check.cs -- --base <base> --canvas docs/changes/<slug>/README.md` in
 the project ( after any `dotnet build` - it reads the restored Vela.Plugins.dll), with the **latest** base: `git fetch` then `origin/<main>` when there is a
-remote, else the local main - read-only, never merge it into the branch. It fails when the registry changed outside the rules the Canvas declares,
+remote, else the local main - read-only, never merge it into the branch here (the builder merges a moved base: `vela-builder`). It fails when the registry changed outside the rules the Canvas declares,
 an existing test was modified / deleted for a rule the story does not
 change, or the story takes a rule id / ADR number already used on the base. Paste its output into the reviewer's material; a failure is a **BLOCK** before any review. Exit `2`
 (cannot check: bad base, project not restored) is fixed and re-run, never recorded as a pass. A `NOTE` (an id

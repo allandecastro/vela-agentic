@@ -78,8 +78,16 @@ and for diagnosing the run.
 draft PR exists (with a remote and `gh`). Dispatched as a subagent, you cannot ask the human: stop there and return
 the question, its options and the PR; you are dispatched again to resume.
 **Resuming** an interrupted story (new session, other machine): read the Canvas (status, `decisions:`), the trace
-if present (else the PR body) and `git log <base>..`; restart at the first step with no evidence - never re-grill
-what the Canvas records, never re-run RED over committed implementation. Artifacts follow `references/build-report-template.md` (bundled in
+and `review.md` if present (else the PR body; a new `review.md` starts with the README's Code review rounds) and
+`git log <base>..`; restart at the first step with no evidence - never re-grill what the Canvas records, never re-run
+RED over committed implementation. **The base moved** (another story merged:
+the PR is out of date, or `spec-check` finds your rule id / ADR number taken): `git fetch`, merge the base into the
+branch - never rebase a pushed branch (no force push). Edit the Canvas first (the guard allows code beside it). In
+`docs/rules/` keep the base's text; your rule whose id it took is renumbered, text unchanged - once the build started,
+recorded `{id: <NEW>, was: <OLD>}` in `amendments:` (its tests' `Case` ids and amendments follow; a taken ADR number:
+the file renamed, with what cites it). A rule merged meanwhile that contradicts yours, or one you both changed: a
+question to the human, never resolved alone; their answer goes in `decisions:` and `{id: <RULE>/<case> | <RULE>, by: human}`. Then the
+full suite, `spec-check`, a scoped re-review, a new `vela plan` and the Build Report refreshed (the renumber at the Gate, with the amendments). Artifacts follow `references/build-report-template.md` (bundled in
 `vela-plan-review`). Something misbehaves: `vela-debug-plugin` (reproduce in the harness first).
 
 ## Discipline

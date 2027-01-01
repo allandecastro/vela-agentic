@@ -1,0 +1,51 @@
+From b220f01852a805e70456f0c955476082c7ae338a Mon Sep 17 00:00:00 2001
+From: Vela Eval <eval@example.invalid>
+Date: Thu, 31 Dec 2026 16:03:03 +0100
+Subject: [PATCH 3/9] docs(account-number-uppercase): ACC-002 coverage cases
+ (design, before code)
+
+---
+ docs/changes/account-number-uppercase/README.md | 5 +++++
+ docs/rules/account.md                           | 6 ++++++
+ 2 files changed, 11 insertions(+)
+
+diff --git a/docs/changes/account-number-uppercase/README.md b/docs/changes/account-number-uppercase/README.md
+index 6d5bf5c..45942f3 100644
+--- a/docs/changes/account-number-uppercase/README.md
++++ b/docs/changes/account-number-uppercase/README.md
+@@ -25,6 +25,11 @@ acceptance_cases:
+   - "ACC-002/C6 Given an account 'zava' with account number 'ab-12', When its Name is updated to 'Zava' (case only), Then its account number = 'AB-12'"
+   - "ACC-002/C7 Given an account 'Zava' with account number 'ab-12', When only its account number is updated to 'xy-9' (Name not sent), Then it stays 'xy-9'"
+   - "ACC-002/C8 Given a new account with account number 'ab-12', When it is created, Then its account number stays 'ab-12'"
++  - "ACC-002/C9 Given an account 'Zava' with account number 'AB-12' (already uppercase), When its Name changes, Then its account number stays 'AB-12'"
++  - "ACC-002/C10 Given an account 'Zava' with account number 'aBc-1' (mixed case), When its Name changes, Then its account number = 'ABC-1'"
++  - "ACC-002/C11 Given an account 'Zava' with a whitespace-only account number '   ', When its Name changes, Then its account number is left '   '"
++  - "ACC-002/C12 Given an account 'Zava' with account number 'ab-12', When the update clears its Name (sent as null), Then its account number = 'AB-12' (a different value)"
++  - "ACC-002/C13 Given an account with no account number, When one update changes Name and re-sends the account number empty (null), Then it stays null"
+ decisions:
+   - {by: human, what: "'Name changes' = the Name column is sent with a different value from the stored one (Q1: a re-sent unchanged Name does nothing)"}
+   - {by: human, what: "A null account number stays null"}
+diff --git a/docs/rules/account.md b/docs/rules/account.md
+index 1f68dcc..0660108 100644
+--- a/docs/rules/account.md
++++ b/docs/rules/account.md
+@@ -36,10 +36,16 @@ Cases (the functional spec of the tests - each test carries its id as [Trait("Ca
+   - ACC-002/C6 Given an account 'zava' with account number 'ab-12', When its Name is updated to 'Zava' (case only), Then its account number = 'AB-12'
+   - ACC-002/C7 Given an account 'Zava' with account number 'ab-12', When only its account number is updated to 'xy-9' (Name not sent), Then it stays 'xy-9'
+   - ACC-002/C8 Given a new account with account number 'ab-12', When it is created, Then its account number stays 'ab-12'
++  - ACC-002/C9 Given an account 'Zava' with account number 'AB-12' (already uppercase), When its Name changes, Then its account number stays 'AB-12'
++  - ACC-002/C10 Given an account 'Zava' with account number 'aBc-1' (mixed case), When its Name changes, Then its account number = 'ABC-1'
++  - ACC-002/C11 Given an account 'Zava' with a whitespace-only account number '   ', When its Name changes, Then its account number is left '   '
++  - ACC-002/C12 Given an account 'Zava' with account number 'ab-12', When the update clears its Name (sent as null), Then its account number = 'AB-12' (a different value)
++  - ACC-002/C13 Given an account with no account number, When one update changes Name and re-sends the account number empty (null), Then it stays null
+ 
+ Exceptions / assumptions:
+   - Uppercase with the invariant culture
+   - An account number changed alone is not uppercased (the step filters on Name only)
++  - An empty-string account number is saved as null by Dataverse: covered by the null cases
+ 
+ Implementation: AccountDefaultDescriptionPlugin.OnAccountNumberUppercase · Update · PreOperation · Sync
+ Tests: AccountNumberUppercaseTests
+-- 
+2.54.0 (Apple Git-157)
+

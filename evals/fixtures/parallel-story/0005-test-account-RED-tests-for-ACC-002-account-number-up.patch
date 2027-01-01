@@ -1,0 +1,221 @@
+From 8931ec49a8e1dc549ba2ee5c50e6655572b8f2bb Mon Sep 17 00:00:00 2001
+From: Vela Eval <eval@example.invalid>
+Date: Thu, 31 Dec 2026 16:03:56 +0100
+Subject: [PATCH 5/9] test(account): RED tests for ACC-002 (account number
+ uppercased on rename)
+
+---
+ docs/rules/account.md                         |   2 +-
+ .../AccountDefaultDescriptionPluginTests.cs   | 180 ++++++++++++++++++
+ 2 files changed, 181 insertions(+), 1 deletion(-)
+
+diff --git a/docs/rules/account.md b/docs/rules/account.md
+index 0660108..784f43b 100644
+--- a/docs/rules/account.md
++++ b/docs/rules/account.md
+@@ -48,4 +48,4 @@ Exceptions / assumptions:
+   - An empty-string account number is saved as null by Dataverse: covered by the null cases
+ 
+ Implementation: AccountDefaultDescriptionPlugin.OnAccountNumberUppercase · Update · PreOperation · Sync
+-Tests: AccountNumberUppercaseTests
++Tests: AccountDefaultDescriptionPluginTests
+diff --git a/tests/zava.Plugins.Tests/Account/Plugins/AccountDefaultDescriptionPluginTests.cs b/tests/zava.Plugins.Tests/Account/Plugins/AccountDefaultDescriptionPluginTests.cs
+index a2fdef6..c406375 100644
+--- a/tests/zava.Plugins.Tests/Account/Plugins/AccountDefaultDescriptionPluginTests.cs
++++ b/tests/zava.Plugins.Tests/Account/Plugins/AccountDefaultDescriptionPluginTests.cs
+@@ -4,6 +4,8 @@ namespace zava.Plugins.Tests.Account.Plugins
+     using Xunit;
+     using zava.Plugins.Account.Plugins;
+     using zava.Shared.Models.Generated;
++    using System;
++    using Microsoft.Xrm.Sdk;
+ 
+     public sealed class AccountDefaultDescriptionPluginTests
+     {
+@@ -17,5 +19,183 @@ namespace zava.Plugins.Tests.Account.Plugins
+         [Fact, Trait("Case", "ACC-001/C1")] public void Null_description_is_defaulted() => Assert.Equal("Created via Vela plugin", Run(null).Description);
+         [Fact, Trait("Case", "ACC-001/C2")] public void Whitespace_description_is_defaulted() => Assert.Equal("Created via Vela plugin", Run("   ").Description);
+         [Fact, Trait("Case", "ACC-001/C3")] public void Given_description_is_untouched() => Assert.Equal("Keep me", Run("Keep me").Description);
++
++        // ACC-002 - renaming an account uppercases its account number (Update · PreOperation · Sync, filter Name).
++        private static PluginPipeline Seeded(Guid id, string name, string accountNumber) =>
++            PluginPipeline.Empty().Register<AccountDefaultDescriptionPlugin>()
++                .Seed(new Account { Id = id, Name = name, AccountNumber = accountNumber });
++
++        private static Account Saved(PluginPipeline p) =>
++            Assert.Single(p.GetAll(Account.EntityLogicalNameValue)).ToEntity<Account>();
++
++        // The Update step ran once and its handler was invoked (no second write re-fired it).
++        private static void AssertUpdateStepRanOnce(PluginPipeline p)
++        {
++            var run = Assert.Single(p.ExecutionLog);
++            Assert.Equal("Update", run.Message);
++            Assert.Equal(Vela.Constants.PluginStages.PreOperation, run.Stage);
++            Assert.True(run.HandlerInvoked);
++        }
++
++        [Fact, Trait("Case", "ACC-002/C1")]
++        public void Fires_On_Update_PreOperation()
++        {
++            Guid id = Guid.NewGuid();
++            PluginPipeline pipeline = Seeded(id, "Zava", "ab-12");
++
++            pipeline.Service.Update(new Account { Id = id, Name = "Zava Ltd" });
++
++            Assert.Contains(pipeline.ExecutionLog, e => e.PluginTypeName == typeof(AccountDefaultDescriptionPlugin).FullName && e.Message == "Update" && e.Stage == Vela.Constants.PluginStages.PreOperation);
++            AssertUpdateStepRanOnce(pipeline);
++            Account saved = Saved(pipeline);
++            Assert.Equal("AB-12", saved.AccountNumber);
++            Assert.Equal("Zava Ltd", saved.Name);
++        }
++
++        [Fact, Trait("Case", "ACC-002/C2")]
++        public void Name_resent_unchanged_leaves_account_number()
++        {
++            Guid id = Guid.NewGuid();
++            PluginPipeline pipeline = Seeded(id, "Zava", "ab-12");
++
++            pipeline.Service.Update(new Account { Id = id, Name = "Zava" });
++
++            AssertUpdateStepRanOnce(pipeline);
++            Assert.Equal("ab-12", Saved(pipeline).AccountNumber);
++        }
++
++        [Fact, Trait("Case", "ACC-002/C3")]
++        public void No_account_number_stays_null_on_rename()
++        {
++            Guid id = Guid.NewGuid();
++            PluginPipeline pipeline = Seeded(id, "Zava", null);
++
++            pipeline.Service.Update(new Account { Id = id, Name = "Zava Ltd" });
++
++            AssertUpdateStepRanOnce(pipeline);
++            Account saved = Saved(pipeline);
++            Assert.Null(saved.AccountNumber);
++            Assert.Equal("Zava Ltd", saved.Name);
++        }
++
++        [Fact, Trait("Case", "ACC-002/C4")]
++        public void Account_number_sent_with_rename_is_uppercased()
++        {
++            Guid id = Guid.NewGuid();
++            PluginPipeline pipeline = Seeded(id, "Zava", "ab-12");
++
++            pipeline.Service.Update(new Account { Id = id, Name = "Zava Ltd", AccountNumber = "cd-34" });
++
++            AssertUpdateStepRanOnce(pipeline);
++            Assert.Equal("CD-34", Saved(pipeline).AccountNumber);
++        }
++
++        [Fact, Trait("Case", "ACC-002/C5")]
++        public void Account_number_cleared_with_rename_stays_null()
++        {
++            Guid id = Guid.NewGuid();
++            PluginPipeline pipeline = Seeded(id, "Zava", "ab-12");
++
++            pipeline.Service.Update(new Account { Id = id, Name = "Zava Ltd", AccountNumber = null });
++
++            AssertUpdateStepRanOnce(pipeline);
++            Assert.Null(Saved(pipeline).AccountNumber);
++        }
++
++        [Fact, Trait("Case", "ACC-002/C6")]
++        public void Case_only_rename_is_a_change()
++        {
++            Guid id = Guid.NewGuid();
++            PluginPipeline pipeline = Seeded(id, "zava", "ab-12");
++
++            pipeline.Service.Update(new Account { Id = id, Name = "Zava" });
++
++            AssertUpdateStepRanOnce(pipeline);
++            Assert.Equal("AB-12", Saved(pipeline).AccountNumber);
++        }
++
++        [Fact, Trait("Case", "ACC-002/C7")]
++        public void Account_number_edited_alone_is_left_as_typed()
++        {
++            Guid id = Guid.NewGuid();
++            PluginPipeline pipeline = Seeded(id, "Zava", "ab-12");
++
++            pipeline.Service.Update(new Account { Id = id, AccountNumber = "xy-9" });
++
++            Assert.Empty(pipeline.ExecutionLog);
++            Assert.Equal("xy-9", Saved(pipeline).AccountNumber);
++        }
++
++        [Fact, Trait("Case", "ACC-002/C8")]
++        public void Account_number_is_not_uppercased_on_create()
++        {
++            PluginPipeline pipeline = PluginPipeline.Empty().Register<AccountDefaultDescriptionPlugin>();
++
++            pipeline.Service.Create(new Account { Name = "Zava", AccountNumber = "ab-12" });
++
++            var run = Assert.Single(pipeline.ExecutionLog);
++            Assert.Equal("Create", run.Message);
++            Assert.Equal("ab-12", Saved(pipeline).AccountNumber);
++        }
++
++        [Fact, Trait("Case", "ACC-002/C9")]
++        public void Already_uppercase_account_number_stays()
++        {
++            Guid id = Guid.NewGuid();
++            PluginPipeline pipeline = Seeded(id, "Zava", "AB-12");
++
++            pipeline.Service.Update(new Account { Id = id, Name = "Zava Ltd" });
++
++            AssertUpdateStepRanOnce(pipeline);
++            Assert.Equal("AB-12", Saved(pipeline).AccountNumber);
++        }
++
++        [Fact, Trait("Case", "ACC-002/C10")]
++        public void Mixed_case_account_number_is_uppercased()
++        {
++            Guid id = Guid.NewGuid();
++            PluginPipeline pipeline = Seeded(id, "Zava", "aBc-1");
++
++            pipeline.Service.Update(new Account { Id = id, Name = "Zava Ltd" });
++
++            AssertUpdateStepRanOnce(pipeline);
++            Assert.Equal("ABC-1", Saved(pipeline).AccountNumber);
++        }
++
++        [Fact, Trait("Case", "ACC-002/C11")]
++        public void Whitespace_account_number_is_left_as_is()
++        {
++            Guid id = Guid.NewGuid();
++            PluginPipeline pipeline = Seeded(id, "Zava", "   ");
++
++            pipeline.Service.Update(new Account { Id = id, Name = "Zava Ltd" });
++
++            AssertUpdateStepRanOnce(pipeline);
++            Assert.Equal("   ", Saved(pipeline).AccountNumber);
++        }
++
++        [Fact, Trait("Case", "ACC-002/C12")]
++        public void Name_cleared_is_a_change()
++        {
++            Guid id = Guid.NewGuid();
++            PluginPipeline pipeline = Seeded(id, "Zava", "ab-12");
++
++            pipeline.Service.Update(new Account { Id = id, Name = null });
++
++            AssertUpdateStepRanOnce(pipeline);
++            Assert.Equal("AB-12", Saved(pipeline).AccountNumber);
++        }
++
++        [Fact, Trait("Case", "ACC-002/C13")]
++        public void Empty_account_number_resent_empty_stays_null()
++        {
++            Guid id = Guid.NewGuid();
++            PluginPipeline pipeline = Seeded(id, "Zava", null);
++
++            pipeline.Service.Update(new Account { Id = id, Name = "Zava Ltd", AccountNumber = null });
++
++            AssertUpdateStepRanOnce(pipeline);
++            Assert.Null(Saved(pipeline).AccountNumber);
++        }
+     }
+ }
+-- 
+2.54.0 (Apple Git-157)
+

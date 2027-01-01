@@ -75,7 +75,9 @@ namespace_prefix: Zava    # scaffold --prefix (PascalCase namespace, not the pub
 rules:                    # rules this story adds / changes / retires in docs/rules/<table>.md
   - {id: ACC-001, change: add}            # add | change | retire | tests (its tests rewired, text unchanged)
 supersedes: []            # slugs of earlier stories this one replaces, if any
-amendments: []            # review-driven only: [{id: ACC-001/C3, review: 1}] - a case id, or the rule id for its text
+amendments: []            # review-driven only: [{id: ACC-001/C3, review: 1}] - a case id, or the rule id for its text;
+                          # your rule renumbered after merging the base: {id: ACC-003, was: ACC-002};
+                          # a contradiction with a merged rule, as the human decided: {id: ACC-001/C1, by: human}
 acceptance_cases:         # the rule's cases, by id - each becomes a test carrying [Trait("Case", "<id>")]
   - "ACC-001/C1 Given an account with no Description, When it is created, Then Description = 'Created via Vela plugin'"
   - "ACC-001/C2 Given a whitespace-only Description, When it is created, Then it is defaulted"
