@@ -99,7 +99,7 @@ branch - never rebase a pushed branch (no force push). Edit the Canvas first (th
 recorded `{id: <NEW>, was: <OLD>}` in `amendments:` (its tests' `Case` ids and amendments follow; a taken ADR number:
 the file renamed, with what cites it). A rule merged meanwhile that contradicts yours, or one you both changed: a
 question to the human, never resolved alone; their answer goes in `decisions:` and `{id: <RULE>/<case> | <RULE>, by: human}`. Then the
-full suite, `spec-check`, a scoped re-review, a new `vela plan` and the Build Report refreshed. Artifacts follow `references/build-report-template.md` (bundled in
+full suite, `spec-check`, a scoped re-review, a new `vela plan` and the Build Report refreshed (the renumber at the Gate, with the amendments). Artifacts follow `references/build-report-template.md` (bundled in
 `vela-plan-review`). Something misbehaves: `vela-debug-plugin` (reproduce in the harness first).
 
 ## Discipline
