@@ -76,8 +76,9 @@ Announce: `Using vela-apply to <purpose>`. Flags and JSON shapes: `vela <cmd> --
    deploy status - merging the PR puts the rules in force, the Build Report's `apply:` records the deploy.
 8. **Stop here by default.** No `apply` unless an explicit "go ahead and apply" **for this run**. "Ship
    it", "looks good", "merge it" or a merged PR approve the code, not a write to the org.
-9. If (and only if) authorized: `vela apply -p <pkg> --solution <uniquename> <connection>` - same package
-   (same hash), same `--solution`, `--secure-config` **and connection** (`--url <org>`) as the plan; never a
+9. If (and only if) authorized: `vela apply -p <pkg> --expect-sha256 <packages[].sha256> --solution <uniquename>
+   <connection>` - the previewed package, refused otherwise (exit `4`; one `--expect-sha256` per package), same
+   `--solution`, `--secure-config` **and connection** (`--url <org>`) as the plan; never a
    bare `-i` (it targets the last remembered org). `--auto-approve` only for an authorized unattended apply.
 10. **After an apply:** report from the JSON's **`executed`** block, not `summary` (that is what
     *remains*: `added: 0` after a successful create). Then `vela inspect -p <pkg> --solution <uniquename>

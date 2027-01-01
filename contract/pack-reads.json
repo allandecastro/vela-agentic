@@ -31,6 +31,22 @@
     "solution": {
       "solution": ["references/cli-surface.md", "references/build-report-template.md"],
       "publisherPrefix": ["references/cli-surface.md", "skills/vela-apply/SKILL.md", "skills/vela-scaffold/SKILL.md", "references/build-report-template.md"]
+    },
+    "table": {
+      "steps": ["references/cli-surface.md"],
+      "workflows": ["references/cli-surface.md"],
+      "flows": ["references/cli-surface.md"],
+      "customApis": ["references/cli-surface.md"],
+      "columns.computed": ["references/cli-surface.md"],
+      "columns.notValidForUpdate": ["references/cli-surface.md"]
+    },
+    "env": {
+      "organization.baseCurrency": ["references/cli-surface.md"],
+      "organization.languages": ["references/cli-surface.md"],
+      "packages": ["references/cli-surface.md"],
+      "solutions": ["references/cli-surface.md"],
+      "apps": ["references/cli-surface.md"],
+      "apps[].tables": ["references/cli-surface.md"]
     }
   },
   "commands": {
@@ -38,6 +54,8 @@
     "apply": { "exitCodes": [0, 2, 3, 4, 5, 6, 7], "outputs": { "plan": ["apply-execute", "apply-not-converged", "apply-failed"] }, "where": ["references/cli-surface.md", "skills/vela-apply/SKILL.md"] },
     "inspect": { "exitCodes": [0, 2, 3, 4, 6], "outputs": { "inspect": ["inspect"] }, "where": ["references/cli-surface.md", "skills/vela-apply/SKILL.md"] },
     "solution": { "exitCodes": [0, 2, 4, 6], "outputs": { "solution": [] }, "where": ["references/cli-surface.md", "skills/vela-apply/SKILL.md", "references/registration-rules.md"] },
+    "table": { "exitCodes": [0, 2, 4, 6], "outputs": { "table": [] }, "where": ["references/cli-surface.md", "references/registration-rules.md"] },
+    "env": { "exitCodes": [0, 2, 4, 6], "outputs": { "env": [] }, "where": ["references/cli-surface.md", "skills/vela-grill/SKILL.md"] },
     "models": { "exitCodes": [0, 2, 3, 4, 5, 6], "where": ["references/cli-surface.md", "skills/vela-models/SKILL.md"] },
     "init": { "exitCodes": [0, 2, 4], "where": ["references/cli-surface.md", "skills/vela-scaffold/SKILL.md"] },
     "add": { "exitCodes": [0, 2], "where": ["references/cli-surface.md", "skills/vela-scaffold/SKILL.md"] },

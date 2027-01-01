@@ -70,9 +70,11 @@ project, namespaces from its `RootNamespace`. Run it **inside the project direct
   missing solution → exit `4`. Confirms the target solution exists and `--publisher-prefix` matches.
 - **`vela table show <table> [--json] <connection>`** - what already runs on the table: every assembly's steps
   (message, stage, mode, rank, filter, images, managed), classic workflows, business rules, cloud flows and bound
-  Custom APIs, and the columns an update cannot set or that are computed. Exit `4` = the table could not be read.
+  Custom APIs, and the columns an update cannot set or that are computed (`--json`: `steps`, `workflows`, `flows`,
+  `customApis`, `columns.computed`, `columns.notValidForUpdate`). Exit `4` = the table could not be read.
 - **`vela env show [--json] <connection>`** - the environment's facts: version, base and provisioned languages, base
-  currency, installed first-party apps, solutions, model-driven apps and the tables they open. Exit `4` = not read.
+  currency, installed first-party apps, solutions, model-driven apps and the tables they open (`--json`:
+  `organization.baseCurrency`, `organization.languages`, `packages`, `solutions`, `apps[].tables`). Exit `4` = not read.
 - **`vela logs` (alias `vela trace`) `<connection>`** - plug-in trace rows (newest first), or failed system
   jobs with `--jobs`. Filters (`--errors`, `--since`, `--type`, `--correlation`, `--full`, `--json`...) in
   `--help`. Trace rows exist only when the org's plug-in trace log setting is on.
