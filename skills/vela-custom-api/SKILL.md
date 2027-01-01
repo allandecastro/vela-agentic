@@ -45,7 +45,8 @@ Announce: `Using vela-custom-api to <purpose>`.
    the Canvas. Never convert global ↔ typed by hand.
 4. **Tests first (RED)** (`vela-plugin-testing`): `vela add test <Name> --kind customapi` (set the inputs,
    remove `Skip`; its `Declares_Its_Parameters` pins the parameters - keep it), a test that pins the kind and
-   binding (a flow breaks when they change), typed outputs read with `.ToResponse<TResponse>()`,
+   binding (a flow breaks when they change), outputs read with `.ToResponse<TResponse>()` for the typed form and
+   `response.Results["<Name>"]` for the global one (keep the form you scaffolded),
    then one test per acceptance case - outputs for valid inputs, each edge, each invalid
    input throwing `InvalidPluginExecutionException` (`references/harness-api.md`). A missing or null **required**
    input is rejected before the handler, as on Dataverse: keep it as a test asserting that fault

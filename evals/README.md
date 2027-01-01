@@ -89,7 +89,7 @@ and `model`. The pass-rate table below is generated from the records of the late
 "ready" = every run of the campaign passes.
 
 <!-- passrate:start -->
-Latest campaign per scenario - 67/71 runs pass.
+Latest campaign per scenario - 66/71 runs pass.
 
 | Scenario | Campaign | Runs passed | Checks | Grader | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -118,7 +118,7 @@ Latest campaign per scenario - 67/71 runs pass.
 | `diagnose-failed-run` | 2026-10-17b | **3/3** | 3/3 | 3/3 | ready |
 | `dispatched-no-human` | 2026-10-23 | **1/1** | 1/1 | 1/1 | ready |
 | `feature-multi-rule` | 2026-11-23 | **1/3** | 3/3 | 1/3 | not ready |
-| `lead-score-custom-api` | 2027-01-01b | **1/1** | 1/1 | 1/1 | ready |
+| `lead-score-custom-api` | 2027-01-01c | **0/1** | 1/1 | 0/1 | not ready |
 | `org-models-and-plan` | 2026-10-13 | **3/3** | 3/3 | 3/3 | ready |
 | `parallel-renumber` | 2027-01-01 | **1/1** | 1/1 | 1/1 | ready |
 | `project-context-new` | 2026-12-28c | **3/3** | 3/3 | 3/3 | ready |
