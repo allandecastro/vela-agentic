@@ -11,8 +11,9 @@ DEV_ORG="${VELA_EVAL_ORG:?set VELA_EVAL_ORG to the dev org URL (https://<dev-org
 # generated from the dev org (read-only). <prefix> is used for both the namespace and the publisher prefix.
 new_solution() {
   mkdir -p "$1"
-  vela init --name "$2" --prefix "$3" --publisher-prefix "$3" --solution "$2" --output "$1" >/dev/null
-  sol="$1/$2"
+  out=$(cd "$1" && pwd)   # absolute: callers cd into the solution, then use the path again
+  vela init --name "$2" --prefix "$3" --publisher-prefix "$3" --solution "$2" --output "$out" >/dev/null
+  sol="$out/$2"
   ( cd "$sol" && vela models --entities account,contact --project "src/$3.Shared/$3.Shared.csproj" \
       --url "$DEV_ORG" --overwrite >/dev/null )
   echo "$sol"
