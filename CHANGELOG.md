@@ -18,6 +18,8 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ### Added
 
+- `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, issue templates and a pull request template (#234).
+
 - **Parallel pull requests:** when another story merged meanwhile, the resumed builder merges the base into its branch,
   renumbers its own rule if the base took its id (`{id: <NEW>, was: <OLD>}` in the Canvas `amendments:`) and asks the
   human about a rule merged meanwhile that contradicts its own (`{id: <RULE>, by: human}`). `spec-check` counts only

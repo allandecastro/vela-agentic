@@ -1,0 +1,33 @@
+name: Feature request
+description: Suggest an improvement to the skills, agents, hooks or docs.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do, and what is missing or hard today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: What should the pack do? A change that needs a new vela command or flag belongs to Vela.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - A skill
+        - An agent
+        - A hook
+        - Docs
+        - Evals
+        - Other
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered

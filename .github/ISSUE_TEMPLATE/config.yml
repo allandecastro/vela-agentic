@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/allandecastro/vela-agentic/security/advisories/new
+    about: Report vulnerabilities privately, never in a public issue. See SECURITY.md.
+  - name: A bug in the vela CLI, runtime or test harness
+    url: https://github.com/allandecastro/vela/issues
+    about: The pack drives the CLI; a CLI, runtime or harness bug belongs to Vela.
