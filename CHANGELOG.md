@@ -31,6 +31,10 @@ All notable changes to Vela Agentic are documented here. The format is based on
   refuses any other package. (#248)
 
 ### Changed
+
+- The Build Report has no `applied` status and no `apply:` field any more (#206): `awaiting-apply` is the story
+  file's last state, nobody edits it after a deployment. The deployment is recorded where it runs (the `vela apply`
+  output, a pipeline run) and in the org (`vela inspect`); `package_sha256` links them.
 - The builder loads `vela-grill` before its first question to the human; the grill asks the allowed users' roles,
   the refused users' roles and the non-human writers as separate questions, and whether a limit is set per
   environment; `vela-plan-review` routes a money limit to it (base value first) (Copilot eval).

@@ -43,7 +43,8 @@ story; the story's specifics (the table, the role) stay in the Canvas, which cit
 **Lifecycle = git.** Rules and ADRs carry no `proposed` / `active` / `accepted` status: on a branch or in a PR
 they are proposed, merged on the base branch they are in force (the human merges - that is the approval).
 A replaced rule is deleted with its tests, a replaced ADR edited or deleted - git keeps the history. Whether a story is deployed, and
-where, is the Build Report's `apply:` and the org itself (`vela inspect`) - never the registry.
+where, is in the org (`vela inspect`) and the deployment's own record (the `vela apply` output, a pipeline run) - never
+the registry or the story file.
 
 ## Vela Canvas (front gate - produced by `vela-plan-review`)
 
@@ -132,7 +133,7 @@ evidence, the Canvas last.
 kind: report
 date: 2026-09-25
 slug: account-default-description
-status: awaiting-apply    # awaiting-apply | applied (the human, after apply: date + package_sha256)
+status: awaiting-apply    # the file's last state: nobody edits it after a deployment
 entity: account
 message: Create
 vela_cli: <vela version>
@@ -145,7 +146,6 @@ analyzers: clean          # clean | violations  (authored code)
 review: pass              # pass | block  (no unresolved Critical/Required)
 plan_preview: changes     # changes (exit 8 with --detailed-exitcode) | clean (exit 0) | unavailable (record the command + exit)
 plan_command: "vela plan -p artifacts/zava_Zava.Plugins.1.0.0.nupkg --solution ZavaSales --url <org> --detailed-exitcode --out .vela-runs/<slug>/plan.json"
-apply: pending
 ---
 
 ## Gate - human approval required

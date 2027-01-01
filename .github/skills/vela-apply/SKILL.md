@@ -73,7 +73,8 @@ Announce: `Using vela-apply to <purpose>`. Flags and JSON shapes: `vela <cmd> --
 7. **Summarise** in the Build Report's **Gate** section (`references/build-report-template.md`): the apply
    command, the rollback and its limits, and the check on the org when the harness cannot prove the story. The registry is
    not touched here (written at design, read-only in the build except its trace lines); it carries no
-   deploy status - merging the PR puts the rules in force, the Build Report's `apply:` records the deploy.
+   deploy status - merging the PR puts the rules in force; the deployment is recorded where it runs (the `vela apply`
+   output, a pipeline run), linked to the report by `package_sha256`.
 8. **Stop here by default.** No `apply` unless an explicit "go ahead and apply" **for this run**. "Ship
    it", "looks good", "merge it" or a merged PR approve the code, not a write to the org.
 9. If (and only if) authorized: `vela apply -p <pkg> --expect-sha256 <packages[].sha256> --solution <uniquename>
