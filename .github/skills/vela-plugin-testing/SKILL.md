@@ -48,7 +48,8 @@ One case for each, from the Canvas's acceptance cases:
   active) - a start state already equal to the expected one proves nothing;
 - a read of other rows (a lookup, a query) **seeds a non-matching row too** (another account, an inactive
   contact), seeded **first** so a dropped filter would return it - otherwise the filter is untested;
-- an **authorisation** rule ("only X may ..."): the refused caller holds a **generated** role that is not X, and X is
+- an **authorisation** rule ("only X may ..."): the refused caller holds a **generated** role that is not X (missing
+  from `Roles`: regenerate with `vela models --roles` naming it - never build it in the test), and X is
   held **by someone else** (another user, a team the caller is not in) - a refusal where nobody holds X proves only
   "nobody qualifies". Also: a caller with **no role of their own** (rights only through a team without X - in a PreOperation or
   PostOperation step, a caller with no rights at all is refused by the platform first, so that test proves nothing), refused with the

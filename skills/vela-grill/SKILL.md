@@ -47,16 +47,20 @@ Announce: `Using vela-grill to resolve the story`.
    - Data: exact values read and written; defaults and edge cases. A rule that refuses a value on Update: does it
      also refuse that value re-sent unchanged, or lowered while still over the limit (answered with a pre-image)?
      A limit on a money amount: propose the base-currency value (the currency from `vela env show`; `<column>_base`, so a currency change cannot
-     bypass it - `references/dataverse-gotchas.md`), the transaction amount as the alternative.
+     bypass it - `references/dataverse-gotchas.md`), the transaction amount as the alternative. A limit, rate or
+     list: the same in every environment, or set per environment (an environment variable)?
    - Event or invariant: a reaction to one event, or a rule that must always hold (then which other changes -
      another lookup, a re-parent - must also enforce it)?
    - Security context: calling user (default) or elevated? If the human defers to the defaults while you recommended otherwise, apply the
      default and list your recommendation as an open question at the gate.
-   - Roles, when the behaviour depends on the user's rights (read as the user included): which security roles
-     do those users hold - exact names (the tests use the generated `Roles`, `vela models --roles`). Never
-     assumed, even from the project context (it only proposes the first option); no default covers it, and a "defaults for the rest" answer does not answer a question not yet asked.
-     And who writes these rows with no person behind it (integrations, imports, application users, flows): same
-     rule, or exempt?
+   - Roles, when the behaviour depends on the user's rights (read as the user included) - exact names (the tests
+     use the generated `Roles`, `vela models --roles`). Never assumed, even from the project context (it only
+     proposes the first option); no default covers it, and a "defaults for the rest" answer does not answer a
+     question not yet asked. Three questions, each its own:
+     - which roles the allowed users hold;
+     - which roles the refused users hold (the refusal tests run with them);
+     - who writes these rows with no person behind it (integrations, imports, application users, flows): same
+       rule, or exempt?
    - A message the user sees: which languages (propose the ones `vela env show` lists as provisioned; one the project
      needs but the environment lacks is a gap to raise) and where the texts live (the source: in-code dictionary, labels
      table or RESX web resources - once per project, then a `Conventions` line of the project context; the keys
