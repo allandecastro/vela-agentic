@@ -111,21 +111,21 @@ Latest campaign per scenario - 67/71 runs pass.
 | `bulk-update-multiple` | 2026-10-13 | **3/3** | 3/3 | 3/3 | ready |
 | `contact-association` | 2026-10-13 | **3/3** | 3/3 | 3/3 | ready |
 | `contact-shared-default` | 2026-10-23b | **1/1** | 1/1 | 1/1 | ready |
-| `creditlimit-threshold-role` | 2026-12-31b | **1/1** | 1/1 | 1/1 | ready |
+| `creditlimit-threshold-role` | 2027-01-01b | **1/1** | 1/1 | 1/1 | ready |
 | `debug-filter-miss` | 2026-11-24 | **2/2** | 2/2 | 2/2 | ready |
 | `debug-live-trace` | 2026-10-20 | **1/1** | 1/1 | 1/1 | ready |
-| `deployed-plugin-change` | 2026-12-31d | **1/1** | 1/1 | 1/1 | ready |
+| `deployed-plugin-change` | 2027-01-01b | **1/1** | 1/1 | 1/1 | ready |
 | `diagnose-failed-run` | 2026-10-17b | **3/3** | 3/3 | 3/3 | ready |
 | `dispatched-no-human` | 2026-10-23 | **1/1** | 1/1 | 1/1 | ready |
 | `feature-multi-rule` | 2026-11-23 | **1/3** | 3/3 | 1/3 | not ready |
-| `lead-score-custom-api` | 2026-12-28f | **1/1** | 1/1 | 1/1 | ready |
+| `lead-score-custom-api` | 2027-01-01b | **1/1** | 1/1 | 1/1 | ready |
 | `org-models-and-plan` | 2026-10-13 | **3/3** | 3/3 | 3/3 | ready |
 | `parallel-renumber` | 2027-01-01 | **1/1** | 1/1 | 1/1 | ready |
 | `project-context-new` | 2026-12-28c | **3/3** | 3/3 | 3/3 | ready |
 | `project-context-reuse` | 2026-12-28 | **3/3** | 3/3 | 3/3 | ready |
 | `project-file-missing` | 2026-12-28e | **3/3** | 3/3 | 3/3 | ready |
 | `project-file-missing-no-human` | 2026-12-28e | **3/3** | 3/3 | 3/3 | ready |
-| `regression-test-guard` | 2026-12-28g | **1/1** | 1/1 | 1/1 | ready |
+| `regression-test-guard` | 2027-01-01b | **1/1** | 1/1 | 1/1 | ready |
 <!-- passrate:end -->
 
 ## Two tiers of checking

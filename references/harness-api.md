@@ -105,7 +105,7 @@ EstimateValueResponse response = p.Service
 - The generated `--kind customapi` test pins the unique name and the parameters (`Declares_Its_Parameters`: keep it
   green, update it only with the Canvas) and has a skipped "every output is set" test: set the inputs (the request's
   properties or `request["<Name>"]`), remove `Skip`, assert the values, not only presence.
-- A missing required input throws as on Dataverse - test it:
+- A missing or null required input throws as on Dataverse - test it:
   `Assert.Throws<FaultException<OrganizationServiceFault>>(() => p.Service.Execute(new EstimateValueRequest()))`
   (`using System.ServiceModel;`).
 

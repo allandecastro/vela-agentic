@@ -47,7 +47,7 @@ Announce: `Using vela-custom-api to <purpose>`.
    remove `Skip`; its `Declares_Its_Parameters` pins the parameters - keep it), a test that pins the kind and
    binding (a flow breaks when they change), typed outputs read with `.ToResponse<TResponse>()`,
    then one test per acceptance case - outputs for valid inputs, each edge, each invalid
-   input throwing `InvalidPluginExecutionException` (`references/harness-api.md`). A missing **required**
+   input throwing `InvalidPluginExecutionException` (`references/harness-api.md`). A missing or null **required**
    input is rejected before the handler, as on Dataverse: keep it as a test asserting that fault
    (`FaultException<OrganizationServiceFault>`); the handler validates values, not presence. Watch them fail.
 5. **Implement** to green (`references/plugin-authoring-api.md`). Typed form: a property per parameter
