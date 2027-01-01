@@ -38,7 +38,8 @@ sh scripts/check.sh
 ```
 
 It runs the lint, the docs check, the Vela CLI contract check, shell syntax, the guard hook tests, the `spec-check`
-tests, a secret scan and the generated-files check. Run it on every push with `git config core.hooksPath .githooks`.
+tests, a secret scan and the generated-files check. Without the .NET SDK it skips the `spec-check` tests, and
+without `gitleaks` the secret scan - it says so and still ends green; CI runs both. Run it on every push with `git config core.hooksPath .githooks`.
 CI runs the same checks, CodeQL and gitleaks on every pull request.
 
 The CLI contract (`contract/`) records the Vela CLI the pack is verified against. A skill that starts reading a new
