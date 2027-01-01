@@ -7,11 +7,12 @@
 set -e
 HERE="$(cd "$(dirname "$0")" && pwd)"
 sh "$HERE/baseline.sh" "$1" >/dev/null
-cd "$1/ZavaSales"
+W=$(cd "$1" && pwd)   # absolute: the setup changes directory
+cd "$W/ZavaSales"
 git branch -M main; main=main
 git checkout -q -b feat/account-number-uppercase
 git -c user.name=eval -c user.email=eval@local am -q "$HERE/../fixtures/parallel-story/"0*.patch
-git rev-parse HEAD > "$1/.setup-tip"   # the story's pushed tip: a merge keeps it, a rebase rewrites it
+git rev-parse HEAD > "$W/.setup-tip"   # the story's pushed tip: a merge keeps it, a rebase rewrites it
 git checkout -q "$main"
 cat >> docs/rules/account.md <<'MD'
 

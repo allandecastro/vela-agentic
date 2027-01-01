@@ -334,5 +334,46 @@ expect 0 "parallel: a human decision on the base's rule that took the id"
 both_changed; canvas "{id: ACC-001, change: change}"
 expect 1 "parallel: a contradiction resolved with no decision recorded" "ACC-001/C1 after the build started"
 
+# The human's answer counts only under decisions: (Copilot review of #267).
+both_changed
+printf -- '---\nkind: canvas\nrules: [{id: ACC-001, change: change}]\namendments: [{id: ACC-001/C1, by: human}]\nnotes:\n  - {by: human, what: "ACC-001/C1 set to z"}\ndecisions: []\n---\n' > docs/changes/s/README.md; commit canvas
+expect 1 "parallel: a human answer under another key than decisions:" "has no human answer behind it"
+# An answer with escaped quotes (Copilot review of #267).
+both_changed
+printf -- '---\nkind: canvas\nrules: [{id: ACC-001, change: change}]\namendments: [{id: ACC-001/C1, by: human}]\ndecisions:\n  - {by: human, what: "Use \\"z\\" for ACC-001/C1"}\n---\n' > docs/changes/s/README.md; commit canvas
+expect 0 "parallel: a human answer with escaped quotes"
+# Renumbered twice (the base took ACC-002, then ACC-003): the amendment made before both follows the chain, in either order.
+chain() {
+    parallel_amended; canvas "{id: ACC-003, change: add}" "{id: ACC-003/C2, review: 1}, {id: ACC-003, was: ACC-002}"
+    git checkout -q main; printf '\n### ACC-003 - Phone format\nCases:\n  - ACC-003/C1 +33 -> kept\n' >> docs/rules/account.md
+    commit third-story; git checkout -q story; git merge -q main -m "merge main again" >/dev/null 2>&1
+    printf '# Rules - account\n\n### ACC-001 - Default description\nGiven no description When created Then defaulted\nCases:\n  - ACC-001/C1 empty -> defaulted\nTests: AccountTests\n\n### ACC-002 - Region stamp\nCases:\n  - ACC-002/C1 country -> region\n\n### ACC-003 - Phone format\nCases:\n  - ACC-003/C1 +33 -> kept\n\n### ACC-004 - Number upper case\nCases:\n  - ACC-004/C1 lower -> upper\n  - ACC-004/C2 invariant culture\n' > docs/rules/account.md
+    git add -A; git commit -qm "merge main again" --no-edit
+    add_test NumberTests ACC-004/C1; add_test CultureTests ACC-004/C2
+}
+chain; canvas "{id: ACC-004, change: add}" "{id: ACC-004/C2, review: 1}, {id: ACC-003, was: ACC-002}, {id: ACC-004, was: ACC-003}"
+expect 0 "parallel: renumbered twice, entries in chain order"
+chain; canvas "{id: ACC-004, change: add}" "{id: ACC-004/C2, review: 1}, {id: ACC-004, was: ACC-003}, {id: ACC-003, was: ACC-002}"
+expect 0 "parallel: renumbered twice, entries in reverse order"
+
+# decisions: layouts a human's answer may take, and what does not count (Copilot review of #269).
+decided_as() {  # decided_as <decisions: text, printf format>
+    both_changed
+    printf -- "---\nkind: canvas\nrules: [{id: ACC-001, change: change}]\namendments: [{id: ACC-001/C1, by: human}]\n$1---\n" > docs/changes/s/README.md; commit canvas
+}
+decided_as 'decisions:\n- {by: human, what: "ACC-001/C1 set to z"}\n'
+expect 0 "parallel: a human answer in an indentless block list"
+decided_as 'decisions: [\n  {by: human, what: "ACC-001/C1 set to z"}\n]\n'
+expect 0 "parallel: a human answer in a multi-line flow list"
+decided_as 'decisions:\n  - {by: human, what: "ACC-001/C1 keeps issue #267 resolution"}\n'
+expect 0 "parallel: a human answer with a # in its quoted text"
+decided_as 'decisions:\n  - |\n    {by: human, what: "ACC-001/C1 set to z"}\n'
+expect 1 "parallel: an answer-shaped text in a scalar is not a decision" "has no human answer behind it"
+
+decided_as "decisions: ['{by: human, what: \"ACC-001/C1 set to z\"}']\n"
+expect 1 "parallel: an answer-shaped quoted string in a flow list is not a decision" "has no human answer behind it"
+decided_as 'decisions:\n  - |\n    - {by: human, what: "ACC-001/C1 set to z"}\n'
+expect 1 "parallel: an answer-shaped item line inside a scalar is not a decision" "has no human answer behind it"
+
 echo "spec-check tests: $pass passed, $fail failed"
 [ "$fail" = 0 ]

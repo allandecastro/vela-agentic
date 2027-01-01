@@ -99,7 +99,10 @@ string canvas = File.ReadAllText(Path.Combine(repo, canvasPath));
 // the key and comment or blank lines may sit between the items; comments are dropped before the entries are read
 // (a commented-out entry is not an amendment).
 var front = Regex.Match(canvas, @"\A---\r?\n(.*?)\r?\n---", RegexOptions.Singleline);
-string fmText = front.Success ? Regex.Replace(front.Groups[1].Value, @"(?m)(^|[ \t])#.*$", "") : "";   // comments dropped
+// Comments dropped - a # inside a double-quoted value is text ("issue #267"), not a comment.
+string fmText = front.Success
+    ? Regex.Replace(front.Groups[1].Value, @"(?m)(""(?:[^""\\\n]|\\.)*"")|(^|[ \t])#.*$", m => m.Groups[1].Success ? m.Value : "")
+    : "";
 // `rules:` from the front matter only (the body may quote a declaration, e.g. a review finding copied verbatim);
 // one id declared twice with two different changes is a Canvas error.
 var declared = new Dictionary<string, string>();
@@ -114,6 +117,20 @@ var am = Regex.Match(fmText,
     @"^amendments:[ \t]*(?:(\[[^\]]*\])|(?:#[^\n]*)?((?:\r?\n(?:[ \t]*[-#].*|[ \t]*(?=\r?\n)))+))", RegexOptions.Multiline);
 // Each amendment: {id: ACC-001/C3 | ACC-001, review: <round>}, or {id: <NEW>, was: <OLD>} for a renumber. Anything else
 // in the list is refused.
+// The human's answers: the `decisions:` entries only, each {by: human, what: "<quoted, \" allowed>"} - a flow list
+// (one line or several) or a block list (indented or not) whose item IS the mapping; text in a scalar never counts.
+const string Quoted = @"""(?:[^""\\]|\\.)*""";
+var dm = Regex.Match(fmText, $@"^decisions:[ \t]*(?:(\[(?:[^\]""]|{Quoted})*\])|((?:\r?\n(?:[ \t]*-.*|[ \t]+.*|[ \t]*(?=\r?\n)))*))", RegexOptions.Multiline);
+// Flow: the mappings that are items themselves (a quoted string, '...' or "...", is skipped whole). Block: the items at
+// the list's own indentation (deeper lines are a scalar's or a nested value's text).
+string blockList = dm.Groups[2].Value;
+string itemIndent = Regex.Match(blockList, @"(?m)^([ \t]*)-").Groups[1].Value;
+var decisionMaps = dm.Groups[1].Success
+    ? Regex.Matches(dm.Groups[1].Value, $@"'(?:[^']|'')*'|{Quoted}|(\{{(?:[^{{}}""]|{Quoted})*\}})")
+        .Where(m => m.Groups[1].Success).Select(m => m.Groups[1].Value)
+    : Regex.Matches(blockList, $@"(?m)^{Regex.Escape(itemIndent)}-[ \t]*(\{{(?:[^{{}}""\n]|{Quoted})*\}})[ \t]*\r?$").Select(m => m.Groups[1].Value);
+var humanAnswers = decisionMaps.Select(m => Regex.Match(m, $@"^\{{\s*by:\s*human\s*,\s*what:\s*({Quoted})\s*\}}$"))
+    .Where(m => m.Success).Select(m => m.Groups[1].Value).ToList();
 var amendUnits = new HashSet<string>();
 var reviewUnits = new HashSet<string>();   // the review-driven ones
 var renames = new Dictionary<string, string>();   // {id: NEW, was: OLD}: the story's rule renumbered after a merge of the base
@@ -139,7 +156,7 @@ if (am.Success)
         if (hu.Success)   // a human's decision (a contradiction resolved): their answer is in decisions:, naming the rule
         {
             string rid = hu.Groups[1].Value.Split('/')[0];
-            if (!Regex.IsMatch(fmText, $@"\{{\s*by:\s*human\s*,\s*what:\s*""[^""]*\b{Regex.Escape(rid)}\b"))
+            if (!humanAnswers.Any(a => Regex.IsMatch(a, $@"\b{Regex.Escape(rid)}\b")))
                 fails.Add($"{canvasPath}: amendment {e} has no human answer behind it - a `decisions:` entry {{by: human, what: \"...\"}} naming {rid}");
             amendUnits.Add(hu.Groups[1].Value); continue;
         }
@@ -237,6 +254,16 @@ string[] Names(string a, string b) => Mine(Git("diff", "--name-only", a, b));
 // Commits that contain the base tip: there OLD is the base's rule; before them, OLD is the story's own (now NEW).
 var merged = Lines(Git("rev-list", "--ancestry-path", $"{baseRef}..HEAD")).ToHashSet();
 var renumbered = new HashSet<string>();
+string Follow(string r)
+{
+    for (int i = 0; i <= renames.Count; i++)
+    {
+        var next = renames.FirstOrDefault(kv => kv.Value == r && !renumbered.Contains(kv.Key)).Key;
+        if (next == null) break;
+        r = next;
+    }
+    return r;
+}
 bool started = false;
 foreach (var c in Lines(Git("rev-list", "--reverse", $"{baseRef}..HEAD")))
 {
@@ -252,8 +279,6 @@ foreach (var c in Lines(Git("rev-list", "--reverse", $"{baseRef}..HEAD")))
         : ChangedUnits(Show(c + "^", x), Show(c, x))).ToHashSet();
     foreach (var (nw, old) in renames)
     {
-        if (!renumbered.Contains(nw) && !merged.Contains(c))   // the story's own rule before its renumber: its new id
-            ids = ids.Select(u => u.Split('/')[0] == old ? nw + u[old.Length..] : u).ToHashSet();
         // The renumber: the commit where NEW appears. Before the build started it is design work, not checked.
         var x = files.Where(IsRules).FirstOrDefault(f => Sections(Show(c, f)).ContainsKey(nw) && !Sections(Show(parents[0], f)).ContainsKey(nw));
         if (x == null || renumbered.Contains(nw)) continue;
@@ -266,6 +291,10 @@ foreach (var c in Lines(Git("rev-list", "--reverse", $"{baseRef}..HEAD")))
         if (Sections(Show(c, x)).GetValueOrDefault(old) == baseSections.GetValueOrDefault(old))   // the base's OLD left as merged
             ids.RemoveWhere(u => u.Split('/')[0] == old);
     }
+    // The story's own rule before its renumber(s): named by its final id, following a chain (ACC-002 -> 003 -> 004)
+    // whatever the order of the `{id, was}` entries.
+    if (!merged.Contains(c))
+        ids = ids.Select(u => { string r = u.Split('/')[0]; return Follow(r) + u[r.Length..]; }).ToHashSet();
     ids.ExceptWith(amendUnits);
     if (started && ids.Count > 0)
         fails.Add($"commit {c[..8]} edits rule(s) {string.Join(", ", ids.Order())} after the build started without an " +
