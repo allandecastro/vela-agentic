@@ -1,0 +1,46 @@
+name: Bug report
+description: An agent or a skill did the wrong thing, a hook blocked or let through the wrong command, or the docs are wrong.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Never paste credentials, connection strings, environment URLs or customer data.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - A skill
+        - An agent (vela-builder, vela-reviewer)
+        - A hook
+        - Docs
+        - Evals
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions and host
+      description: The pack version, `vela --version`, and the host (Claude Code, Copilot CLI, VS Code) with its model.
+      placeholder: e.g. pack 0.18.0, vela 0.37.0, Claude Code
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What the agent did, and what the skill says it should have done (file and line when you can).
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: The story or prompt, and the commands run. A run trace (`.vela-runs/<slug>/trace.md`) helps.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Output
+      description: The relevant output (a hook message, a command and its exit code).
+      render: text

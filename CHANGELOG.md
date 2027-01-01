@@ -18,6 +18,7 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ### Added
 
+- `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, issue templates and a pull request template (#234).
 - **Parallel pull requests:** when another story merged meanwhile, the resumed builder merges the base into its branch,
   renumbers its own rule if the base took its id (`{id: <NEW>, was: <OLD>}` in the Canvas `amendments:`) and asks the
   human about a rule merged meanwhile that contradicts its own (`{id: <RULE>, by: human}`). `spec-check` counts only
@@ -40,7 +41,6 @@ All notable changes to Vela Agentic are documented here. The format is based on
 - No AI attribution in commits as well as the pull request, unless a `PROJECT.md` Conventions line says otherwise (#242).
 - The review checklist lists each role-rule item, a role built in a test included; a refused role missing from
   `Roles` is regenerated with `vela models --roles`.
-
 - **Vela CLI 0.37.0 / framework 0.49.0.** Generated roles are one file per role (`Roles.X.Name`, `.Id`,
   `.TemplateId`, `.Grants`; `vela models --verify` exits 5 on an older single-file `Roles.cs`: regenerate). (#236)
 - Custom APIs are scaffolded with their contract (`--description`, `--in`, `--out`), named `<Name>CustomApi`, tested

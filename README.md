@@ -106,17 +106,9 @@ with a fresh context.
 
 ## Contributing
 
-1. Follow [`.claude/skills/pack-writing-skills/SKILL.md`](.claude/skills/pack-writing-skills/SKILL.md): a change to
-   what an agent does ships with the eval that would have caught the problem. The maintainer skills
-   (`pack-writing-skills`, `pack-diagnosing-runs`: a run turned into line-level findings against the skills)
-   live in `.claude/skills/`, loaded when you work in this repo and never shipped with the pack.
-2. Edit the sources (`skills/`, `agents/`, `references/`, `AGENTS.md`), then regenerate with
-   `node scripts/sync-copilot.mjs`.
-3. A change to what a user sees updates its page in [`docs/`](docs/) (and `docs/toc.yml` for a new page).
-4. Run `sh scripts/check.sh` before pushing: lint, docs check, configs, shell syntax, guard tests, secret scan and
-   generated files in sync. To run it on every push: `git config core.hooksPath .githooks`.
-
-CI runs the same check, the `spec-check` tests and gitleaks on every pull request.
+See [`CONTRIBUTING.md`](CONTRIBUTING.md): the sources and what is generated from them, the checks, the evals and the
+changelog. Taking part means following the [Code of Conduct](CODE_OF_CONDUCT.md); report a vulnerability privately
+([`SECURITY.md`](SECURITY.md)), never in an issue.
 
 ## Acknowledgments
 
