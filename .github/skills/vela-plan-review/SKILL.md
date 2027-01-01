@@ -82,6 +82,8 @@ Announce: `Using vela-plan-review to grill the plan`.
      for the human - ask (`vela-grill`) or list it as open.
    - **Bulk:** `*Multiple` or single-record, never both; record why. A "bulk only" story also runs on
      single Updates - a scope point for the human, listed at the Gate.
+   - **Money:** a limit on an amount compares the base-currency value (`<column>_base`) or the transaction
+     amount - a business question (`vela-grill`, Data: propose the base value first).
    - **Models:** which tables/columns must `vela-models` generate (a minimal scaffold has none)?
    - **Platform services** (`references/plugin-authoring-api.md`, *Platform services*): a message the user
      sees → a localized key - its source and languages are the project's convention: with no convention in the
