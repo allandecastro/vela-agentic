@@ -370,5 +370,10 @@ expect 0 "parallel: a human answer with a # in its quoted text"
 decided_as 'decisions:\n  - |\n    {by: human, what: "ACC-001/C1 set to z"}\n'
 expect 1 "parallel: an answer-shaped text in a scalar is not a decision" "has no human answer behind it"
 
+decided_as "decisions: ['{by: human, what: \"ACC-001/C1 set to z\"}']\n"
+expect 1 "parallel: an answer-shaped quoted string in a flow list is not a decision" "has no human answer behind it"
+decided_as 'decisions:\n  - |\n    - {by: human, what: "ACC-001/C1 set to z"}\n'
+expect 1 "parallel: an answer-shaped item line inside a scalar is not a decision" "has no human answer behind it"
+
 echo "spec-check tests: $pass passed, $fail failed"
 [ "$fail" = 0 ]

@@ -121,9 +121,14 @@ var am = Regex.Match(fmText,
 // (one line or several) or a block list (indented or not) whose item IS the mapping; text in a scalar never counts.
 const string Quoted = @"""(?:[^""\\]|\\.)*""";
 var dm = Regex.Match(fmText, $@"^decisions:[ \t]*(?:(\[(?:[^\]""]|{Quoted})*\])|((?:\r?\n(?:[ \t]*-.*|[ \t]+.*|[ \t]*(?=\r?\n)))*))", RegexOptions.Multiline);
+// Flow: the mappings that are items themselves (a quoted string, '...' or "...", is skipped whole). Block: the items at
+// the list's own indentation (deeper lines are a scalar's or a nested value's text).
+string blockList = dm.Groups[2].Value;
+string itemIndent = Regex.Match(blockList, @"(?m)^([ \t]*)-").Groups[1].Value;
 var decisionMaps = dm.Groups[1].Success
-    ? Regex.Matches(dm.Groups[1].Value, $@"\{{(?:[^{{}}""]|{Quoted})*\}}").Select(m => m.Value)
-    : Regex.Matches(dm.Groups[2].Value, $@"(?m)^[ \t]*-[ \t]*(\{{(?:[^{{}}""\n]|{Quoted})*\}})[ \t]*\r?$").Select(m => m.Groups[1].Value);
+    ? Regex.Matches(dm.Groups[1].Value, $@"'(?:[^']|'')*'|{Quoted}|(\{{(?:[^{{}}""]|{Quoted})*\}})")
+        .Where(m => m.Groups[1].Success).Select(m => m.Groups[1].Value)
+    : Regex.Matches(blockList, $@"(?m)^{Regex.Escape(itemIndent)}-[ \t]*(\{{(?:[^{{}}""\n]|{Quoted})*\}})[ \t]*\r?$").Select(m => m.Groups[1].Value);
 var humanAnswers = decisionMaps.Select(m => Regex.Match(m, $@"^\{{\s*by:\s*human\s*,\s*what:\s*({Quoted})\s*\}}$"))
     .Where(m => m.Success).Select(m => m.Groups[1].Value).ToList();
 var amendUnits = new HashSet<string>();
