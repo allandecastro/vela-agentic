@@ -99,7 +99,10 @@ string canvas = File.ReadAllText(Path.Combine(repo, canvasPath));
 // the key and comment or blank lines may sit between the items; comments are dropped before the entries are read
 // (a commented-out entry is not an amendment).
 var front = Regex.Match(canvas, @"\A---\r?\n(.*?)\r?\n---", RegexOptions.Singleline);
-string fmText = front.Success ? Regex.Replace(front.Groups[1].Value, @"(?m)(^|[ \t])#.*$", "") : "";   // comments dropped
+// Comments dropped - a # inside a double-quoted value is text ("issue #267"), not a comment.
+string fmText = front.Success
+    ? Regex.Replace(front.Groups[1].Value, @"(?m)(""(?:[^""\\\n]|\\.)*"")|(^|[ \t])#.*$", m => m.Groups[1].Success ? m.Value : "")
+    : "";
 // `rules:` from the front matter only (the body may quote a declaration, e.g. a review finding copied verbatim);
 // one id declared twice with two different changes is a Canvas error.
 var declared = new Dictionary<string, string>();
@@ -114,9 +117,15 @@ var am = Regex.Match(fmText,
     @"^amendments:[ \t]*(?:(\[[^\]]*\])|(?:#[^\n]*)?((?:\r?\n(?:[ \t]*[-#].*|[ \t]*(?=\r?\n)))+))", RegexOptions.Multiline);
 // Each amendment: {id: ACC-001/C3 | ACC-001, review: <round>}, or {id: <NEW>, was: <OLD>} for a renumber. Anything else
 // in the list is refused.
-// The human's answers: the `decisions:` entries only (block or flow list), each {by: human, what: "<quoted, \" allowed>"}.
-var decisionsBlock = Regex.Match(fmText, @"^decisions:[ \t]*(\[[^\n]*\]|(?:\r?\n(?:[ \t]+.*|[ \t]*(?=\r?\n)))*)", RegexOptions.Multiline).Groups[1].Value;
-var humanAnswers = Regex.Matches(decisionsBlock, @"\{\s*by:\s*human\s*,\s*what:\s*""((?:[^""\\]|\\.)*)""").Select(m => m.Groups[1].Value).ToList();
+// The human's answers: the `decisions:` entries only, each {by: human, what: "<quoted, \" allowed>"} - a flow list
+// (one line or several) or a block list (indented or not) whose item IS the mapping; text in a scalar never counts.
+const string Quoted = @"""(?:[^""\\]|\\.)*""";
+var dm = Regex.Match(fmText, $@"^decisions:[ \t]*(?:(\[(?:[^\]""]|{Quoted})*\])|((?:\r?\n(?:[ \t]*-.*|[ \t]+.*|[ \t]*(?=\r?\n)))*))", RegexOptions.Multiline);
+var decisionMaps = dm.Groups[1].Success
+    ? Regex.Matches(dm.Groups[1].Value, $@"\{{(?:[^{{}}""]|{Quoted})*\}}").Select(m => m.Value)
+    : Regex.Matches(dm.Groups[2].Value, $@"(?m)^[ \t]*-[ \t]*(\{{(?:[^{{}}""\n]|{Quoted})*\}})[ \t]*\r?$").Select(m => m.Groups[1].Value);
+var humanAnswers = decisionMaps.Select(m => Regex.Match(m, $@"^\{{\s*by:\s*human\s*,\s*what:\s*({Quoted})\s*\}}$"))
+    .Where(m => m.Success).Select(m => m.Groups[1].Value).ToList();
 var amendUnits = new HashSet<string>();
 var reviewUnits = new HashSet<string>();   // the review-driven ones
 var renames = new Dictionary<string, string>();   // {id: NEW, was: OLD}: the story's rule renumbered after a merge of the base

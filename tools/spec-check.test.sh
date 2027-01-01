@@ -356,5 +356,19 @@ expect 0 "parallel: renumbered twice, entries in chain order"
 chain; canvas "{id: ACC-004, change: add}" "{id: ACC-004/C2, review: 1}, {id: ACC-004, was: ACC-003}, {id: ACC-003, was: ACC-002}"
 expect 0 "parallel: renumbered twice, entries in reverse order"
 
+# decisions: layouts a human's answer may take, and what does not count (Copilot review of #269).
+decided_as() {  # decided_as <decisions: text, printf format>
+    both_changed
+    printf -- "---\nkind: canvas\nrules: [{id: ACC-001, change: change}]\namendments: [{id: ACC-001/C1, by: human}]\n$1---\n" > docs/changes/s/README.md; commit canvas
+}
+decided_as 'decisions:\n- {by: human, what: "ACC-001/C1 set to z"}\n'
+expect 0 "parallel: a human answer in an indentless block list"
+decided_as 'decisions: [\n  {by: human, what: "ACC-001/C1 set to z"}\n]\n'
+expect 0 "parallel: a human answer in a multi-line flow list"
+decided_as 'decisions:\n  - {by: human, what: "ACC-001/C1 keeps issue #267 resolution"}\n'
+expect 0 "parallel: a human answer with a # in its quoted text"
+decided_as 'decisions:\n  - |\n    {by: human, what: "ACC-001/C1 set to z"}\n'
+expect 1 "parallel: an answer-shaped text in a scalar is not a decision" "has no human answer behind it"
+
 echo "spec-check tests: $pass passed, $fail failed"
 [ "$fail" = 0 ]
