@@ -22,7 +22,8 @@ Report and stops.
 - **Pull request:** it branches before scaffolding, pushes and opens a draft pull request once the Canvas exists, and,
   as its last action at the apply gate (tests green, analyzers clean, no open Critical or Required finding), marks it
   ready; an open question stays in the body's warning. The pull request body is the Build Report laid out for a
-  reviewer, refreshed as the README changes. No AI attribution.
+  reviewer, refreshed as the README changes. No AI attribution in commits or the pull request, unless a `PROJECT.md`
+  Conventions line says otherwise.
 - **Run trace:** it keeps one row per step in `.vela-runs/<slug>/trace.md`.
 - **Resume:** an interrupted story restarts from the Canvas, the trace and the git log, at the first step with no
   evidence. It never asks again what the Canvas records. When another story merged meanwhile, it merges the base

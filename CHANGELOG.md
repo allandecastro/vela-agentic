@@ -30,6 +30,12 @@ All notable changes to Vela Agentic are documented here. The format is based on
   refuses any other package. (#248)
 
 ### Changed
+- The builder loads `vela-grill` before its first question to the human; the grill asks the allowed users' roles,
+  the refused users' roles and the non-human writers as separate questions, and whether a limit is set per
+  environment; `vela-plan-review` routes a money limit to it (base value first) (Copilot eval).
+- No AI attribution in commits as well as the pull request, unless a `PROJECT.md` Conventions line says otherwise (#242).
+- The review checklist lists each role-rule item, a role built in a test included; a refused role missing from
+  `Roles` is regenerated with `vela models --roles`.
 
 - **Vela CLI 0.37.0 / framework 0.49.0.** Generated roles are one file per role (`Roles.X.Name`, `.Id`,
   `.TemplateId`, `.Grants`; `vela models --verify` exits 5 on an older single-file `Roles.cs`: regenerate). (#236)

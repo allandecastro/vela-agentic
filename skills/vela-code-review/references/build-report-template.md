@@ -340,6 +340,7 @@ a story first needs it, never generated wholesale.
 <only where the project differs from Vela, or Vela sets none>
 - Message texts: a Dataverse labels table (human, 2026-11-03)
 - Custom API classes: no Plugin suffix (human, 2026-11-03)
+- AI attribution: a co-author trailer on commits (human, 2026-11-03) - without this line, none
 
 ## Glossary
 - customer (work order) → msdyn_workorder.msdyn_serviceaccount, not msdyn_billingaccount (human, 2026-11-03)
