@@ -32,6 +32,9 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ### Changed
 
+- `vela-plan-review`: a question to the human comes from `vela-grill`, loaded before the first one is drafted (its
+  branches are the self-grill); `vela-grill` proposes the story's words when the org's roles cannot be read (#273).
+
 - **Vela CLI 0.38.0 / framework 0.50.0 (#274, #190).** Tests run with `dotnet test` on any OS: the test project
   `vela init` scaffolds targets `net10.0` and compiles the plugin sources (a reference added to the plugin project goes
   to the test project too; strings compared ordinally; a .NET Framework-only API is tested on the earlier layout).

@@ -56,7 +56,8 @@ Announce: `Using vela-grill to resolve the story`.
    - Roles, when the behaviour depends on the user's rights (read as the user included) - exact names (the tests
      use the generated `Roles`, `vela models --roles`). Never assumed, even from the project context (it only
      proposes the first option); no default covers it, and a "defaults for the rest" answer does not answer a
-     question not yet asked. Three questions, each its own:
+     question not yet asked. The org's roles unreadable (`vela models --roles` denied or failing): say so in the
+     question and propose the story's words as the first option. Three questions, each its own:
      - which roles the allowed users hold;
      - which roles the refused users hold (the refusal tests run with them);
      - who writes these rows with no person behind it (integrations, imports, application users, flows): same

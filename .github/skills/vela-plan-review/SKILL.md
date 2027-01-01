@@ -23,6 +23,10 @@ before a wasted build. It is **advisory**: flag unresolved assumptions and conti
 
 Announce: `Using vela-plan-review to grill the plan`.
 
+**Questions to the human come from `vela-grill`, never from this skill.** The branches below are your self-grill.
+Before you write any question for the human, load `vela-grill` and draft every question from it (its must-ask
+branches, a proposed answer each); a question drafted before it is loaded is discarded, not sent.
+
 0. **Is code the right tool?** Who may create, read, update or delete a table's rows is the **security roles**
    (their privileges and access levels), not a plugin. Such a story gets **no plugin**: ask the human which roles
    are concerned, read their current privileges (`vela models --roles`), record the role changes to make in the Canvas (`status: blocked`,
@@ -144,10 +148,13 @@ Announce: `Using vela-plan-review to grill the plan`.
 - "The story is clear enough." → Grill it anyway; a paragraph is cheaper than building the wrong thing.
 - "I'll figure out images/filtering while coding." → Decide now; they change the registration and the
   scaffold.
+- "The branches are all here, I can ask from them." → They are the self-grill: the must-ask questions and their
+  proposals (roles asked three ways, the base value first) are in `vela-grill`. Load it first.
 
 ## Red flags
 
 - Any grilling branch left unanswered and not recorded as an assumption or open question.
+- A question sent to the human before `vela-grill` was loaded.
 - Proceeding without a Vela Canvas, or one whose Approach/Structure leave Sync-vs-Async or reuse-vs-new
   undecided.
 
