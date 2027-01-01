@@ -20,8 +20,8 @@ as Dataverse does: filters, images, ranks, cascades and async steps. See [Testin
 1. Fills the test class `vela add test` generates, then writes one test per acceptance case.
 2. Runs them and sees them **fail** for the right reason before any logic exists. The failing tests are committed
    alone, so the order is visible in git.
-3. After implementation, runs the full suite with the runner for the OS: `dotnet test` on Windows, Mono with the
-   xUnit console runner and `-parallel none` on macOS and Linux.
+3. After implementation, runs the full suite with `dotnet test`, on any OS (a test project from an earlier
+   `vela init` needs Mono on macOS and Linux).
 
 ### Coverage
 

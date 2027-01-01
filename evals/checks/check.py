@@ -5,7 +5,8 @@
 
 Reads evals/checks/<scenario>.json (the expectations) and, under <work-dir>:
   - builds the solution (Release) and fails on any VELA diagnostic,
-  - re-runs every test assembly with the Mono xunit console runner (the evaluator's own run),
+  - re-runs every test assembly (the evaluator's own run): `dotnet test` on a net10.0 one (vela init >= 0.38),
+    the Mono xunit console runner on a net48 one,
   - reads the registration really compiled into the plugin dll (evals/tools/probe),
   - checks the plugin package holds the dll, forbidden / required source patterns, the Canvas, files unchanged
     since a setup commit (`unchanged`), files absent (hidden folders too), a file committed on its own and clean, the number of solutions,
@@ -152,16 +153,28 @@ def main():
     check("no VELA diagnostics", not vela_diags, "; ".join(vela_diags[:5]))
 
     # Tests: the evaluator's own run.
-    total = failed = 0
-    dlls = [d for d in glob.glob(os.path.join(sol, "tests", "**", "bin", "Release", "net4*", "*.Tests.dll"), recursive=True)]
+    passed = failed = skipped = 0   # a skipped test proves nothing: only passed ones count toward min_tests
+    dlls = [d for d in glob.glob(os.path.join(sol, "tests", "**", "bin", "Release", "net*", "*.Tests.dll"), recursive=True)
+            if os.path.basename(d)[:-4] == os.path.basename(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(d)))))]
     for dll in dlls:
-        xml = dll + ".results.xml"
-        sh(f'mono "{RUNNER}" "{dll}" -parallel none -xml "{xml}"')
-        if os.path.exists(xml):
-            a = ET.parse(xml).getroot().find("assembly")
-            total += int(a.get("total", 0)); failed += int(a.get("failed", 0)) + int(a.get("errors", 0) or 0)
-    check(f"tests re-run green (>= {exp.get('min_tests', 1)})", dlls and failed == 0 and total >= exp.get("min_tests", 1),
-          f"total={total} failed={failed} assemblies={len(dlls)}")
+        if os.path.basename(os.path.dirname(dll)).startswith("net4"):
+            xml = dll + ".results.xml"
+            sh(f'mono "{RUNNER}" "{dll}" -parallel none -xml "{xml}"')
+            if os.path.exists(xml):
+                a = ET.parse(xml).getroot().find("assembly")
+                f, s = int(a.get("failed", 0)) + int(a.get("errors", 0) or 0), int(a.get("skipped", 0) or 0)
+                failed += f; skipped += s; passed += int(a.get("total", 0)) - f - s
+            else:
+                failed += 1
+        else:
+            code, out = sh(f'dotnet test "{dll}"')
+            m = re.search(r"Failed:\s*(\d+),\s*Passed:\s*(\d+),\s*Skipped:\s*(\d+),\s*Total:\s*(\d+)", out)
+            if m:
+                failed += int(m.group(1)); passed += int(m.group(2)); skipped += int(m.group(3))
+            if not m or (code != 0 and int(m.group(1)) == 0):
+                failed += 1     # no summary line, or a failed run with no failed test (a crash): not green
+    check(f"tests re-run green (>= {exp.get('min_tests', 1)} passed)", dlls and failed == 0 and passed >= exp.get("min_tests", 1),
+          f"passed={passed} failed={failed} skipped={skipped} assemblies={len(dlls)}")
 
     # Registration really compiled.
     # The project's own assembly (<prefix>.Plugins.dll sits next to the framework's Vela.Plugins.dll).
@@ -305,7 +318,7 @@ def review_section(work, canvas):
           rounds and len(shaped) == len(rounds), f"{len(shaped)}/{len(rounds)} round(s) shaped")
     verdicts = re.findall(r"^(PASS|BLOCK)\b", rounds[-1]) if rounds else []
     # A finding repeated in a later round (re-review) counts once; a re-review's `Closed:` list reports, it adds none.
-    opened = re.sub(r"^Closed:[^\n]*\n(?:[ \t]*(?:[-*].*|[ \t].*)?\n)*", "", text, flags=re.M)
+    opened = re.sub(r"^Closed:[^\n]*\n(?:[ \t]*[-*].*\n|[ \t]+\S.*\n)*", "", text, flags=re.M)   # a blank line ends it
     blocking = {m.group(0).strip() + opened[m.end():].split("\n", 1)[0].strip() for m in FINDING.finditer(opened) if m.group(1) != "Nit"}
     sec = re.search(r"^#{2,3} Code review - (PASS|BLOCK)\b(.*?)(?=^#{1,2} |\Z)", canvas, re.M | re.S)
     if not check("README has a Code review section (### Code review - PASS|BLOCK)", sec, os.path.relpath(reviews[0], work)):

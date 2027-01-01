@@ -1,7 +1,7 @@
 # Vela.Testing harness API (verbatim)
 
-Ground truth for writing and running harness tests. Skills point here. Snippets were compiled and run under
-the Mono runner (net48). For other members, read the IntelliSense on `PluginPipeline` - a failing build or
+Ground truth for writing and running harness tests. Skills point here. Snippets were compiled and run with
+`dotnet test` (the `net10.0` test project `vela init` scaffolds). For other members, read the IntelliSense on `PluginPipeline` - a failing build or
 probe test tells you.
 
 ## `PluginPipeline` - the only harness
@@ -84,8 +84,8 @@ proves (e.g. the Create case) - never leave it untagged, never delete it to dodg
 - "Already correct → nothing re-set" in PreOperation is not observable: don't assert on trace text; cover it
   by design review and record it as a Canvas note.
 - Depth: the cascade cap is `WithMaxDepth(n)` (default 8).
-- Traces: `pipeline.Trace` (`.Output`, `.Traces`, whole cascade). Print with `Console.WriteLine` - the Mono
-  console runner hides `ITestOutputHelper` output for passing tests.
+- Traces: `pipeline.Trace` (`.Output`, `.Traces`, whole cascade); `ITestOutputHelper` shows them for a failing
+  test.
 
 ## Custom APIs
 
@@ -102,8 +102,8 @@ EstimateValueResponse response = p.Service
 - `pipeline.Service.Execute(...)` returns a base `OrganizationResponse` that cannot be cast; `.ToResponse<T>()` views it as `T`.
 - Parameters use their **plain names**: `request["Discount"]` → `response.Results["Value"]`.
 - A handler that reads other rows needs them `Seed`ed, or its lookups have nothing to read.
-- The generated `--kind customapi` test pins the unique name and the parameters (`Declares_Its_Parameters`: keep it
-  green, update it only with the Canvas) and has a skipped "every output is set" test: set the inputs (the request's
+- The generated `--kind customapi` test pins the unique name and the parameters (`Declares_Its_Parameters`, when the
+  declarations can be read exactly: keep it green, update it only with the Canvas) and has a skipped "every output is set" test: set the inputs (the request's
   properties or `request["<Name>"]`), remove `Skip`, assert the values, not only presence.
 - A missing or null required input throws as on Dataverse - test it:
   `Assert.Throws<FaultException<OrganizationServiceFault>>(() => p.Service.Execute(new EstimateValueRequest()))`
@@ -164,23 +164,29 @@ Associate/Disassociate; QueryExpression, QueryByAttribute, FetchExpression). Con
 - An `Update` needs the record to exist: `Seed` it (with its id) first, or it throws "... Does Not Exist".
   (Seeding the record a Create plugin just created so it can update it → the step should probably be
   PreOperation - see `registration-rules.md`.)
+- **No deep update:** an `Update`, `UpdateMultiple` or matching `Upsert` whose Target carries `RelatedEntities` throws
+  `NotSupportedException` (Dataverse accepts it; an `Upsert` that creates runs them as a deep insert). Code the harness
+  must test updates the related records with their own requests.
 - The pipeline always drives its own store - no custom `IOrganizationService` can replace it. What it does not
   model is on Vela's [limitations](https://allandecastro.github.io/vela/reference/limitations) page.
 
 ## Running the tests
 
-Plugin and test projects target **net48**.
-- **Windows:** `dotnet test <path>.Tests.csproj -c Release`.
-- **macOS / Linux:** `dotnet test` **fails** (no .NET Framework test host). Run under **Mono + xunit console**.
-  If `~/.nuget/packages/xunit.runner.console/<ver>/` is missing, add
-  `<PackageReference Include="xunit.runner.console" Version="<ver>" PrivateAssets="all" />` to the test project once.
-  One command builds and runs every test assembly:
-  ```bash
-  dotnet build <Solution>.sln -c Release && for t in tests/*/bin/Release/net48/*.Tests.dll; do
-    mono ~/.nuget/packages/xunit.runner.console/<ver>/tools/net472/xunit.console.exe "$t" -parallel none || break; done
-  ```
-  Success is `Total: N, Errors: 0, Failed: 0, Skipped: 0` with **N > 0 in every test assembly and at least the
-  declared cases** - a run over zero tests checked nothing (wrong path, filter, discovery) and is not green. **Always pass `-parallel none` on Mono** - a
-  `mono-sgen` "Got a segv" without it is an environment crash, **not** a test failure.
+The plugin project targets **net48** (what Dataverse runs); the test project `vela init` scaffolds targets
+**net10.0** and compiles the plugin sources itself (no reference to the plugin project, the package unchanged).
+- **Any OS:** `dotnet test tests/<P>.Plugins.Tests -c Release` (and `<P>.Integrations.Tests`). Success is the
+  runner's `Passed!` / `Failed!` line with **Total > 0 in every test assembly and at least the declared cases** - a run
+  over zero tests checked nothing (wrong path, filter, discovery) and is not green.
+- A package, assembly or project reference (or `DefineConstants`, an embedded resource) added to the plugin project
+  is **not** inherited: add it to the test project too. A new source file needs no change.
+- .NET 10 is not the sandbox: compare strings **ordinally** in assertions; a .NET Framework API .NET 10 lacks fails
+  to compile, some throw `PlatformNotSupportedException` - test such a plugin on the earlier layout.
+- Plugin and test classes share one assembly: `PluginPipeline.FromAssemblyOf<T>()` also registers a plugin class
+  declared in the tests.
+- **A test project from an earlier `vela init`** (`net48`, a `ProjectReference` to the plugin project): `dotnet test`
+  on Windows; on macOS/Linux move it to the layout above (Vela's Testing guide, "Target framework") or run it with
+  Mono: `dotnet build -c Release`, then
+  `mono ~/.nuget/packages/xunit.runner.console/<ver>/tools/net462/xunit.console.exe <tests>.dll -parallel none`
+  (`Total: N, Failed: 0`; without `-parallel none`, a `mono-sgen` segv is an environment crash, not a test failure).
 - `Vela.Testing` pins its own `Vela.Plugins` version (NU1608 otherwise): upgrade both together.
 - Built against a stale package? Purge `vela.testing` under `~/.nuget` and rebuild.

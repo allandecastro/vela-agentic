@@ -243,7 +243,7 @@ public sealed class RecalcAccountRequest : CustomApiRequest
     public decimal Factor { get => Get<decimal>(); set => Set(value); }
     public string Note { get => Get<string>(); set => Set(value); }
 }
-// Without --in/--out the scaffold seeds a placeholder response `Result` property - rename or replace it.
+// A --function with no --out gets a placeholder response `Result` property - rename or replace it.
 ```
 
 - The bound scaffold registers `.AllowedCustomProcessingSteps(SyncAndAsync)`: set `None` unless others must hook

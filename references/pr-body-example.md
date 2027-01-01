@@ -57,14 +57,14 @@ The user sees (rule `ACC-001`):
 - **Agent (assumption):** the role is recognised by its generated template id, so business-unit copies match.
 
 > [!IMPORTANT]
-> **Deploy (a human, once reviewed):** `vela apply -p artifacts/zava_zava.Plugins.1.0.0.nupkg --expect-sha256 <package_sha256>
+> **Deploy (a human, once reviewed):** `vela apply -p artifacts/zava_zava.Plugins.1.0.0.nupkg --expect-sha256 3f9a1c0e7b52d4a86e1f0c9b2a7d5e34c8b61f09a2d7e5c3b4f8a1e6d2c9b07a
 > --solution ZavaSales --url https://contoso-dev.crm.dynamics.com` - it refuses any package but the previewed one.
 > Rollback is manual: unregister the two steps.
 
 <details><summary>Evidence</summary>
 
 - RED at `3595046`: 10 tests, 4 failed as expected (C1 ×2, C4 ×2).
-- GREEN: Mono xUnit 2.9.3, 10 passed, 0 failed. Build Release: 0 warnings, 0 errors, 0 VELA00x.
+- GREEN: `dotnet test`, 10 passed, 0 failed. Build Release: 0 warnings, 0 errors, 0 VELA00x.
 - `vela plan ... --detailed-exitcode`: exit 8 (changes pending, no diagnostic), the two steps above. Package SHA-256 `cfdf89...4f34`.
 
 </details>

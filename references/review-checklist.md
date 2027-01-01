@@ -17,7 +17,10 @@ When a finding is both drift and "misbehaves on a live org", the higher wins: **
 - **Code instead of security roles:** a plugin that only enforces who may create, read, update or delete rows (a
   role check with no condition on values or other rows) - **Required**: the roles' privileges do it.
 - Every acceptance case is implemented and has a passing test (an isolated reviewer has no shell: the
-  dispatcher pastes the runner summary with the diff).
+  dispatcher pastes the runner summary with the diff). The one exception: a case whose behaviour the harness does
+  not simulate - the gap named on Vela's limitations page, recorded in the Canvas as unverified, with its org check
+  at the Gate (`vela-plugin-testing`) - is not a missing test; the review lists it. A gap not on that page, or a case
+  the harness can drive, untested - **Required**.
 - **RED evidence:** the Run trace shows tests failing for the right reason, then passing; each case has a
   test that would fail if the behaviour broke (not one that passes regardless, e.g. a "same value"
   case asserting only the unchanged value, not that the step ran). An acceptance clause no test can falsify (e.g. "exactly one write" while the
@@ -89,7 +92,8 @@ if the pasted build output is clean they hold - don't re-litigate; a suppressed 
   throws `InvalidPluginExecutionException` (not an error output); every Canvas request/response property
   is mapped in `.Request(...)` / `.Response(...)` (unmapped = silently not registered). A dotted parameter
   name or a Function without a response property fails at definition build (harness / `vela plan`) -
-  **Required**, not Critical.
+  **Required**, not Critical. A TODO left in the description (callers and AI agents read it), or a bound API keeping
+  the scaffold's `AllowedCustomProcessingSteps(SyncAndAsync)` with no Canvas decision for it - **Required**.
 - **Models:** typed properties, not magic strings; a hand-added/edited property in `Models/Generated` -
   **Required** (regenerate); a committed `*.generated.cs` - **Required**. Prefer typed
   `target.Contains(e => e.X)` (tells "not sent" from "cleared"). Logical-name strings
@@ -132,7 +136,9 @@ if the pasted build output is clean they hold - don't re-litigate; a suppressed 
 - **Platform services** (the Canvas records the choices): a user-facing message hard-coded when the project
   localizes, or missing one of the project's languages - **Required**; a message source assumed, not asked -
   an open item at the Gate; message texts or a source defined inside a plugin instead of the assembly's shared place
-  (`IServiceRegistrar`) - **Required**; an environment-specific value (URL, threshold, id) as a constant - **Required**;
+  (`IServiceRegistrar`) - **Required**; a value that differs per environment (a URL, an id, or a limit the Canvas decides is set per environment) as a
+  constant - **Required**; a business limit the human fixed (the Canvas records it) is a constant - no finding, and one
+  still asked is an open question at the Gate, not a finding;
   data read as the calling user put in the shared cache - **Critical** (it leaks across users).
 - **Security (rights):** behaviour that depends on the user's rights - a read or write of another table as the
   user included - with no `WithSecurity` test - **Required** (the harness faults a denied read:

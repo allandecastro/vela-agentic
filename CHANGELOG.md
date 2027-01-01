@@ -32,6 +32,12 @@ All notable changes to Vela Agentic are documented here. The format is based on
 
 ### Changed
 
+- **Vela CLI 0.38.0 / framework 0.50.0 (#274, #190).** Tests run with `dotnet test` on any OS: the test project
+  `vela init` scaffolds targets `net10.0` and compiles the plugin sources (a reference added to the plugin project goes
+  to the test project too; strings compared ordinally; a .NET Framework-only API is tested on the earlier layout).
+  Mono is only for a test project from an earlier `vela init` on macOS/Linux. The eval checks and `mutate` run both
+  layouts.
+
 - The Build Report has no `applied` status and no `apply:` field any more (#206): `awaiting-apply` is the story
   file's last state, nobody edits it after a deployment. The deployment is recorded where it runs (the `vela apply`
   output, a pipeline run) and in the org (`vela inspect`); `package_sha256` links them.

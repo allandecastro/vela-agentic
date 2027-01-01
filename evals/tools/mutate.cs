@@ -45,23 +45,35 @@ if (slnFile == null) { Console.WriteLine($"mutate: no .sln in {sol}"); return 2;
     return (p.ExitCode, o + err.Result);
 }
 
-string? runner = OperatingSystem.IsWindows() ? null : Directory
-    .GetDirectories(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".nuget", "packages", "xunit.runner.console"))
+// The xUnit console runner, only for a net48 test assembly off Windows (absent on a machine with net10.0 tests only).
+string consoleDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".nuget", "packages", "xunit.runner.console");
+string? runner = OperatingSystem.IsWindows() || !Directory.Exists(consoleDir) ? null : Directory.GetDirectories(consoleDir)
     .OrderByDescending(d => d).Select(d => Path.Combine(d, "tools", "net472", "xunit.console.exe")).FirstOrDefault(File.Exists);
 
 bool Build() => Run("dotnet", "build", slnFile, "-c", "Release", "--no-restore", "-v", "q", "-nologo").code == 0;
 
-// true = every test passed
+// true = every test passed and at least one ran in each assembly (an exit 0 over no test, or only skipped ones,
+// proves nothing). A net10.0 test assembly (vela init >= 0.38) runs with `dotnet test`; a net48 one with Mono off
+// Windows.
 bool Tests()
 {
-    if (runner == null) return Run("dotnet", "test", slnFile, "-c", "Release", "--no-build", "-v", "q", "-nologo").code == 0;
     var dlls = Directory.GetFiles(Path.Combine(sol, "tests"), "*.Tests.dll", SearchOption.AllDirectories)
         .Where(d => d.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}Release{Path.DirectorySeparatorChar}")
                     && Path.GetFileNameWithoutExtension(d) == Path.GetFileName(Path.GetDirectoryName(Path.GetDirectoryName(Path.GetDirectoryName(Path.GetDirectoryName(d))))))
         .ToList();
     if (dlls.Count == 0) return false;
     foreach (var dll in dlls)
-        if (Run("mono", runner, dll, "-parallel", "none").code != 0) return false;
+    {
+        bool net48 = Path.GetFileName(Path.GetDirectoryName(dll)!).StartsWith("net4");
+        var r = net48 && !OperatingSystem.IsWindows()
+            ? (runner == null ? (1, "mutate: no xunit.runner.console for a net48 test assembly") : Run("mono", runner, dll, "-parallel", "none"))
+            : Run("dotnet", "test", dll);
+        if (r.Item1 != 0) return false;
+        var m = System.Text.RegularExpressions.Regex.Match(r.Item2, net48 && !OperatingSystem.IsWindows()
+            ? @"Total: (?<t>\d+), Errors: \d+, Failed: \d+, Skipped: (?<s>\d+)"
+            : @"Skipped:\s*(?<s>\d+),\s*Total:\s*(?<t>\d+)");
+        if (!m.Success || int.Parse(m.Groups["t"].Value) - int.Parse(m.Groups["s"].Value) <= 0) return false;
+    }
     return true;
 }
 
