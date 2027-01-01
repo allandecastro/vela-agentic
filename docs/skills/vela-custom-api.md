@@ -25,7 +25,8 @@ It runs the same [build loop](../build-loop.md), with these decisions recorded i
 - **Errors:** which invalid inputs fail, and with which message.
 - **Exposure:** private or not, the privilege callers need, whether others may add steps on it.
 
-It scaffolds with `vela add customapi <Name> --prefix <publisherPrefix>`, writes a test that pins the definition (a
+It scaffolds with `vela add customapi <Name> --prefix <publisherPrefix>`, declaring the contract from the Canvas
+(`--description`, each parameter with `--in` / `--out`), writes a test that pins the definition (a
 flow breaks when it changes) and one per acceptance case, including invalid inputs, then implements to green. See
 [Write a Custom API](../../guides/custom-apis.md) and
 [Custom APIs](https://learn.microsoft.com/power-apps/developer/data-platform/custom-api) on Microsoft Learn.

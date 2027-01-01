@@ -23,11 +23,13 @@ human; platform facts are the agent's. In rough order:
 - **Trigger:** which message and columns, and whether other events reach the same outcome.
 - **Timing:** Sync (blocks the user, rolls back together) or Async (never blocks, fails on its own).
 - **Data:** exact values, defaults and edge cases; for a rule that refuses a value on Update, whether a value
-  re-sent unchanged or lowered is refused too; for a limit on an amount, the base-currency value is proposed first,
-  so a currency change cannot bypass it.
-- **Security context and roles:** the calling user or elevated, and the exact role names when behaviour depends on
-  rights, and whether integrations, imports and application users are exempt.
-- **Messages the user sees:** languages and where the texts live.
+  re-sent unchanged or lowered is refused too; for a limit on an amount, the base-currency value is proposed first
+  (the currency from `vela env show`), so a currency change cannot bypass it; a limit the same everywhere or set per
+  environment.
+- **Security context and roles:** the calling user or elevated; when behaviour depends on rights, three separate
+  questions: the roles of the allowed users, the roles of the refused users, and whether integrations, imports and
+  application users are exempt.
+- **Messages the user sees:** languages (the provisioned ones `vela env show` lists) and where the texts live.
 - **Target solution:** when `PROJECT.md` does not give it.
 
 It stops once every branch that changes the registration or the acceptance cases is resolved, then hands back to

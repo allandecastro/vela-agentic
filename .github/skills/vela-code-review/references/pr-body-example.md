@@ -59,7 +59,7 @@ The user sees (rule `ACC-001`):
 - **Agent (assumption):** the role is recognised by its generated template id, so business-unit copies match.
 
 > [!IMPORTANT]
-> **Deploy (a human, once reviewed):** `vela apply -p artifacts/zava_zava.Plugins.1.0.0.nupkg --expect-sha256 <package_sha256>
+> **Deploy (a human, once reviewed):** `vela apply -p artifacts/zava_zava.Plugins.1.0.0.nupkg --expect-sha256 3f9a1c0e7b52d4a86e1f0c9b2a7d5e34c8b61f09a2d7e5c3b4f8a1e6d2c9b07a
 > --solution ZavaSales --url https://contoso-dev.crm.dynamics.com` - it refuses any package but the previewed one.
 > Rollback is manual: unregister the two steps.
 

@@ -317,7 +317,7 @@ def review_section(work, canvas):
           rounds and len(shaped) == len(rounds), f"{len(shaped)}/{len(rounds)} round(s) shaped")
     verdicts = re.findall(r"^(PASS|BLOCK)\b", rounds[-1]) if rounds else []
     # A finding repeated in a later round (re-review) counts once; a re-review's `Closed:` list reports, it adds none.
-    opened = re.sub(r"^Closed:[^\n]*\n(?:[ \t]*(?:[-*].*|[ \t].*)?\n)*", "", text, flags=re.M)
+    opened = re.sub(r"^Closed:[^\n]*\n(?:[ \t]*[-*].*\n|[ \t]+\S.*\n)*", "", text, flags=re.M)   # a blank line ends it
     blocking = {m.group(0).strip() + opened[m.end():].split("\n", 1)[0].strip() for m in FINDING.finditer(opened) if m.group(1) != "Nit"}
     sec = re.search(r"^#{2,3} Code review - (PASS|BLOCK)\b(.*?)(?=^#{1,2} |\Z)", canvas, re.M | re.S)
     if not check("README has a Code review section (### Code review - PASS|BLOCK)", sec, os.path.relpath(reviews[0], work)):

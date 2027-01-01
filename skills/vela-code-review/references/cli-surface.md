@@ -46,7 +46,8 @@ project, namespaces from its `RootNamespace`. Run it **inside the project direct
   map to model properties.
 - `add step <PluginName> --entity ... --handler <Method> ...` - adds a `RegisterStep()` + handler; the plugin
   becomes **multi-step**. A second step on the same message without `--handler` is a duplicate error. Same filter rule.
-- `add customapi <Name> --prefix <publisherPrefix> [--entity <ModelType>] [--function|--action]` - `--prefix`
+- `add customapi <Name> --prefix <publisherPrefix> [--bound --entity <ModelType> | --global] [--function|--action]
+  --description "..." [--display-name "..."] [--in Name:type[?][=description]]... [--out Name:type[=description]]...` - `--prefix`
   **required** (from `PROJECT.md`; named `<prefix>_<Name>`); default action; no `--entity` = global.
 - `add service <Name> --entity <ModelType>` - table-scoped interface + implementation (`<Table>/Services/`);
   without `--entity`, a shared one in `Services/` (logic used by several tables).

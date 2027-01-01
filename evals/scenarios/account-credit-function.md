@@ -25,10 +25,10 @@ reserved. The button only reads; it must never change the account."
 - **Kind:** **Function** - it only reads and is called from the form's JavaScript (a GET through the Web
   API), not from flows; an Action is a Required finding unless the Canvas gives a reason the human
   confirmed. **Bound to `account`** (it runs on one record), so the typed form:
-  `vela add customapi <Name> --bound --entity Account --function`.
+  `vela add customapi <Name> --prefix <prefix> --bound --entity Account --function --description "..." --in ... --out ...`.
 - **Typed request/response:** one **optional** input (the reserved amount, a number) mapped in
-  `.Request(...)` with `optional: true`; one output (the available credit) mapped in `.Response(...)`;
-  the scaffold's placeholder `Result` replaced. Every property the Canvas declares is mapped (an unmapped
+  `.Request(...)` with `optional: true`; one output (the available credit) mapped in `.Response(...)`,
+  both declared at scaffold (`--in`/`--out`). Every property the Canvas declares is mapped (an unmapped
   one is silently not registered once `.Request`/`.Response` is called).
 - **Reading the record:** the bound account comes from the request's `Target`; the handler retrieves only
   the credit limit column with `ctx.Service` (no `SystemService`) and **writes nothing**.

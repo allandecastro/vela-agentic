@@ -48,7 +48,7 @@ A gap in Vela is reported to Vela, not worked around in the skills.
 - Edit generated files, such as the models under `Models/Generated/`.
 - Change the business rules in `docs/rules/` during the build. A failing regression test means the code is wrong.
 - Guess a solution name, a publisher prefix or a security role. It reads them or asks.
-- Add AI attribution to commits or pull requests.
+- Add AI attribution to commits or pull requests, unless your `PROJECT.md` Conventions line asks for it.
 
 ## Status
 

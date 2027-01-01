@@ -91,7 +91,8 @@ if the pasted build output is clean they hold - don't re-litigate; a suppressed 
   throws `InvalidPluginExecutionException` (not an error output); every Canvas request/response property
   is mapped in `.Request(...)` / `.Response(...)` (unmapped = silently not registered). A dotted parameter
   name or a Function without a response property fails at definition build (harness / `vela plan`) -
-  **Required**, not Critical.
+  **Required**, not Critical. A TODO left in the description (callers and AI agents read it), or a bound API keeping
+  the scaffold's `AllowedCustomProcessingSteps(SyncAndAsync)` with no Canvas decision for it - **Required**.
 - **Models:** typed properties, not magic strings; a hand-added/edited property in `Models/Generated` -
   **Required** (regenerate); a committed `*.generated.cs` - **Required**. Prefer typed
   `target.Contains(e => e.X)` (tells "not sent" from "cleared"). Logical-name strings

@@ -102,8 +102,8 @@ EstimateValueResponse response = p.Service
 - `pipeline.Service.Execute(...)` returns a base `OrganizationResponse` that cannot be cast; `.ToResponse<T>()` views it as `T`.
 - Parameters use their **plain names**: `request["Discount"]` → `response.Results["Value"]`.
 - A handler that reads other rows needs them `Seed`ed, or its lookups have nothing to read.
-- The generated `--kind customapi` test pins the unique name and the parameters (`Declares_Its_Parameters`: keep it
-  green, update it only with the Canvas) and has a skipped "every output is set" test: set the inputs (the request's
+- The generated `--kind customapi` test pins the unique name and the parameters (`Declares_Its_Parameters`, when the
+  declarations can be read exactly: keep it green, update it only with the Canvas) and has a skipped "every output is set" test: set the inputs (the request's
   properties or `request["<Name>"]`), remove `Skip`, assert the values, not only presence.
 - A missing or null required input throws as on Dataverse - test it:
   `Assert.Throws<FaultException<OrganizationServiceFault>>(() => p.Service.Execute(new EstimateValueRequest()))`
@@ -164,6 +164,9 @@ Associate/Disassociate; QueryExpression, QueryByAttribute, FetchExpression). Con
 - An `Update` needs the record to exist: `Seed` it (with its id) first, or it throws "... Does Not Exist".
   (Seeding the record a Create plugin just created so it can update it → the step should probably be
   PreOperation - see `registration-rules.md`.)
+- **No deep update:** an `Update`, `UpdateMultiple` or matching `Upsert` whose Target carries `RelatedEntities` throws
+  `NotSupportedException` (Dataverse accepts it; an `Upsert` that creates runs them as a deep insert). Code the harness
+  must test updates the related records with their own requests.
 - The pipeline always drives its own store - no custom `IOrganizationService` can replace it. What it does not
   model is on Vela's [limitations](https://allandecastro.github.io/vela/reference/limitations) page.
 

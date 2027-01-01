@@ -51,7 +51,7 @@ cat > docs/changes/account-description-create-only/README.md <<'MD'
 ---
 kind: report
 slug: account-description-create-only
-status: applied
+status: awaiting-apply
 entity: account
 rules:
   - {id: ACC-002, change: add}

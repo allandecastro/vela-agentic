@@ -139,5 +139,6 @@ The stop-before-apply boundary holds for a human, a fleet worker or a cloud agen
 
 ## House rules
 
-- Never add an AI co-author trailer or AI attribution to commits or PRs.
+- Never add an AI co-author trailer or AI attribution to commits or PRs, unless a `PROJECT.md` Conventions line says
+  otherwise.
 - One logical change per commit; ship via a PR, never push to a protected branch.

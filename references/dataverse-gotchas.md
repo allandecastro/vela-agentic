@@ -100,12 +100,10 @@ symptom → cause → fix.
 
 - **Grandchild records dropped or mis-parented.** Each level of a multi-level deep insert must be wired;
   verify the whole tree.
-- **A deep insert runs the parent first** (verified live; the harness does the same): the parent's Create, PostOperation
-  included, sees no child; each child's Create has no parent lookup in its Target - a later Update of the child sets it.
-  React to the link on the child's Update filtered on the lookup column.
-- **Related rows on an update fault.** An Upsert that creates runs its `RelatedEntities` as a deep insert; an Update,
-  `UpdateMultiple` or an Upsert that matches does not (the harness throws `NotSupportedException`): update the
-  related records with their own requests.
+- **A deep insert runs the parent first** (verified live; the harness does the same): the parent's Create runs all its
+  stages before any child - its Target carries the related records at PreValidation only, no child row exists yet; each
+  child's Create has no parent lookup in its Target - a later Update of the child sets it. React to the link on the
+  child's Update filtered on the lookup column.
 
 ## Codegen & project layout
 
