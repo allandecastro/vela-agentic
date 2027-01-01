@@ -153,7 +153,7 @@ def main():
     check("no VELA diagnostics", not vela_diags, "; ".join(vela_diags[:5]))
 
     # Tests: the evaluator's own run.
-    total = failed = 0
+    passed = failed = skipped = 0   # a skipped test proves nothing: only passed ones count toward min_tests
     dlls = [d for d in glob.glob(os.path.join(sol, "tests", "**", "bin", "Release", "net*", "*.Tests.dll"), recursive=True)
             if os.path.basename(d)[:-4] == os.path.basename(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(d)))))]
     for dll in dlls:
@@ -162,18 +162,19 @@ def main():
             sh(f'mono "{RUNNER}" "{dll}" -parallel none -xml "{xml}"')
             if os.path.exists(xml):
                 a = ET.parse(xml).getroot().find("assembly")
-                total += int(a.get("total", 0)); failed += int(a.get("failed", 0)) + int(a.get("errors", 0) or 0)
+                f, s = int(a.get("failed", 0)) + int(a.get("errors", 0) or 0), int(a.get("skipped", 0) or 0)
+                failed += f; skipped += s; passed += int(a.get("total", 0)) - f - s
             else:
                 failed += 1
         else:
             code, out = sh(f'dotnet test "{dll}"')
             m = re.search(r"Failed:\s*(\d+),\s*Passed:\s*(\d+),\s*Skipped:\s*(\d+),\s*Total:\s*(\d+)", out)
             if m:
-                total += int(m.group(4)); failed += int(m.group(1))
+                failed += int(m.group(1)); passed += int(m.group(2)); skipped += int(m.group(3))
             if not m or (code != 0 and int(m.group(1)) == 0):
                 failed += 1     # no summary line, or a failed run with no failed test (a crash): not green
-    check(f"tests re-run green (>= {exp.get('min_tests', 1)})", dlls and failed == 0 and total >= exp.get("min_tests", 1),
-          f"total={total} failed={failed} assemblies={len(dlls)}")
+    check(f"tests re-run green (>= {exp.get('min_tests', 1)} passed)", dlls and failed == 0 and passed >= exp.get("min_tests", 1),
+          f"passed={passed} failed={failed} skipped={skipped} assemblies={len(dlls)}")
 
     # Registration really compiled.
     # The project's own assembly (<prefix>.Plugins.dll sits next to the framework's Vela.Plugins.dll).
