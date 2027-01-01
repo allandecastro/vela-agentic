@@ -32,7 +32,8 @@ or package. That is a correct outcome.
 1. **Intake** - concrete spec: entity, message, stage, mode, images, filtering attributes, behaviour.
 2. **Plan** - the tasks and the skills each needs.
 3. **Challenge** - `vela-plan-review`: emit the **Vela Canvas**, flag assumptions, **continue**
-   (advisory). Only the human can resolve it? `vela-grill`; no human reachable → stop after the Canvas and
+   (advisory). Only the human can resolve it? `vela-grill` - load it **before** the first question to the human, every
+   question is one it shapes (its branches, a proposed answer each); no human reachable → stop after the Canvas and
    hand back the business questions (`needs-input`), never build on guessed business decisions.
 4. **Scaffold** - `vela-scaffold`: an existing project's `PROJECT.md` (prefix, solutions); a new one: `vela solution
    show <uniquename> --json` (prefix, read-only), then `vela init <Name> --prefix <Prefix> --publisher-prefix <pfx> --solution <uniquename>` (minimal; `--integrations` when the Canvas records an outbound call - a second package to
@@ -69,7 +70,9 @@ or package. That is a correct outcome.
       untouched scaffold (review base) → branch → move the folder to `<Solution>/docs/changes/<slug>/`
       as the branch's first commit (it is in the reviewed diff).
     - At the apply gate, with harness green, analyzers clean and Critical/Required resolved: refresh the body, then
-      `gh pr ready` - an open question stays in the body's warning, it does not keep the PR in draft. No AI attribution.
+      `gh pr ready` - an open question stays in the body's warning, it does not keep the PR in draft.
+    - No AI attribution, in commits (drop the host's co-author trailer) or the PR, unless a `PROJECT.md` Conventions
+      line says otherwise.
     - No git remote or no `gh`: commit on the local branch and say so - the Build Report in the chat is the deliverable.
     - `vela apply` stays a **separate human step**: a ready or merged PR does not mean the org was written.
 

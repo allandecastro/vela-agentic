@@ -92,11 +92,11 @@ proves (e.g. the Create case) - never leave it untagged, never delete it to dodg
 ## Custom APIs
 
 Send the request through the pipeline: the typed request, or `new OrganizationRequest("<uniquename>") { ["Input"] = value }`
-(global/message-only); a bound API's request carries `request["Target"]`. Read the outputs from
-`response.Results["<Name>"]`, or typed:
+(global/message-only); a bound API's request carries `request["Target"]`. Read a typed API's outputs typed
+(`response.Results["<Name>"]` only for the untyped global form):
 ```csharp
 // using Vela.Context; for ToResponse
-var p = PluginPipeline.Empty().Register<EstimateValueApi>();
+var p = PluginPipeline.Empty().Register<EstimateValueCustomApi>();
 EstimateValueResponse response = p.Service
     .Execute(new EstimateValueRequest { AccountId = accountId, Discount = 100m })
     .ToResponse<EstimateValueResponse>();
@@ -104,9 +104,10 @@ EstimateValueResponse response = p.Service
 - `pipeline.Service.Execute(...)` returns a base `OrganizationResponse` that cannot be cast; `.ToResponse<T>()` views it as `T`.
 - Parameters use their **plain names**: `request["Discount"]` → `response.Results["Value"]`.
 - A handler that reads other rows needs them `Seed`ed, or its lookups have nothing to read.
-- The generated `--kind customapi` test has a skipped "every output is set" test: set the inputs (the request's
+- The generated `--kind customapi` test pins the unique name and the parameters (`Declares_Its_Parameters`: keep it
+  green, update it only with the Canvas) and has a skipped "every output is set" test: set the inputs (the request's
   properties or `request["<Name>"]`), remove `Skip`, assert the values, not only presence.
-- A missing required input throws as on Dataverse - test it:
+- A missing or null required input throws as on Dataverse - test it:
   `Assert.Throws<FaultException<OrganizationServiceFault>>(() => p.Service.Execute(new EstimateValueRequest()))`
   (`using System.ServiceModel;`).
 
@@ -114,10 +115,11 @@ EstimateValueResponse response = p.Service
 
 Platform services are not replaced this way (`WithService` rejects them): fake a managed identity with
 `PluginPipeline.WithManagedIdentityService(fake)`. Each pipeline has its own `IPluginCacheService`: test a TTL
-with `WithClock(() => now)` and move `now` past it.
-`WithSecurity` uses the **generated roles** (`vela models --roles`): `.Role(Roles.SalespersonName,
-Roles.SalespersonId, Roles.Salesperson)` (a system role: `.Role(Roles.XName, Roles.XId, Roles.XTemplateId, Roles.X)`)
-then `.User(alice, bu, Roles.SalespersonName)` - the org's real privileges and ids, never a hand-written grant list.
+with `WithClock(() => now)` and move `now` past it. `GetMessage` caches the user's UI language for 5 minutes: a test
+that changes `usersettings` between two executions moves the clock past it too.
+`WithSecurity` uses the **generated roles** (`vela models --roles`, one file per role): `.Role(Roles.Salesperson.Name,
+Roles.Salesperson.Id, Roles.Salesperson.Grants)` (a system role: `.Role(Roles.X.Name, Roles.X.Id, Roles.X.TemplateId, Roles.X.Grants)`)
+then `.User(alice, bu, Roles.Salesperson.Name)` - the org's real privileges and ids, never a hand-written grant list.
 Like Dataverse, the harness copies each role per business unit (`systemuserroles` / `teamroles` hold the BU copy),
 faults a read without Read privilege on any table it touches - link-entities and `role` included (`0x80040220`) -
 and a Retrieve out of scope (`0x80048306`): grant the Read, or read as SYSTEM when production must. A hand-built role only for a deliberately missing privilege (a

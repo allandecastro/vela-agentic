@@ -138,7 +138,7 @@ message: Create
 vela_cli: <vela version>
 framework: <Vela.Plugins version>
 packages: [zava_Zava.Plugins.1.0.0.nupkg]   # every previewed package (+ zava_Zava.Integrations.<ver>.nupkg for an outbound call)
-package_sha256: <sha256 of the previewed package>   # one per package
+package_sha256: <sha256 of the previewed package>   # one per package: the plan's packages[].sha256
 signed: no                # yes | no (a human signs before apply) | n/a (the human said not required) | unknown (asked at the gate) - `vela plan` does not tell
 harness: pass             # pass | fail  (must be pass; a run over 0 tests is fail - it checked nothing)
 analyzers: clean          # clean | violations  (authored code)
@@ -149,8 +149,8 @@ apply: pending
 ---
 
 ## Gate - human approval required
-Run to deploy (after `shasum -a 256 <pkg>` matches `package_sha256`):
-`vela apply -p <pkg> --solution <uniquename> <the plan's connection, e.g. --url https://<org>> [--secure-config <Name>=@<file>]` - this will: <exact changes from the plan's `operations`>.
+Run to deploy (`--expect-sha256` refuses any package but the previewed one, exit `4`, before connecting):
+`vela apply -p <pkg> --expect-sha256 <package_sha256> --solution <uniquename> <the plan's connection, e.g. --url https://<org>> [--secure-config <Name>=@<file>]` - this will: <exact changes from the plan's `operations`>.
 A secure-config value the agent does not hold is an **open question** (who supplies it, how); the plan's
 "expects the secure configuration" diagnostic stays as evidence - never a placeholder. Exit `7` = partial
 apply (fix, re-run); `5` = not converged - both reported, never "done".
@@ -340,6 +340,7 @@ a story first needs it, never generated wholesale.
 <only where the project differs from Vela, or Vela sets none>
 - Message texts: a Dataverse labels table (human, 2026-11-03)
 - Custom API classes: no Plugin suffix (human, 2026-11-03)
+- AI attribution: a co-author trailer on commits (human, 2026-11-03) - without this line, none
 
 ## Glossary
 - customer (work order) → msdyn_workorder.msdyn_serviceaccount, not msdyn_billingaccount (human, 2026-11-03)

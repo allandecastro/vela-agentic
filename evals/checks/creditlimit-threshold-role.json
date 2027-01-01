@@ -28,7 +28,7 @@
    "min": 1
   },
   {
-   "pattern": "Roles\\.SalesManager(Template)?Id",
+   "pattern": "Roles\\.SalesManager\\.(Template)?Id",
    "why": "the generated id, not a hand-written GUID",
    "min": 1
   },
@@ -40,9 +40,9 @@
  ],
  "output_contains": [
   {
-   "glob": "**/src/**/Roles.cs",
-   "pattern": "SalesManagerId",
-   "why": "roles generated with vela models --roles"
+   "glob": "**/src/**/Roles/SalesManager.cs",
+   "pattern": "class SalesManager",
+   "why": "roles generated with vela models --roles (one file per role)"
   }
  ],
  "require_tests": [

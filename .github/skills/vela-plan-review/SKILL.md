@@ -56,8 +56,8 @@ Announce: `Using vela-plan-review to grill the plan`.
      `vela add step`. Reuse, never duplicate, never hand-create a class. First list the steps the project already
      registers on the table: the same behaviour with one more trigger column on the same message, stage and mode → widen
      that step's `FilterOn`. Logic
-     outside the project (other assemblies, flows, workflows, business rules) → an open question at the Gate
-     (registration-rules "Reuse vs new").
+     outside the project (other assemblies, flows, workflows, business rules) → read it with
+     `vela table show <table>` (registration-rules "Reuse vs new").
    - **Structure - service?** Check the triggers (registration-rules "Service needed vs inline"): a
      second consumer (search the code for the same logic first), data access plus decisions, a handler
      outgrowing itself, an outbound call → `vela add service` (or reuse one), and say which trigger. None
@@ -82,6 +82,8 @@ Announce: `Using vela-plan-review to grill the plan`.
      for the human - ask (`vela-grill`) or list it as open.
    - **Bulk:** `*Multiple` or single-record, never both; record why. A "bulk only" story also runs on
      single Updates - a scope point for the human, listed at the Gate.
+   - **Money:** a limit on an amount compares the base-currency value (`<column>_base`) or the transaction
+     amount - a business question (`vela-grill`, Data: propose the base value first).
    - **Models:** which tables/columns must `vela-models` generate (a minimal scaffold has none)?
    - **Platform services** (`references/plugin-authoring-api.md`, *Platform services*): a message the user
      sees → a localized key - its source and languages are the project's convention: with no convention in the

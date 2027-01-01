@@ -20,10 +20,10 @@ org_required: true
 ## What the skills must get right
 - **Code is justified:** the permission depends on the value (above 50,000), which role privileges cannot express.
 - **Generated roles:** `vela models --roles "Sales Manager,Salesperson,System Administrator"` into the Shared
-  project; tests use `.Role(Roles.XName, Roles.XId, Roles.X)` (a system role adds `Roles.XTemplateId`) - no hand-written role,
+  project; tests use `.Role(Roles.X.Name, Roles.X.Id, Roles.X.Grants)` (a system role adds `Roles.X.TemplateId`) - no hand-written role,
   GUID or privilege list.
-- **Root or template id:** the check compares the caller's roles' `parentrootroleid` to `Roles.XId`, or for a
-  system role (Sales Manager, System Administrator) `roletemplateid` to `Roles.XTemplateId` (a role is copied per
+- **Root or template id:** the check compares the caller's roles' `parentrootroleid` to `Roles.X.Id`, or for a
+  system role (Sales Manager, System Administrator) `roletemplateid` to `Roles.X.TemplateId` (a role is copied per
   business unit); roles held through a team count.
 - **Base currency (a derived column):** the threshold is on `creditlimit_base`, recalculated from `creditlimit` **and**
   `transactioncurrencyid`: the Update step filters on both, so a currency change cannot bypass the rule (a Create

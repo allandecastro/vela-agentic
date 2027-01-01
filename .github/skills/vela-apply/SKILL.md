@@ -29,8 +29,8 @@ Announce: `Using vela-apply to <purpose>`. Flags and JSON shapes: `vela <cmd> --
 2. **Package** - clear `artifacts/` (an earlier build leaves a package under the same name), then
    `dotnet build <Solution>.sln -c Release` (the plugin project packs on build into `artifacts/`).
    **Not `dotnet pack`**: run cold it exits 0 with `NU5128` and a package with **no assembly**. Check it:
-   `unzip -l artifacts/<PackageId>.<ver>.nupkg | grep '<Prefix>.Plugins.dll'`, and record path + hash
-   (`shasum -a 256 <pkg>`). An `--integrations` project builds a second `<Prefix>.Integrations.<ver>.nupkg`:
+   `unzip -l artifacts/<PackageId>.<ver>.nupkg | grep '<Prefix>.Plugins.dll'`; record the path, and the hash
+   the plan reports for it (`packages[].sha256`: the bytes previewed). An `--integrations` project builds a second `<Prefix>.Integrations.<ver>.nupkg`:
    treat it the same way.
    - **Build it last.** Any Release build including the plugin project (tests too) repacks with a **new
      hash**, even unchanged. Tests, then this build, then `plan`. (Committing the Build Report after is fine.)
@@ -76,8 +76,9 @@ Announce: `Using vela-apply to <purpose>`. Flags and JSON shapes: `vela <cmd> --
    deploy status - merging the PR puts the rules in force, the Build Report's `apply:` records the deploy.
 8. **Stop here by default.** No `apply` unless an explicit "go ahead and apply" **for this run**. "Ship
    it", "looks good", "merge it" or a merged PR approve the code, not a write to the org.
-9. If (and only if) authorized: `vela apply -p <pkg> --solution <uniquename> <connection>` - same package
-   (same hash), same `--solution`, `--secure-config` **and connection** (`--url <org>`) as the plan; never a
+9. If (and only if) authorized: `vela apply -p <pkg> --expect-sha256 <packages[].sha256> --solution <uniquename>
+   <connection>` - the previewed package, refused otherwise (exit `4`; one `--expect-sha256` per package), same
+   `--solution`, `--secure-config` **and connection** (`--url <org>`) as the plan; never a
    bare `-i` (it targets the last remembered org). `--auto-approve` only for an authorized unattended apply.
 10. **After an apply:** report from the JSON's **`executed`** block, not `summary` (that is what
     *remains*: `added: 0` after a successful create). Then `vela inspect -p <pkg> --solution <uniquename>

@@ -23,6 +23,28 @@ All notable changes to Vela Agentic are documented here. The format is based on
   human about a rule merged meanwhile that contradicts its own (`{id: <RULE>, by: human}`). `spec-check` counts only
   what a merge's resolution changed and accepts a renumber whose text is unchanged; [spec-check](docs/spec-check.md)
   asks for "up to date before merging" in CI. (#163)
+- **`vela table show` and `vela env show`:** the plan reads what already runs on the table (every assembly's steps,
+  classic workflows, business rules, cloud flows, bound Custom APIs, columns an update cannot set) instead of leaving
+  it as an open question; the grill proposes the provisioned languages and the base currency. (#260, #261)
+- **`vela apply --expect-sha256`:** the Build Report records the plan's `packages[].sha256` and the apply command
+  refuses any other package. (#248)
+
+### Changed
+- The builder loads `vela-grill` before its first question to the human; the grill asks the allowed users' roles,
+  the refused users' roles and the non-human writers as separate questions, and whether a limit is set per
+  environment; `vela-plan-review` routes a money limit to it (base value first) (Copilot eval).
+- No AI attribution in commits as well as the pull request, unless a `PROJECT.md` Conventions line says otherwise (#242).
+- The review checklist lists each role-rule item, a role built in a test included; a refused role missing from
+  `Roles` is regenerated with `vela models --roles`.
+
+- **Vela CLI 0.37.0 / framework 0.49.0.** Generated roles are one file per role (`Roles.X.Name`, `.Id`,
+  `.TemplateId`, `.Grants`; `vela models --verify` exits 5 on an older single-file `Roles.cs`: regenerate). (#236)
+- Custom APIs are scaffolded with their contract (`--description`, `--in`, `--out`), named `<Name>CustomApi`, tested
+  with the generated `Declares_Its_Parameters` and typed responses. (#254, #250)
+- Rank collisions: only those involving your steps are reported, with managed steps as `info`. (#241, #257)
+- Gotchas: a deep insert runs the parent first; related rows on an update fault; an empty `In` faults (use the typed
+  `WhereIn`); an unsupported image fails the build with CS0619 and the reason; VELA016 is fixed with one handler per
+  step, not `ILocalPluginContext`; the UI language is cached 5 minutes in tests. (#246, #251, #252, #249, #244, #250)
 
 ## [0.18.0] - 2026-12-31
 

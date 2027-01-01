@@ -80,12 +80,15 @@ symptom → cause → fix.
   `SecureConfig` - or a secret store via managed identity (`ctx.AcquireManagedIdentityToken`).
 - **A role check passes in the root business unit only.** A role is copied into every business unit: the
   user's `systemuserroles.roleid` is the copy of their BU. Compare the role's `parentrootroleid` to the root id
-  (`Roles.<X>Id`) - for a system role, `roletemplateid` to `Roles.<X>TemplateId` - and count roles held through teams (`teamroles`) when the story says so.
+  (`Roles.<X>.Id`) - for a system role, `roletemplateid` to `Roles.<X>.TemplateId` - and count roles held through teams (`teamroles`) when the story says so.
 - **"Last one" rollups race.** "Deactivate the parent when the last active child is deactivated" misses
   when two children are deactivated in parallel. Record it in the Canvas as accepted, or use an Async recheck.
 - **A "begins with" / "like" query matches far too many rows.** `BeginsWith`, `Like`, `startswith`,
   `contains` become SQL `LIKE`, where `[`, `]`, `%`, `_` are wildcards (`startswith(name,'[vela-eval]')`
   matched 517 unrelated accounts). Escape them (`[[]`, `[%]`, `[_]`) for data or user input.
+- **An `In` / `NotIn` condition with no values faults** (`0x80040203`, anywhere in the query). The typed
+  `WhereIn` / `WhereNotIn` / `ConditionIn` / `ConditionNotIn` accept an empty collection (`In` matches no row,
+  `NotIn` every row): use them, never a raw `ConditionExpression` built from a list that can be empty.
 
 ## Custom APIs
 
@@ -99,6 +102,12 @@ symptom → cause → fix.
 
 - **Grandchild records dropped or mis-parented.** Each level of a multi-level deep insert must be wired;
   verify the whole tree.
+- **A deep insert runs the parent first** (verified live; the harness does the same): the parent's Create, PostOperation
+  included, sees no child; each child's Create has no parent lookup in its Target - a later Update of the child sets it.
+  React to the link on the child's Update filtered on the lookup column.
+- **Related rows on an update fault.** An Upsert that creates runs its `RelatedEntities` as a deep insert; an Update,
+  `UpdateMultiple` or an Upsert that matches does not (the harness throws `NotSupportedException`): update the
+  related records with their own requests.
 
 ## Codegen & project layout
 
@@ -109,9 +118,10 @@ symptom → cause → fix.
 
 ## Execution order / rank
 
-- **Rank shared with Microsoft/managed steps** (reported by `vela plan`) is normal and harmless - don't
-  bump your rank to dodge it. Only ordering among **your own** steps on one table + message + stage
-  matters: use `WithExecutionOrder(n)` for that, never reactively.
+- **Rank shared with Microsoft/managed steps** (a `vela plan` `info` line) is normal and harmless - don't
+  bump your rank to dodge it. A diagnostic names your steps (`Yours:`): only ordering among **your own** steps, or
+  with an unmanaged step that reads or writes what yours does, on one table + message + stage matters - use
+  `WithExecutionOrder(n)` for that, never reactively.
 
 ## Analyzers (`Vela.Analyzers`)
 
@@ -122,7 +132,8 @@ throw · VELA013 `ColumnSet(true)` · VELA017 uncaptured image read · VELA018 A
 VELA023 `On<TRequest>()` for a typed trigger · VELA024 parallel work / blocking on a task in a plugin type
 (the sync wrapper over `HttpClient` lives in the service) · VELA025 HTTP to an IP address · VELA026
 `HttpClient` without `Timeout` · VELA027 empty `catch` in a plugin. Non-obvious: a missing `partial` (VELA014) surfaces as **CS0260**; an
-ungenerated typed image projection (VELA021) as **CS0246**.
+ungenerated typed image projection (VELA021) as **CS0246**; an image the message or stage does not support
+(`WithPreImage` on Create, `WithPostImage` before PostOperation or on Delete) as **CS0619** with the reason and the fix.
 
 ## Verification discipline
 

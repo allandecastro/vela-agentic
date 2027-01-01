@@ -54,7 +54,7 @@ When a finding is both drift and "misbehaves on a live org", the higher wins: **
   mode where one more `FilterOn` column fit; no hand-created class).
 - Edge cases from the spec (empty / null / whitespace / boundary) handled, not just the happy path; a read
   of other rows tested without a non-matching row seeded, a boundary, position or length guard tested at one end
-  only, or a comparison (with the previous value too) with no equal case that reaches it - **Required** (a dropped
+  only (a separator's position: `@x.com` and `user@` both - an `at < 0` turned `at <= 0` stays green otherwise), or a comparison (with the previous value too) with no equal case that reaches it - **Required** (a dropped
   filter or a flipped comparison stays green).
 - A rule whose Given / When / Then or `Otherwise` text disagrees with one of its cases, or a clause no case tests -
   **Required** (back to design: the human decides which is right). The review lists this check with the Canvas
@@ -137,13 +137,16 @@ if the pasted build output is clean they hold - don't re-litigate; a suppressed 
 - **Security (rights):** behaviour that depends on the user's rights - a read or write of another table as the
   user included - with no `WithSecurity` test - **Required** (the harness faults a denied read:
   `harness-api.md`); a role name, role GUID or privilege list written by hand (tests or code) instead of the
-  generated `Roles` - **Required**; a role check on `systemuserroles.roleid` instead of `parentrootroleid` /
-  `roletemplateid` - **Required** (fails outside the root business unit); a role or team rule where every refusal
-  test runs with the role held by nobody, the refused user holds no generated role, no case refuses a caller with no role
-  of their own (rights only through a team without the role), no child business unit case (when the check reads roles), an early exit never passed, no trace row per caller filter removed
-  (with the failing tests), or
-  a team path is never passed (no member of a team without the role) - **Required** (removing the caller filter
-  stays green).
+  generated `Roles` - **Required** (a role built in the test with `.Role(name, r => ...)` included, unless named for
+  a missing privilege); a role check on `systemuserroles.roleid` instead of `parentrootroleid` /
+  `roletemplateid` - **Required** (fails outside the root business unit). A role or team rule, each **Required**
+  (removing the caller filter stays green):
+  - every refusal test runs with the role held by nobody;
+  - the refused user holds no **generated** role (the story's refused role, from `Roles`);
+  - no case refuses a caller with no role of their own (rights only through a team without the role);
+  - no child business unit case (when the check reads roles);
+  - an early exit never passed, or a team path never passed (no member of a team without the role);
+  - no trace row per filter that excludes the caller removed (with the failing tests) - one per query.
 - **Secrets:** a secret in code or unsecure config (`WithUnsecureConfig`) - **Critical**; use
   `.WithSecureConfigFrom("Name")` or a secret store. A secure-config value the behaviour depends on must
   be proven by a test that supplies it (`WithSecureConfig(name, value)`) and asserts it reaches the call;
