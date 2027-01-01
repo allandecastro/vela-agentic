@@ -60,5 +60,7 @@ describes the loop. Evals that read an org use a development org, read-only: nev
 ## Pull requests
 
 - One logical change per commit; a pull request per change, never a push to `main`.
+- A pull request merges with its checks green and every review conversation resolved (the `main` ruleset requires
+  both).
 - No secrets, credentials, connection strings, environment URLs or customer data in the code, the evals or their
   records.

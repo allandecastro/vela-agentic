@@ -54,8 +54,8 @@ gh release create vX.Y.Z --target <merge commit sha> --title vX.Y.Z --notes-file
 ```
 
 The `release-check` workflow runs the same check on every published release and fails if the pages name another
-tag. A tag is never moved or deleted: the Vela site and the links in `docs/` resolve through it. A mistake is
-fixed by a new release.
+tag. A tag is never moved or deleted: the Vela site and the links in `docs/` resolve through it (the `release tags`
+ruleset refuses both on `v*`; creating a tag stays open). A mistake is fixed by a new release.
 
 ### 3. After the tag: the Vela side
 
