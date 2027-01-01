@@ -142,6 +142,8 @@ if the pasted build output is clean they hold - don't re-litigate; a suppressed 
   constant - **Required**; a business limit the human fixed (the Canvas records it) is a constant - no finding, and one
   still asked is an open question at the Gate, not a finding;
   data read as the calling user put in the shared cache - **Critical** (it leaks across users).
+- **Asked and deferred is answered:** a role, a message source or another business question asked with a proposal,
+  the human deferring to it (recorded `by: human`, listed at the Gate) - no finding. Only one never asked is.
 - **Security (rights):** behaviour that depends on the user's rights - a read or write of another table as the
   user included - with no `WithSecurity` test - **Required** (the harness faults a denied read:
   `harness-api.md`); a role name, role GUID or privilege list written by hand (tests or code) instead of the

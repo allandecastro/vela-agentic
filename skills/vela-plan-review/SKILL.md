@@ -114,7 +114,7 @@ branches, a proposed answer each); a question drafted before it is loaded is dis
      (not) fire or could re-trigger. **Every behaviour-changing assumption** is also a case. A boundary at each end
      (equal to the limit, one past it - a comparison with the previous value too); a rule "only X may ..." has
      "someone else is X, the caller is not", "the caller, with no role of their own (rights only through a team
-     without X), is refused" and "nobody is X". A rule's Given / When / Then and `Otherwise` text agree with every one of its cases, and each clause has a case that fails without it.
+     without X), is refused", "nobody is X" and, when the check reads roles, "X held in a child business unit". A rule's Given / When / Then and `Otherwise` text agree with every one of its cases, and each clause has a case that fails without it.
 3. **Fill the Vela Canvas** (`references/build-report-template.md`): seven sections, `rules:` (add / change /
    retire, with ids), acceptance cases (the rule's case ids), assumptions, open questions - one line per
    section for a simple story; a **small story** (`using-vela`) may keep front matter + cases only. **Write the
