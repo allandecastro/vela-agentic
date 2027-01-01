@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "tool": "vela",
-  "version": "0.36.2",
+  "version": "0.37.0",
   "commands": [
     {
       "name": "plan",
@@ -286,6 +286,13 @@
           "description": "Link the published plugin package(s) to this managedidentity record of the environment; without it the link is left untouched."
         },
         {
+          "name": "--expect-sha256",
+          "aliases": [],
+          "kind": "value",
+          "value": "sha256",
+          "description": "Refuse to apply unless the plugin packages are exactly the ones with these SHA-256 hashes, as a reviewed plan lists them (repeatable)."
+        },
+        {
           "name": "--auto-approve",
           "aliases": [
             "--yes"
@@ -433,7 +440,7 @@
           "code": 3
         },
         {
-          "description": "a --strict failure, stdin is not a terminal and --auto-approve is missing, a --solution missing or managed in the environment, or a problem found before any write (the same as plan): no JSON document",
+          "description": "a --strict failure, stdin is not a terminal and --auto-approve is missing, a --solution missing or managed in the environment, a plugin package that --expect-sha256 does not list (or a listed hash no package has), or a problem found before any write (the same as plan): no JSON document",
           "code": 4
         },
         {
@@ -926,6 +933,34 @@
           "kind": "value",
           "value": "prefix",
           "description": "Custom API publisher prefix: required for customapi (prompted for by the wizard); test --kind customapi needs it when the unique name cannot be read."
+        },
+        {
+          "name": "--description",
+          "aliases": [],
+          "kind": "value",
+          "value": "text",
+          "description": "Custom API description, read by callers and AI agents (default: a TODO)."
+        },
+        {
+          "name": "--display-name",
+          "aliases": [],
+          "kind": "value",
+          "value": "text",
+          "description": "Custom API display name (default: words of <Name>, e.g. GetMyThings -> Get my things)."
+        },
+        {
+          "name": "--in",
+          "aliases": [],
+          "kind": "value",
+          "value": "Name:type[?][=description]",
+          "description": "Custom API input (repeatable): required unless the type ends with ?, e.g. ItemId:guid, Note:string?=When to send it."
+        },
+        {
+          "name": "--out",
+          "aliases": [],
+          "kind": "value",
+          "value": "Name:type[=description]",
+          "description": "Custom API output (repeatable), e.g. Level:string=The computed level."
         },
         {
           "name": "--project",
@@ -1575,6 +1610,296 @@
       ]
     },
     {
+      "name": "table",
+      "aliases": [],
+      "summary": "List what already runs on a table: steps of every assembly, workflows, cloud flows, bound Custom APIs, columns an update cannot set (read-only).",
+      "usage": [
+        "vela table show <table> [--json] [--out <file>] [connection options]"
+      ],
+      "options": [
+        {
+          "name": "--environment",
+          "aliases": [],
+          "kind": "value",
+          "value": "label",
+          "description": "Label shown in the output (defaults to --url)."
+        },
+        {
+          "name": "--out",
+          "aliases": [],
+          "kind": "value",
+          "value": "file",
+          "description": "Write the JSON document to a file instead of stdout."
+        },
+        {
+          "name": "--json",
+          "aliases": [],
+          "kind": "flag",
+          "description": "Machine-readable output on stdout (see docs/reference/machine-readable-output.md)."
+        },
+        {
+          "name": "--verbose",
+          "aliases": [
+            "-v"
+          ],
+          "kind": "flag",
+          "description": "More detail on stderr (and full stack traces on failure); never changes stdout."
+        },
+        {
+          "name": "--interactive",
+          "aliases": [
+            "-i"
+          ],
+          "kind": "flag",
+          "description": "Browser (MSAL) login; the token is cached under ~/.vela so repeat runs are silent."
+        },
+        {
+          "name": "--url",
+          "aliases": [],
+          "kind": "value",
+          "value": "https://org.crm.dynamics.com",
+          "description": "Environment URL. Alone, uses your ambient Azure credential (az login / managed identity)."
+        },
+        {
+          "name": "--tenant-id",
+          "aliases": [],
+          "kind": "value",
+          "value": "id",
+          "description": "Tenant for client-secret auth."
+        },
+        {
+          "name": "--client-id",
+          "aliases": [],
+          "kind": "value",
+          "value": "appId",
+          "description": "App registration for client-secret auth."
+        },
+        {
+          "name": "--client-secret",
+          "aliases": [],
+          "kind": "value",
+          "value": "secret",
+          "description": "Client secret (warned: it leaks to shell history; prefer the two below)."
+        },
+        {
+          "name": "--client-secret-stdin",
+          "aliases": [],
+          "kind": "flag",
+          "description": "Read the client secret from piped stdin (or set DATAVERSE_CLIENT_SECRET)."
+        },
+        {
+          "name": "--connection-string",
+          "aliases": [],
+          "kind": "value",
+          "value": "cs",
+          "description": "Full Dataverse connection string (or DATAVERSE_CONNECTION_STRING)."
+        },
+        {
+          "name": "--auth-client-id",
+          "aliases": [],
+          "kind": "value",
+          "value": "appId",
+          "description": "MSAL public client id for --interactive."
+        },
+        {
+          "name": "--authority",
+          "aliases": [],
+          "kind": "value",
+          "value": "url",
+          "description": "MSAL authority (sovereign clouds)."
+        },
+        {
+          "name": "--fresh-login",
+          "aliases": [],
+          "kind": "flag",
+          "description": "Forget the cached interactive account and prompt again."
+        },
+        {
+          "name": "--timeout",
+          "aliases": [],
+          "kind": "value",
+          "value": "minutes",
+          "description": "Dataverse connection timeout (1-60, default 10)."
+        },
+        {
+          "name": "--help",
+          "aliases": [
+            "-h"
+          ],
+          "kind": "flag",
+          "description": "Show this help."
+        }
+      ],
+      "exitCodes": [
+        {
+          "description": "success",
+          "code": 0
+        },
+        {
+          "description": "invalid arguments: an unknown option, an option of another command, a missing value",
+          "code": 2
+        },
+        {
+          "description": "the table could not be read (for example, no such table)",
+          "code": 4
+        },
+        {
+          "description": "Dataverse connection failure",
+          "code": 6
+        }
+      ],
+      "outputs": [
+        {
+          "document": "table"
+        }
+      ]
+    },
+    {
+      "name": "env",
+      "aliases": [],
+      "summary": "Show the facts about an environment: version, languages, base currency, installed packages, solutions, model-driven apps and their tables (read-only).",
+      "usage": [
+        "vela env show [--json] [--out <file>] [connection options]"
+      ],
+      "options": [
+        {
+          "name": "--environment",
+          "aliases": [],
+          "kind": "value",
+          "value": "label",
+          "description": "Label shown in the output (defaults to --url)."
+        },
+        {
+          "name": "--out",
+          "aliases": [],
+          "kind": "value",
+          "value": "file",
+          "description": "Write the JSON document to a file instead of stdout."
+        },
+        {
+          "name": "--json",
+          "aliases": [],
+          "kind": "flag",
+          "description": "Machine-readable output on stdout (see docs/reference/machine-readable-output.md)."
+        },
+        {
+          "name": "--verbose",
+          "aliases": [
+            "-v"
+          ],
+          "kind": "flag",
+          "description": "More detail on stderr (and full stack traces on failure); never changes stdout."
+        },
+        {
+          "name": "--interactive",
+          "aliases": [
+            "-i"
+          ],
+          "kind": "flag",
+          "description": "Browser (MSAL) login; the token is cached under ~/.vela so repeat runs are silent."
+        },
+        {
+          "name": "--url",
+          "aliases": [],
+          "kind": "value",
+          "value": "https://org.crm.dynamics.com",
+          "description": "Environment URL. Alone, uses your ambient Azure credential (az login / managed identity)."
+        },
+        {
+          "name": "--tenant-id",
+          "aliases": [],
+          "kind": "value",
+          "value": "id",
+          "description": "Tenant for client-secret auth."
+        },
+        {
+          "name": "--client-id",
+          "aliases": [],
+          "kind": "value",
+          "value": "appId",
+          "description": "App registration for client-secret auth."
+        },
+        {
+          "name": "--client-secret",
+          "aliases": [],
+          "kind": "value",
+          "value": "secret",
+          "description": "Client secret (warned: it leaks to shell history; prefer the two below)."
+        },
+        {
+          "name": "--client-secret-stdin",
+          "aliases": [],
+          "kind": "flag",
+          "description": "Read the client secret from piped stdin (or set DATAVERSE_CLIENT_SECRET)."
+        },
+        {
+          "name": "--connection-string",
+          "aliases": [],
+          "kind": "value",
+          "value": "cs",
+          "description": "Full Dataverse connection string (or DATAVERSE_CONNECTION_STRING)."
+        },
+        {
+          "name": "--auth-client-id",
+          "aliases": [],
+          "kind": "value",
+          "value": "appId",
+          "description": "MSAL public client id for --interactive."
+        },
+        {
+          "name": "--authority",
+          "aliases": [],
+          "kind": "value",
+          "value": "url",
+          "description": "MSAL authority (sovereign clouds)."
+        },
+        {
+          "name": "--fresh-login",
+          "aliases": [],
+          "kind": "flag",
+          "description": "Forget the cached interactive account and prompt again."
+        },
+        {
+          "name": "--timeout",
+          "aliases": [],
+          "kind": "value",
+          "value": "minutes",
+          "description": "Dataverse connection timeout (1-60, default 10)."
+        },
+        {
+          "name": "--help",
+          "aliases": [
+            "-h"
+          ],
+          "kind": "flag",
+          "description": "Show this help."
+        }
+      ],
+      "exitCodes": [
+        {
+          "description": "success",
+          "code": 0
+        },
+        {
+          "description": "invalid arguments: an unknown option, an option of another command, a missing value",
+          "code": 2
+        },
+        {
+          "description": "the environment could not be read",
+          "code": 4
+        },
+        {
+          "description": "Dataverse connection failure",
+          "code": 6
+        }
+      ],
+      "outputs": [
+        {
+          "document": "env"
+        }
+      ]
+    },
+    {
       "name": "sign",
       "aliases": [],
       "summary": "Sign a plugin package (managed-identity plugins).",
@@ -1841,6 +2166,229 @@
     "8": "changes pending (plan --detailed-exitcode)"
   },
   "documents": {
+    "env": {
+      "schemaVersion": 1,
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "schemaVersion": {
+            "type": "integer"
+          },
+          "apps": {
+            "items": {
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "enabled": {
+                  "type": "boolean"
+                },
+                "managed": {
+                  "type": "boolean"
+                },
+                "tables": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "uniqueName": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "uniqueName",
+                "name",
+                "managed",
+                "enabled"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "environment": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "organization": {
+            "properties": {
+              "version": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "baseCurrency": {
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "isoCode": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "isoCode",
+                  "name"
+                ],
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "baseLanguage": {
+                "properties": {
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "code": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "lcid": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "lcid"
+                ],
+                "type": "object"
+              },
+              "languages": {
+                "items": {
+                  "properties": {
+                    "name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "code": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "lcid": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "lcid"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "name",
+              "version",
+              "baseLanguage",
+              "languages"
+            ],
+            "type": "object"
+          },
+          "packages": {
+            "items": {
+              "properties": {
+                "version": {
+                  "type": "string"
+                },
+                "application": {
+                  "type": "string"
+                },
+                "installedOn": {
+                  "format": "date-time",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "publisher": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "uniqueName": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "uniqueName",
+                "application",
+                "version"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "solutions": {
+            "items": {
+              "properties": {
+                "version": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "managed": {
+                  "type": "boolean"
+                },
+                "patchOf": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "prefix": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "publisher": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "uniqueName": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "uniqueName",
+                "name",
+                "version",
+                "managed"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "organization",
+          "packages",
+          "solutions",
+          "apps"
+        ],
+        "type": "object"
+      }
+    },
     "inspect": {
       "schemaVersion": 1,
       "schema": {
@@ -2283,6 +2831,36 @@
             },
             "type": "array"
           },
+          "packages": {
+            "default": null,
+            "items": {
+              "properties": {
+                "version": {
+                  "type": "string"
+                },
+                "package": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                },
+                "sha256": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "package",
+                "version",
+                "path",
+                "sha256"
+              ],
+              "type": "object"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
           "unmanaged": {
             "default": null,
             "items": {
@@ -2326,6 +2904,354 @@
           "schemaVersion",
           "solution",
           "publisherPrefix"
+        ],
+        "type": "object"
+      }
+    },
+    "table": {
+      "schemaVersion": 1,
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "schemaVersion": {
+            "type": "integer"
+          },
+          "columns": {
+            "properties": {
+              "computed": {
+                "items": {
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "kind"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "notValidForUpdate": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "notValidForUpdate",
+              "computed"
+            ],
+            "type": "object"
+          },
+          "customApis": {
+            "items": {
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "assembly": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "binding": {
+                  "type": "string"
+                },
+                "enabled": {
+                  "type": "boolean"
+                },
+                "handler": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "managed": {
+                  "type": "boolean"
+                },
+                "private": {
+                  "type": "boolean"
+                },
+                "uniqueName": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "uniqueName",
+                "kind",
+                "binding",
+                "private",
+                "managed",
+                "enabled"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "environment": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "flows": {
+            "items": {
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "actions": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "managed": {
+                  "type": "boolean"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "trigger": {
+                  "properties": {
+                    "action": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "changeType": {
+                      "type": "string"
+                    },
+                    "filteringAttributes": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "scope": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "changeType",
+                    "filteringAttributes"
+                  ],
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "state",
+                "managed",
+                "actions"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "hiddenAllTablesSteps": {
+            "type": "integer"
+          },
+          "hiddenSteps": {
+            "type": "integer"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "allTables": {
+                  "type": "boolean"
+                },
+                "assembly": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "enabled": {
+                  "type": "boolean"
+                },
+                "filteringAttributes": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "handler": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "handlerType": {
+                  "type": "string"
+                },
+                "images": {
+                  "items": {
+                    "properties": {
+                      "alias": {
+                        "type": "string"
+                      },
+                      "attributes": {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "type": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "alias",
+                      "type",
+                      "attributes"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "managed": {
+                  "type": "boolean"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "mode": {
+                  "type": "string"
+                },
+                "rank": {
+                  "type": "integer"
+                },
+                "stage": {
+                  "type": "integer"
+                },
+                "stageName": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "message",
+                "stage",
+                "stageName",
+                "mode",
+                "rank",
+                "enabled",
+                "allTables",
+                "filteringAttributes",
+                "handlerType",
+                "managed",
+                "images"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "table": {
+            "type": "string"
+          },
+          "workflows": {
+            "items": {
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "managed": {
+                  "type": "boolean"
+                },
+                "mode": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "onDemand": {
+                  "type": "boolean"
+                },
+                "primaryTable": {
+                  "type": "string"
+                },
+                "scope": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "state": {
+                  "type": "string"
+                },
+                "triggers": {
+                  "items": {
+                    "properties": {
+                      "columns": {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "stage": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "message",
+                      "columns"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                }
+              },
+              "required": [
+                "name",
+                "kind",
+                "primaryTable",
+                "state",
+                "managed",
+                "onDemand",
+                "triggers"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "table",
+          "steps",
+          "hiddenSteps",
+          "hiddenAllTablesSteps",
+          "workflows",
+          "flows",
+          "customApis",
+          "columns"
         ],
         "type": "object"
       }

@@ -39,12 +39,13 @@ Announce: `Using vela-custom-api to <purpose>`.
    - **Exposure:** `.Private()` if only your code calls it; `.ExecutePrivilege(...)` if callers need a
      privilege; `.AllowedCustomProcessingSteps(CustomApiAllowedCustomProcessingStepType.None)` unless
      others must hook plugins on it (`AsyncOnly` / `SyncAndAsync`).
-3. **Scaffold** (`vela-scaffold`): `vela add customapi <Name> --prefix <publisherPrefix> [--entity <E> | --global] [--action|--function]`
-   (prefix from `PROJECT.md`); check the generated unique name against
-   the Canvas. Rename or replace the typed form's placeholder `Result` property. Never convert global ↔
-   typed by hand.
+3. **Scaffold** (`vela-scaffold`): `vela add customapi <Name> --prefix <publisherPrefix> [--entity <E> | --global] [--action|--function]
+   --description "..." --in <Name>:<type>[?][=description] ... --out <Name>:<type>[=description] ...` (prefix from
+   `PROJECT.md`; every parameter of the Canvas, each with its description); check the generated unique name against
+   the Canvas. Never convert global ↔ typed by hand.
 4. **Tests first (RED)** (`vela-plugin-testing`): `vela add test <Name> --kind customapi` (set the inputs,
-   remove `Skip`), one test that pins the definition (kind, binding, parameters - a flow breaks when they change),
+   remove `Skip`; its `Declares_Its_Parameters` pins the parameters - keep it), a test that pins the kind and
+   binding (a flow breaks when they change), typed outputs read with `.ToResponse<TResponse>()`,
    then one test per acceptance case - outputs for valid inputs, each edge, each invalid
    input throwing `InvalidPluginExecutionException` (`references/harness-api.md`). A missing **required**
    input is rejected before the handler, as on Dataverse: keep it as a test asserting that fault

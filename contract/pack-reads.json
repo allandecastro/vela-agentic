@@ -3,6 +3,7 @@
   "documents": {
     "plan": {
       "hasChanges": ["references/cli-surface.md"],
+      "packages[].sha256": ["references/cli-surface.md", "skills/vela-apply/SKILL.md"],
       "summary": ["references/cli-surface.md", "skills/vela-apply/SKILL.md"],
       "operations": ["references/cli-surface.md", "skills/vela-apply/SKILL.md", "references/build-report-template.md"],
       "operations[].action": ["references/cli-surface.md", "skills/vela-apply/SKILL.md"],

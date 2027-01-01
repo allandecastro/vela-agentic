@@ -29,8 +29,8 @@ Announce: `Using vela-apply to <purpose>`. Flags and JSON shapes: `vela <cmd> --
 2. **Package** - clear `artifacts/` (an earlier build leaves a package under the same name), then
    `dotnet build <Solution>.sln -c Release` (the plugin project packs on build into `artifacts/`).
    **Not `dotnet pack`**: run cold it exits 0 with `NU5128` and a package with **no assembly**. Check it:
-   `unzip -l artifacts/<PackageId>.<ver>.nupkg | grep '<Prefix>.Plugins.dll'`, and record path + hash
-   (`shasum -a 256 <pkg>`). An `--integrations` project builds a second `<Prefix>.Integrations.<ver>.nupkg`:
+   `unzip -l artifacts/<PackageId>.<ver>.nupkg | grep '<Prefix>.Plugins.dll'`; record the path, and the hash
+   the plan reports for it (`packages[].sha256`: the bytes previewed). An `--integrations` project builds a second `<Prefix>.Integrations.<ver>.nupkg`:
    treat it the same way.
    - **Build it last.** Any Release build including the plugin project (tests too) repacks with a **new
      hash**, even unchanged. Tests, then this build, then `plan`. (Committing the Build Report after is fine.)

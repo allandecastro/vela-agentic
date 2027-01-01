@@ -85,9 +85,12 @@ only on Associate/Disassociate); analyzers catch the rest (VELA020, VELA023, VEL
   `FilterOn`, no new step (the same behaviour on another message - Create and Update - keeps its own step). Another
   behaviour on the same table + message + stage → its own step and handler (one handler per step), with
   `WithExecutionOrder(n)` when one reads or writes what the other does.
-- **Logic outside the project** - another assembly's steps, cloud flows, classic workflows, business rules on the
-  same table: no `vela` command lists it. Never assume there is none: an open question at the Gate (does anything
-  else write these columns or enforce this rule?).
+- **Logic outside the project** - read it before planning a step: `vela table show <table>` (read-only) lists every
+  assembly's steps, the classic workflows (real-time ones with their stage), business rules, cloud flows and bound
+  Custom APIs on the table, and the columns an update cannot set. Another step, a real-time workflow or a flow on
+  the same columns is a design input recorded in the Canvas (order, a double write, a re-trigger); a computed or
+  not-valid-for-update column is never planned as a write. What it cannot see stays an open question at the Gate:
+  a flow that picks its table at run time, what the connected identity cannot read.
 
 ### Outbound integration (calls to another system)
 - Lives in the **Integrations project**: `vela init --integrations` (`--managed-identity` implies it).

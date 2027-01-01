@@ -4,8 +4,8 @@ The commands the loop needs and the traps `--help` does not show. A snapshot - t
 confirm every flag with `vela <command> --help`, or `vela help --json` (every command, option, alias, exit codes
 per command, and the JSON Schema of each output document under `documents.<name>.schema`).
 
-**Verified against:** `vela 0.36.2` (CLI; flags re-diffed from `vela help --json`) · `Vela.Plugins` /
-`Vela.Testing` `0.48.0` (what `vela init` writes) · the CLI targets .NET 10: the .NET 10 SDK
+**Verified against:** `vela 0.37.0` (CLI; flags re-diffed from `vela help --json`) · `Vela.Plugins` /
+`Vela.Testing` `0.49.0` (what `vela init` writes) · the CLI targets .NET 10: the .NET 10 SDK
 (also what `spec-check` needs, run with `dotnet run`). This is the pack's only version
 record: when the CLI moves, re-run `vela help --json` and update this file.
 
@@ -63,9 +63,14 @@ project, namespaces from its `RootNamespace`. Run it **inside the project direct
 - `--verify` - no write; **exit 5** on drift, of the models and, with `--roles` / `--solution-roles`, of the
   `Roles` class (ids, template ids, privileges) - run it before a deployment.
 
-## Read-only org commands - `vela solution`, `vela logs`
+## Read-only org commands - `vela solution`, `vela table`, `vela env`, `vela logs`
 - **`vela solution show <uniquename> --json <connection>`** → `solution` + `publisherPrefix` (`documents.solution.schema`), exit `0`;
   missing solution → exit `4`. Confirms the target solution exists and `--publisher-prefix` matches.
+- **`vela table show <table> [--json] <connection>`** - what already runs on the table: every assembly's steps
+  (message, stage, mode, rank, filter, images, managed), classic workflows, business rules, cloud flows and bound
+  Custom APIs, and the columns an update cannot set or that are computed. Exit `4` = the table could not be read.
+- **`vela env show [--json] <connection>`** - the environment's facts: version, base and provisioned languages, base
+  currency, installed first-party apps, solutions, model-driven apps and the tables they open. Exit `4` = not read.
 - **`vela logs` (alias `vela trace`) `<connection>`** - plug-in trace rows (newest first), or failed system
   jobs with `--jobs`. Filters (`--errors`, `--since`, `--type`, `--correlation`, `--full`, `--json`...) in
   `--help`. Trace rows exist only when the org's plug-in trace log setting is on.
@@ -98,10 +103,14 @@ command line.
   `diagnostics` line; don't parse `notes`.
   - A **`package` operation** creates/republishes the package; after a recompile with no definition change,
     the registration diff is empty yet `hasChanges` is true. `summary` counts registrations, not the package.
+  - `packages[].sha256`: the hash of each package previewed (a rebuild changes it) - the Build Report's
+    `package_sha256`, and `vela apply --expect-sha256 <it>` refuses any other package (exit `4`).
   - Each step's `definition` carries its `relationships` (`ForRelationship` scope): check it matches the Canvas.
   - First deploy: `currentAssemblies` is `[]` and `info` says "... not found in Dataverse (first deployment)" -
     expected. A package with no plugin and no Custom API is not created (`info` says so) - expected.
-  - A rank collision with a Microsoft managed step: `dataverse-gotchas.md` (Execution order).
+  - A rank collision: only one involving your steps is reported - with only managed steps it is an `info` line
+    (`--strict` passes), with an unmanaged step or between your own steps a diagnostic naming them (`Yours:`);
+    hidden platform steps never count. What to do: `dataverse-gotchas.md` (Execution order).
 - **`apply` JSON:** the plan shape plus **`executed`** (`created`, `updated`, `deleted`, `packageRepublished`,
   `addedToSolution`, `byKind`). `summary` is the diff remaining *after* the apply: report from `executed` +
   the exit code, never from `summary` (exit `0` also covers nothing to apply and a prompt not

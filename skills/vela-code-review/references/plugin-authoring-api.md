@@ -76,7 +76,8 @@ private void OnCreditLimitChanging(OnCreditLimitChangingContext ctx)   // genera
 ```
 
 - Prefer the generated context (the message context also compiles, with a full-entity `PreImage`).
-- Image read on a step that captures none: VELA017. One handler per image-capturing step: VELA016.
+- Image read on a step that captures none: VELA017. One handler per image-capturing step: VELA016 - give each step its
+  own handler and share the logic through a method or a service (taking `ILocalPluginContext` does not avoid it).
 - `WithPostImage` exists only from PostOperation.
 
 ### Associate / Disassociate
@@ -168,16 +169,24 @@ private void OnDescriptionDefault(OnDescriptionDefaultContext ctx)
 
 ## Custom API authoring (`vela add customapi`)
 
-Unique name `<publisher prefix>_<Name>`, the prefix from the required `--prefix` (`PROJECT.md`'s `publisherPrefix`).
-`vela add customapi <Name> --prefix <pfx>` (no `--entity`) generates the untyped global form (`GlobalCustomApis/`):
+Unique name `<publisher prefix>_<Name>`, the prefix from the required `--prefix` (`PROJECT.md`'s `publisherPrefix`);
+the class is `<Name>CustomApi` (file `<Name>CustomApi.cs`) and holds it as `UniqueName`. Declare the contract at
+scaffold time: `--description "..."` (else a TODO the review flags), `--display-name` (default: the name's words),
+`--in Name:type[?][=description]` (repeatable; `?` = optional) and `--out Name:type[=description]` - the
+generated code registers and reads them. `vela add customapi <Name> --prefix <pfx>` (no `--entity`) generates the
+untyped global form (`GlobalCustomApis/`):
 
 ```csharp
-public sealed class ScoreLead(string unsecureConfig, string secureConfig)
+public sealed class ScoreLeadCustomApi(string unsecureConfig, string secureConfig)
     : CustomApiBase(unsecureConfig, secureConfig)
 {
+    public const string UniqueName = "zava_ScoreLead";
+
     protected override void RegisterCustomApi()
     {
-        RegisterCustomApi("zava_ScoreLead", Handle)     // handler bound here - no .Handle(...) terminal
+        RegisterCustomApi(UniqueName, Handle)           // handler bound here - no .Handle(...) terminal
+            .DisplayName("Score lead")
+            .Description("Scores a lead from its email.")
             .AsAction()                                  // or .AsFunction()
             .RequestParameter<string>("email", optional: false, "Lead email")
             .ResponseParameter<int>("leadScore", "0-100");
@@ -206,12 +215,16 @@ Generates a typed API in `<Entity>/CustomApis/` with request/response classes in
 (`CustomApiRequest` / `CustomApiResponse`, `using Vela.Messages;`):
 
 ```csharp
-public sealed class RecalcAccount(string unsecureConfig, string secureConfig)
+public sealed class RecalcAccountCustomApi(string unsecureConfig, string secureConfig)
     : CustomApiBase<RecalcAccountRequest, RecalcAccountResponse>(unsecureConfig, secureConfig)
 {
+    public const string UniqueName = "zava_RecalcAccount";
+
     protected override void RegisterCustomApi()
     {
-        RegisterCustomApi("zava_RecalcAccount")
+        RegisterCustomApi(UniqueName)
+            .DisplayName("Recalc account")
+            .Description("Recalculates the account's total.")
             .AsFunction()
             .BoundTo<Account>()
             .Request(r => r
@@ -226,12 +239,16 @@ public sealed class RecalcAccount(string unsecureConfig, string secureConfig)
 
 public sealed class RecalcAccountRequest : CustomApiRequest
 {
-    public RecalcAccountRequest() : base("zava_RecalcAccount") { }
+    public RecalcAccountRequest() : base(RecalcAccountCustomApi.UniqueName) { }
     public decimal Factor { get => Get<decimal>(); set => Set(value); }
     public string Note { get => Get<string>(); set => Set(value); }
 }
-// The scaffold seeds a placeholder response `Result` property - rename or replace it.
+// Without --in/--out the scaffold seeds a placeholder response `Result` property - rename or replace it.
 ```
+
+- The bound scaffold registers `.AllowedCustomProcessingSteps(SyncAndAsync)`: set `None` unless others must hook
+  plugins on it. A bound API refuses an input named `Target` (Dataverse creates it). A Custom API scaffolded
+  earlier keeps its class name (`ScoreLead`): the CLI never renames it.
 
 - Without `.Request(...)`/`.Response(...)` every property is registered; once called, only mapped ones.
 - Parameter names = property names: **plain identifiers**, no dot, no prefix. Check what will register
@@ -279,6 +296,6 @@ public sealed class ProjectServices : IServiceRegistrar   // runs before every p
 | A value that differs per environment (URL, threshold, id, feature flag) | an environment variable: `ctx.GetEnvironmentVariable("pfx_Name")` / `GetEnvironmentVariableAs<T>` (secrets stay in secure config) | [environment variables](https://allandecastro.github.io/vela/guides/environment-variables) |
 | Reference data read on every execution | `IPluginCacheService` (per-organization, with a TTL the human accepted - a change shows only after it - recorded in the Canvas); never cache data read as the calling user across users | [caching](https://allandecastro.github.io/vela/guides/caching) |
 | Operational logs (Application Insights + trace log) | `ctx.LogInformation` / `LogWarning` / `LogError`; `ctx.Trace` stays for debug detail | [telemetry](https://allandecastro.github.io/vela/guides/telemetry) |
-| Behaviour that depends on the user's rights | a test with `WithSecurity(...)` (roles, business units, teams) with the generated `Roles`; a role check in code compares the user's (and teams') roles' `parentrootroleid` to `Roles.<X>Id` (the root id - the same in every org only for a role a solution ships), or for a system role their `roletemplateid` to `Roles.<X>TemplateId` (stable across orgs) - never `systemuserroles.roleid`, a role name or a hard-coded GUID | [security model](https://allandecastro.github.io/vela/guides/security-model) |
+| Behaviour that depends on the user's rights | a test with `WithSecurity(...)` (roles, business units, teams) with the generated `Roles`; a role check in code compares the user's (and teams') roles' `parentrootroleid` to `Roles.<X>.Id` (the root id - the same in every org only for a role a solution ships), or for a system role their `roletemplateid` to `Roles.<X>.TemplateId` (stable across orgs) - never `systemuserroles.roleid`, a role name or a hard-coded GUID | [security model](https://allandecastro.github.io/vela/guides/security-model) |
 | Harness and org disagree | check what the harness does not model before suspecting the code | [limitations](https://allandecastro.github.io/vela/reference/limitations) |
 
