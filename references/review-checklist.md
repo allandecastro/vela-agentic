@@ -136,7 +136,9 @@ if the pasted build output is clean they hold - don't re-litigate; a suppressed 
 - **Platform services** (the Canvas records the choices): a user-facing message hard-coded when the project
   localizes, or missing one of the project's languages - **Required**; a message source assumed, not asked -
   an open item at the Gate; message texts or a source defined inside a plugin instead of the assembly's shared place
-  (`IServiceRegistrar`) - **Required**; an environment-specific value (URL, threshold, id) as a constant - **Required**;
+  (`IServiceRegistrar`) - **Required**; a value that differs per environment (a URL, an id, or a limit the Canvas decides is set per environment) as a
+  constant - **Required**; a business limit the human fixed (the Canvas records it) is a constant - no finding, and one
+  still asked is an open question at the Gate, not a finding;
   data read as the calling user put in the shared cache - **Critical** (it leaks across users).
 - **Security (rights):** behaviour that depends on the user's rights - a read or write of another table as the
   user included - with no `WithSecurity` test - **Required** (the harness faults a denied read:
