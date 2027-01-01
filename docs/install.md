@@ -12,14 +12,13 @@ host, and what must be on the machine before a run. It is for the developer who 
 | Need | Why | How |
 | --- | --- | --- |
 | The `vela` CLI | Every step goes through it. | `dotnet tool install --global Vela.Cli`. See [Install Vela](../getting-started/install.md). |
-| The .NET SDK the CLI needs | Builds, tests and the review's `spec-check` script. | The version is in [`references/cli-surface.md`](https://github.com/allandecastro/vela-agentic/blob/v0.18.0/references/cli-surface.md). |
-| A test runner | Tests run before any deploy. | `dotnet test` on Windows; Mono and the xUnit console runner on macOS and Linux. See [Testing](../guides/testing.md). |
+| The .NET SDK the CLI needs | Builds, tests (`dotnet test`, on any OS) and the review's `spec-check` script. | The version is in [`references/cli-surface.md`](https://github.com/allandecastro/vela-agentic/blob/v0.18.0/references/cli-surface.md). |
 | A Dataverse development environment | `vela models`, `vela solution show` and `vela plan` read it. | An unmanaged solution and its publisher must exist. Vela does not create them. |
 | `git`, and the GitHub CLI `gh` | The agent commits each step, opens a draft pull request and marks it ready at the apply gate. | Signed in to the repository the project lives in. |
 
 ### Minimum Vela CLI version
 
-The minimum Vela CLI version is `0.37.0`, the version this release of the pack is verified against. Check the
+The minimum Vela CLI version is `0.38.0`, the version this release of the pack is verified against. Check the
 installed one:
 
 ```bash

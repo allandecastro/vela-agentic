@@ -71,9 +71,10 @@ code. Each failure, its usual cause and its fix: [The spec check](spec-check.md)
 
 ### Tests crash on macOS or Linux
 
-Plugin tests target .NET Framework 4.8, which `dotnet test` cannot host there. The skills use Mono with the xUnit
-console runner and `-parallel none`; a crash without `-parallel none` is an environment crash, not a test failure.
-See [Testing](../guides/testing.md).
+A test project created by `vela init` 0.38.0 or later targets .NET 10 and runs with `dotnet test` on any OS. One
+created earlier targets .NET Framework 4.8, which `dotnet test` cannot host there: move it to the new layout, or run
+it with Mono and the xUnit console runner with `-parallel none` (a crash without it is an environment crash, not a
+test failure). See [Testing](../guides/testing.md), "Target framework".
 
 ## Reporting a problem
 

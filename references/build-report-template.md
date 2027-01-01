@@ -216,8 +216,8 @@ tool's output - `exit` is the real code, `-` when nothing ran. Never estimate a 
 | 1 | scaffold | vela-scaffold | `vela init ZavaSales --prefix Zava --publisher-prefix zava --solution ZavaSales` | 0 | ok |
 | 2 | model | vela-models | `vela models --entities account --project src/Zava.Shared/Zava.Shared.csproj --url <org>` | 0 | Generated <N> file(s) |
 | 3 | add | vela-scaffold | `vela add plugin AccountPlugin --entity Account --message Create --stage PreOperation --mode Sync --filtering-attributes name --handler OnDescriptionDefault` | 0 | Created |
-| 4 | test-red | vela-plugin-testing | `mono …/xunit.console.exe … -parallel none` | 1 | RED 2 fail (expected) |
-| 5 | verify | vela-plugin-testing | `mono …/xunit.console.exe … -parallel none` | 0 | GREEN 12/12 |
+| 4 | test-red | vela-plugin-testing | `dotnet test tests/Zava.Plugins.Tests -c Release` | 1 | RED 2 fail (expected) |
+| 5 | verify | vela-plugin-testing | `dotnet test tests/Zava.Plugins.Tests -c Release` | 0 | GREEN 12/12 |
 | 6 | review | vela-code-review | `vela-reviewer` | - | PASS 2 Nits |
 | 7 | package | vela-apply | `dotnet build ZavaSales.sln -c Release` (→ `artifacts/zava_Zava.Plugins.1.0.0.nupkg`, dll checked) | 0 | ok |
 | 8 | plan | vela-apply | `vela plan -p artifacts/zava_Zava.Plugins.1.0.0.nupkg --solution ZavaSales --url <org> --detailed-exitcode --out .vela-runs/<slug>/plan.json` | 8 | changes: create package + 1 step |

@@ -83,8 +83,8 @@ Announce: `Using vela-plugin-testing to <purpose>`.
    that passes at RED asserts the handler ran (`HandlerInvoked`) or is backed by a mutation check (guard/no-op
    cases may pass - list them). **Commit the RED tests alone** (provable in git), then hand off; come back for
    step 6 once green.
-5. Run with the **OS-correct runner** (`references/harness-api.md`): Windows `dotnet test`; macOS/Linux
-   Mono + xunit console with `-parallel none`. Run every test assembly (`<P>.Integrations.Tests` too).
+5. Run `dotnet test` on every test assembly (`<P>.Integrations.Tests` too); a test project from an earlier
+   `vela init` (`net48`) needs Mono on macOS/Linux (`references/harness-api.md`).
 6. **After GREEN - mutation checks:** commit the code first, then for each guarded no-op case, each filter that
    excludes the caller and each comparison flipped to its twin (`>` ↔ `>=`): edit the file in place, run, see a
    test fail, `git checkout -- <file>` - never a copy outside the project. One trace row per check, with the
@@ -117,15 +117,15 @@ Announce: `Using vela-plugin-testing to <purpose>`.
 ## Rationalizations (excuse → rebuttal)
 
 - "It builds, that's enough." → A green build proves nothing about behaviour.
-- "`dotnet test` failed, the tests are broken." → On macOS/Linux it can't host net48; use Mono. A Mono
-  segv without `-parallel none` is an environment crash, not a test failure.
+- "It passes on .NET 10, so it works on the org." → The sandbox is .NET Framework: compare strings ordinally, and
+  a `PlatformNotSupportedException` is the runtime, not the plugin (`references/harness-api.md`).
 - "I'll test it on the org." → The org is for the gated `apply`.
 
 ## Red flags
 
 - Claiming success from `dotnet build` alone, or from a partial/crashed run.
 - The generated "fires" test as the only assertion, or `Does_What_It_Should` left skipped or empty.
-- A Mono segv (missing `-parallel none`) reported as a test failure.
+- A reference added to the plugin project and not to the test project (the tests compile the plugin sources).
 
 ## Verification
 

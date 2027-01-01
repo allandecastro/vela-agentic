@@ -66,7 +66,7 @@ The user sees (rule `ACC-001`):
 <details><summary>Evidence</summary>
 
 - RED at `3595046`: 10 tests, 4 failed as expected (C1 ×2, C4 ×2).
-- GREEN: Mono xUnit 2.9.3, 10 passed, 0 failed. Build Release: 0 warnings, 0 errors, 0 VELA00x.
+- GREEN: `dotnet test`, 10 passed, 0 failed. Build Release: 0 warnings, 0 errors, 0 VELA00x.
 - `vela plan ... --detailed-exitcode`: exit 8 (changes pending, no diagnostic), the two steps above. Package SHA-256 `cfdf89...4f34`.
 
 </details>

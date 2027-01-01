@@ -126,8 +126,8 @@ The stop-before-apply boundary holds for a human, a fleet worker or a cloud agen
   SDK it needs (`references/cli-surface.md`; it also runs `spec-check`). Missing: stop and say so - don't improvise.
 - **Non-interactive auth**: `-i`/`--interactive` needs a screen. Headless options are in
   `references/cli-surface.md`. Never echo a secret.
-- **Test runner by OS**: net48 tests run with `dotnet test` on Windows; macOS/Linux use Mono + xunit
-  console `-parallel none` (`references/harness-api.md`).
+- **Test runner**: `dotnet test` on any OS (the test project targets `net10.0`); a test project from an earlier
+  `vela init` (`net48`) needs Mono on macOS/Linux (`references/harness-api.md`).
 - **An org connection is part of the loop**: `vela models` (or `--from-solution` with an exported zip),
   `vela solution show` and `vela plan` read the org. All read-only.
 

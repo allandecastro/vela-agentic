@@ -51,17 +51,23 @@ string? runner = OperatingSystem.IsWindows() ? null : Directory
 
 bool Build() => Run("dotnet", "build", slnFile, "-c", "Release", "--no-restore", "-v", "q", "-nologo").code == 0;
 
-// true = every test passed
+// true = every test passed. A net10.0 test assembly (vela init >= 0.38) runs with `dotnet test`; a net48 one with
+// Mono off Windows.
 bool Tests()
 {
-    if (runner == null) return Run("dotnet", "test", slnFile, "-c", "Release", "--no-build", "-v", "q", "-nologo").code == 0;
     var dlls = Directory.GetFiles(Path.Combine(sol, "tests"), "*.Tests.dll", SearchOption.AllDirectories)
         .Where(d => d.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}Release{Path.DirectorySeparatorChar}")
                     && Path.GetFileNameWithoutExtension(d) == Path.GetFileName(Path.GetDirectoryName(Path.GetDirectoryName(Path.GetDirectoryName(Path.GetDirectoryName(d))))))
         .ToList();
     if (dlls.Count == 0) return false;
     foreach (var dll in dlls)
-        if (Run("mono", runner, dll, "-parallel", "none").code != 0) return false;
+    {
+        bool net48 = Path.GetFileName(Path.GetDirectoryName(dll)!).StartsWith("net4");
+        var r = net48 && !OperatingSystem.IsWindows()
+            ? (runner == null ? (1, "mutate: no xunit.runner.console for a net48 test assembly") : Run("mono", runner, dll, "-parallel", "none"))
+            : Run("dotnet", "test", dll);
+        if (r.Item1 != 0) return false;
+    }
     return true;
 }
 

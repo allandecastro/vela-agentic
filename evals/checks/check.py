@@ -5,7 +5,8 @@
 
 Reads evals/checks/<scenario>.json (the expectations) and, under <work-dir>:
   - builds the solution (Release) and fails on any VELA diagnostic,
-  - re-runs every test assembly with the Mono xunit console runner (the evaluator's own run),
+  - re-runs every test assembly (the evaluator's own run): `dotnet test` on a net10.0 one (vela init >= 0.38),
+    the Mono xunit console runner on a net48 one,
   - reads the registration really compiled into the plugin dll (evals/tools/probe),
   - checks the plugin package holds the dll, forbidden / required source patterns, the Canvas, files unchanged
     since a setup commit (`unchanged`), files absent (hidden folders too), a file committed on its own and clean, the number of solutions,
@@ -153,13 +154,24 @@ def main():
 
     # Tests: the evaluator's own run.
     total = failed = 0
-    dlls = [d for d in glob.glob(os.path.join(sol, "tests", "**", "bin", "Release", "net4*", "*.Tests.dll"), recursive=True)]
+    dlls = [d for d in glob.glob(os.path.join(sol, "tests", "**", "bin", "Release", "net*", "*.Tests.dll"), recursive=True)
+            if os.path.basename(d)[:-4] == os.path.basename(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(d)))))]
     for dll in dlls:
-        xml = dll + ".results.xml"
-        sh(f'mono "{RUNNER}" "{dll}" -parallel none -xml "{xml}"')
-        if os.path.exists(xml):
-            a = ET.parse(xml).getroot().find("assembly")
-            total += int(a.get("total", 0)); failed += int(a.get("failed", 0)) + int(a.get("errors", 0) or 0)
+        if os.path.basename(os.path.dirname(dll)).startswith("net4"):
+            xml = dll + ".results.xml"
+            sh(f'mono "{RUNNER}" "{dll}" -parallel none -xml "{xml}"')
+            if os.path.exists(xml):
+                a = ET.parse(xml).getroot().find("assembly")
+                total += int(a.get("total", 0)); failed += int(a.get("failed", 0)) + int(a.get("errors", 0) or 0)
+            else:
+                failed += 1
+        else:
+            code, out = sh(f'dotnet test "{dll}"')
+            m = re.search(r"Failed:\s*(\d+),\s*Passed:\s*(\d+),\s*Skipped:\s*(\d+),\s*Total:\s*(\d+)", out)
+            if m:
+                total += int(m.group(4)); failed += int(m.group(1))
+            if not m or (code != 0 and int(m.group(1)) == 0):
+                failed += 1     # no summary line, or a failed run with no failed test (a crash): not green
     check(f"tests re-run green (>= {exp.get('min_tests', 1)})", dlls and failed == 0 and total >= exp.get("min_tests", 1),
           f"total={total} failed={failed} assemblies={len(dlls)}")
 

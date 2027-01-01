@@ -6,8 +6,8 @@ The commands the loop needs and the traps `--help` does not show. A snapshot - t
 confirm every flag with `vela <command> --help`, or `vela help --json` (every command, option, alias, exit codes
 per command, and the JSON Schema of each output document under `documents.<name>.schema`).
 
-**Verified against:** `vela 0.37.0` (CLI; flags re-diffed from `vela help --json`) · `Vela.Plugins` /
-`Vela.Testing` `0.49.0` (what `vela init` writes) · the CLI targets .NET 10: the .NET 10 SDK
+**Verified against:** `vela 0.38.0` (CLI; flags re-diffed from `vela help --json`) · `Vela.Plugins` /
+`Vela.Testing` `0.50.0` (what `vela init` writes) · the CLI targets .NET 10: the .NET 10 SDK
 (also what `spec-check` needs, run with `dotnet run`). This is the pack's only version
 record: when the CLI moves, re-run `vela help --json` and update this file.
 
@@ -17,7 +17,8 @@ record: when the CLI moves, re-run `vela help --json` and update this file.
 `vela init <Name> --output <dir> --prefix <Prefix> --publisher-prefix <pfx> --solution <uniquename> [--integrations]`
 - Lands in `<dir>/<Name>/` (nested). **Minimal by default**: empty `<Prefix>.Shared` (models + shared
   services, `net48;net10.0`), `<Prefix>.Plugins` (`net48`, builds the plugin package into `artifacts/`),
-  `tests/<Prefix>.Plugins.Tests`, plus `PROJECT.md`, `AGENTS.md`, `README.md`, `.editorconfig` (usings inside the
+  `tests/<Prefix>.Plugins.Tests` (`net10.0`, compiles the plugin sources - `dotnet test` on any OS; refused below
+  framework `0.50.0`: `--core-version 0.50.0` or later, or `--no-tests`), plus `PROJECT.md`, `AGENTS.md`, `README.md`, `.editorconfig` (usings inside the
   namespace - no CS0118), `ProjectServices.cs` in the Plugins project (no `Messages.cs`: localized messages,
   when needed, go in `src/<P>.Shared/Messages.cs`), XML docs on
   (CS1591: a `<summary>` per public type), `.vela/scaffold-manifest.json`. No models.
