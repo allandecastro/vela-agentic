@@ -64,11 +64,14 @@ status: merging the pull request approves the spec, as for rules and ADRs.
 | A question only you can answer, or the story cannot be delivered safely | `canvas` | `blocked`, with a **Hand-off** section (the blocker, its evidence, what would unblock it) | the agent | the agent stops; nothing is scaffolded or packaged, and the guard denies plugin code. After your answer, the agent records it and sets `draft` again to resume |
 | Another story replaces it before it ships (the new story lists its slug in `supersedes:`) | `canvas` | `superseded` | the new story | nothing more is built on it; the guard denies plugin code for it |
 | Apply gate: tests green, analyzers clean, review passed, `vela plan` run | `report` (the Build Report) | `awaiting-apply` | the agent | the turn ends: the report is shown in the chat with the `vela apply` command |
-| After you run `vela apply` | `report` | `applied`, with the apply date and `package_sha256` | you | - |
+
+`awaiting-apply` is the file's last state: nobody edits it after the deployment. The deployment is recorded where it
+runs - the `vela apply` output when you run it, the pipeline run in CI/CD - and in the org itself (`vela inspect`).
+The Build Report's `package_sha256` links the two: `vela apply --expect-sha256` refuses any other package.
 
 A later change to a finished story updates its Canvas first (fix-spec-first), or starts a new story with its own
-slug. Whether a story is deployed, and where, is in the Build Report and the org (`vela inspect`), never in the
-rules.
+slug. Whether a story is deployed, and where, is in the deployment's record and the org (`vela inspect`), never in
+the rules or the story file.
 
 ## `docs/rules/<table>.md`
 
