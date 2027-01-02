@@ -88,7 +88,9 @@ Announce: `Using vela-plugin-testing to <purpose>`.
 6. **After GREEN - mutation checks:** commit the code first, then for each guarded no-op case, each filter that
    excludes the caller and each comparison flipped to its twin (`>` ↔ `>=`): edit the file in place, run, see a
    test fail, `git checkout -- <file>` - never a copy outside the project. One trace row per check, with the
-   failing tests' names.
+   failing tests' names. A mutant no test kills because the registry lacks the case is a design question: ask the
+   human (`vela-grill`), then record the case as `{id: <RULE>/<case>, by: human}` with the answer in `decisions:` -
+   never add it to `docs/rules/` on your own, nor label it `review:` when no review drove it.
 
 ## Tests carry their functional case
 
